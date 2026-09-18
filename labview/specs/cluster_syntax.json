@@ -1,0 +1,11 @@
+{
+  "description": "Cluster constant literal syntax discovery",
+  "cases": [
+    {"key": "c1", "type": "cluster{uint8.a,int32.b}", "value": "(1,2)", "name": ""},
+    {"key": "c2", "type": "cluster{uint8.a,int32.b}", "value": "1,2", "name": ""},
+    {"key": "c3", "type": "cluster{uint8.a,int32.b}", "value": "[1,2]", "name": ""},
+    {"key": "c4", "type": "cluster{uint8.a,int32.b}", "value": "a:1;b:2", "name": ""},
+    {"key": "c5", "type": "cluster{uint8.a,int32.b}", "value": "{1,2}", "name": ""},
+    {"key": "c6", "type": "cluster{uint8.a,int32.b}", "value": "a=1,b=2", "name": ""}
+  ]
+}

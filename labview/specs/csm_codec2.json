@@ -1,0 +1,130 @@
+{
+  "description": "CSM codec probe 2: argument type markers, safe-ignore, ERRSTR with clean sources, HEXSTR encode",
+  "cases": [
+    {
+      "key": "at_tag",
+      "target": "CSM Shared.lvlib:CSM - Argument Type.vi",
+      "constants": [{"name": "Arguments", "type": "string", "value": "<SAFESTR>abc"}],
+      "outputs": [{"name": "Argument Type", "type": "string"}]
+    },
+    {
+      "key": "at_safe",
+      "target": "CSM Shared.lvlib:CSM - Argument Type.vi",
+      "constants": [{"name": "Arguments", "type": "string", "value": "<SafeStr>a%2Cb"}],
+      "outputs": [{"name": "Argument Type", "type": "string"}]
+    },
+    {
+      "key": "at_hex",
+      "target": "CSM Shared.lvlib:CSM - Argument Type.vi",
+      "constants": [{"name": "Arguments", "type": "string", "value": "<HEXSTR>2600"}],
+      "outputs": [{"name": "Argument Type", "type": "string"}]
+    },
+    {
+      "key": "at_err",
+      "target": "CSM Shared.lvlib:CSM - Argument Type.vi",
+      "constants": [{"name": "Arguments", "type": "string", "value": "<ErrStr>[Error: 1]x"}],
+      "outputs": [{"name": "Argument Type", "type": "string"}]
+    },
+    {
+      "key": "at_plain",
+      "target": "CSM Shared.lvlib:CSM - Argument Type.vi",
+      "constants": [{"name": "Arguments", "type": "string", "value": "abc"}],
+      "outputs": [{"name": "Argument Type", "type": "string"}]
+    },
+    {
+      "key": "at_lower",
+      "target": "CSM Shared.lvlib:CSM - Argument Type.vi",
+      "constants": [{"name": "Arguments", "type": "string", "value": "<safestr>a%2Cb"}],
+      "outputs": [{"name": "Argument Type", "type": "string"}]
+    },
+    {
+      "key": "at_empty",
+      "target": "CSM Shared.lvlib:CSM - Argument Type.vi",
+      "constants": [{"name": "Arguments", "type": "string", "value": "<>abc"}],
+      "outputs": [{"name": "Argument Type", "type": "string"}]
+    },
+    {
+      "key": "safe_ignore_kw",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "a,b"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "true"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "safe_tab",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "a\\09b", "literal": true},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "err_clean",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,-1,plain]"}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "err_comma",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,42,a\\2Cb\\3Bc]", "literal": true}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "err_percent",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,42,100%]"}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "err_warn0",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[false,0,text]"}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "hex_i32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {"name": "Variant", "type": "int32", "value": "1", "label": "ki32", "toVariant": true}
+      ],
+      "outputs": [{"name": "HEX String (0-9,A-F)", "type": "string"}]
+    },
+    {
+      "key": "hex_str",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {"name": "Variant", "type": "string", "value": "AB", "label": "ks1", "toVariant": true}
+      ],
+      "outputs": [{"name": "HEX String (0-9,A-F)", "type": "string"}]
+    },
+    {
+      "key": "hex_arr",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {"name": "Variant", "type": "array{int32}", "value": "[1,2,3]", "label": "kar", "toVariant": true}
+      ],
+      "outputs": [{"name": "HEX String (0-9,A-F)", "type": "string"}]
+    },
+    {
+      "key": "hex_back",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {"name": "HEX String", "type": "string", "value": "2600800000000001000B400300046B69333200000100000000000100000000"}
+      ],
+      "outputs": [{"name": "Variant", "type": "variant", "flatten": true}]
+    }
+  ]
+}
+
