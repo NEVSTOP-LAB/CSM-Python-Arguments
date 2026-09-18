@@ -1,0 +1,8 @@
+<VI _name="probe_types.vi" description="Probe: flatten timestamp and waveform values into flattened variant blobs.">
+  <Constant _name="kts" outputs="value:ts.c" type="timestamp" uid="101" uid_parent="root" value="0"/>
+  <Node _name="To Variant" inputs="anything:ts.c" outputs="Variant:ts.v" uid="201" uid_parent="root"/>
+  <Node _name="Flatten To String" inputs="anything:ts.v,byte order (0\3Abig-endian\2C network order):ord.c" outputs="data string:ts.f" uid="301" uid_parent="root"/>
+  <Constant _name="ord" outputs="value:ord.c" type="uint16{big-endian\2C network order,native\2C host order,little-endian}" uid="105" uid_parent="root" value="0"/>
+  <Node _name="String To Byte Array" inputs="string:ts.f" outputs="unsigned byte array:ts.fb" uid="501" uid_parent="root"/>
+  <Indicator _name="ts flat" inputs="value:ts.fb" type="array{uint8}" uid="601" uid_parent="root" value="[]"/>
+</VI>

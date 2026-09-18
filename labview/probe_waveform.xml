@@ -1,0 +1,22 @@
+<VI _name="probe_waveform.vi" description="Probe: flatten Time Stamp and Waveform values, both as typed data and as variant blobs.">
+  <Constant _name="num" outputs="value:num.c" type="double" uid="101" uid_parent="root" value="1.5"/>
+  <Node _name="To Time Stamp" inputs="number:num.c" outputs="Time Stamp:ts.v" uid="201" uid_parent="root"/>
+  <Constant _name="ord" outputs="value:ord.c" type="uint16{big-endian\2C network order,native\2C host order,little-endian}" uid="105" uid_parent="root" value="0"/>
+  <Node _name="Flatten To String" inputs="anything:ts.v,byte order (0\3Abig-endian\2C network order):ord.c" outputs="data string:ts.d" uid="301" uid_parent="root"/>
+  <Node _name="String To Byte Array" inputs="string:ts.d" outputs="unsigned byte array:ts.db" uid="302" uid_parent="root"/>
+  <Indicator _name="ts data" inputs="value:ts.db" type="array{uint8}" uid="601" uid_parent="root" value="[]"/>
+  <Node _name="To Variant" inputs="anything:ts.v" outputs="Variant:ts.var" uid="203" uid_parent="root"/>
+  <Node _name="Flatten To String" inputs="anything:ts.var,byte order (0\3Abig-endian\2C network order):ord.c" outputs="data string:ts.f" uid="303" uid_parent="root"/>
+  <Node _name="String To Byte Array" inputs="string:ts.f" outputs="unsigned byte array:ts.fb" uid="304" uid_parent="root"/>
+  <Indicator _name="ts flat" inputs="value:ts.fb" type="array{uint8}" uid="602" uid_parent="root" value="[]"/>
+  <Constant _name="dt" outputs="value:dt.c" type="double" uid="110" uid_parent="root" value="0.5"/>
+  <Constant _name="Y" outputs="value:Y.c" type="array{double}" uid="111" uid_parent="root" value="[1.5,2.5]"/>
+  <Node _name="Build Waveform" fields="t0,dt,Y" inputs="waveform:,t0:ts.v,dt:dt.c,Y:Y.c" outputs="output waveform:wf.v" uid="210" uid_parent="root"/>
+  <Node _name="Flatten To String" inputs="anything:wf.v,byte order (0\3Abig-endian\2C network order):ord.c" outputs="data string:wf.d" uid="310" uid_parent="root"/>
+  <Node _name="String To Byte Array" inputs="string:wf.d" outputs="unsigned byte array:wf.db" uid="311" uid_parent="root"/>
+  <Indicator _name="wf data" inputs="value:wf.db" type="array{uint8}" uid="603" uid_parent="root" value="[]"/>
+  <Node _name="To Variant" inputs="anything:wf.v" outputs="Variant:wf.var" uid="211" uid_parent="root"/>
+  <Node _name="Flatten To String" inputs="anything:wf.var,byte order (0\3Abig-endian\2C network order):ord.c" outputs="data string:wf.f" uid="312" uid_parent="root"/>
+  <Node _name="String To Byte Array" inputs="string:wf.f" outputs="unsigned byte array:wf.fb" uid="313" uid_parent="root"/>
+  <Indicator _name="wf flat" inputs="value:wf.fb" type="array{uint8}" uid="604" uid_parent="root" value="[]"/>
+</VI>
