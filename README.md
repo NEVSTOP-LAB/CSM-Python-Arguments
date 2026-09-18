@@ -15,9 +15,12 @@ LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM �
 | `HEXSTR` | 任意数据：variant 内存映像的十六进制串 |
 | CSM API String | 无标记的纯文本参数：全部基本类型、数组、簇与波形 |
 
-数据类型覆盖：String、Path、Tag、Refnum、Boolean、Integer（I8…U64）、Float（SGL/DBL/EXT）、
-Complex（CSG/CDB/CXT）、Timestamp、Enum、Array、Cluster、Waveform、Error，以及经 `HEXSTR`
-承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示。
+数据类型覆盖：String、Path、Tag、Refnum、Boolean、Integer（I8…U64）、Float（SGL/DBL）、
+Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTuple）、Waveform、Error，
+以及经 `HEXSTR` 承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示。
+
+不在支持范围：扩展精度浮点 `EXT`（类型码 `0x0B`）与扩展精度复数 `CXT`（`0x0E`）。CSM API String
+的 Float / Complex 只定义 SGL / DBL；这两个类型码可被类型表识别，但编码与解码时给出明确错误。
 
 ## 安装
 

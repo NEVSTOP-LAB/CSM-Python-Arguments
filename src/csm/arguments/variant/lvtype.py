@@ -255,7 +255,7 @@ class LVArray(LVType):
 
     def data_size(self, value):
         size = 4 * self.ndims
-        for item in flatten_array(value):
+        for item in flatten_for_ndims(value, self.ndims):
             size += self.element.data_size(item)
         return size
 
@@ -440,6 +440,23 @@ def flatten_array(value):
             out.extend(flatten_array(item))
         else:
             out.append(item)
+    return out
+
+
+def flatten_for_ndims(value, ndims):
+    """按维数展平数组值。
+
+    `ndims` 为 1 时保留元素原样，元素可以是元组形式的簇值；维数大于 1 时逐层展开。
+    """
+    if ndims <= 1:
+        if value is None:
+            return []
+        if isinstance(value, (list, tuple)):
+            return list(value)
+        return [value]
+    out = []
+    for item in value or ():
+        out.extend(flatten_for_ndims(item, ndims - 1))
     return out
 
 
@@ -715,7 +732,7 @@ __all__ = [
     "array_of", "cluster_of", "enum_of", "waveform_of", "numeric_of",
     "infer", "resolve_annotation", "namedtuple_type", "sanitize_field_name",
     "py_type_for", "is_numeric_family", "flatten_array", "array_shape",
-    "cluster_field", "variant_blob_bytes", "waveform_parts",
+    "cluster_field", "variant_blob_bytes", "waveform_parts", "flatten_for_ndims",
     "FIXED_DATA_SIZE", "NUMERIC_FORMAT", "ENUM_TYPE_CODES",
     "SUBTYPE_WAVEFORM", "SUBTYPE_TIMESTAMP",
 ]

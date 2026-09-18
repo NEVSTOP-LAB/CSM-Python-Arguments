@@ -79,9 +79,9 @@ def encode(value, element_type):
     Parameters
     ----------
     value : sequence
-        待编码的数组值；元素为序列时按行输出，行之间用 `;` 分隔。
+        待编码的数组值；多维数组逐层嵌套，行之间用 `;` 分隔。
     element_type : LVType
-        元素类型；二维数组传最内层元素类型。
+        元素类型；多维数组传降一维后的子数组类型，由它决定是否需要分行。
 
     Returns
     -------
@@ -94,17 +94,20 @@ def encode(value, element_type):
         元素无法按其类型编码。
     """
     items = list(value) if value is not None else []
+    if _is_array_type(element_type):
+        inner = _row_type(element_type)
+        return "[" + ";".join(_encode_row(row, inner) for row in items) + "]"
     element = _element_of(element_type)
-    if items and _is_row(items[0]):
-        return "[" + ";".join(_encode_row(row, element) for row in items) + "]"
     return "[" + ",".join(_encode_one(item, element) for item in items) + "]"
 
 
-def _encode_row(row, element):
-    """编码一行；行元素仍为序列时递归输出嵌套行。"""
+def _encode_row(row, element_type):
+    """编码一行；该行仍为多维数组时递归输出嵌套行。"""
     items = list(row)
-    if items and _is_row(items[0]):
-        return "[" + ";".join(_encode_row(item, element) for item in items) + "]"
+    if _is_array_type(element_type):
+        inner = _row_type(element_type)
+        return "[" + ";".join(_encode_row(item, inner) for item in items) + "]"
+    element = _element_of(element_type)
     return ",".join(_encode_one(item, element) for item in items)
 
 

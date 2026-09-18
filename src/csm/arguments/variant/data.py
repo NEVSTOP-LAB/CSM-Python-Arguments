@@ -253,7 +253,7 @@ def _encode_array(lvtype, value):
     out = bytearray()
     for dimension in shape:
         out += struct.pack(">i", dimension)
-    for item in _t.flatten_array(value):
+    for item in _t.flatten_for_ndims(value, lvtype.ndims):
         out += encode_data(lvtype.element, item)
     return bytes(out)
 

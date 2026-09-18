@@ -63,7 +63,10 @@ def encode_value(value, lvtype):
     if code in _lv.ENUM_TYPE_CODES:
         return enum.encode(value, getattr(lvtype, "items", ()))
     if code == _lv.TYPE_ARRAY:
-        return array.encode(value, lvtype.element)
+        target = lvtype.element
+        if lvtype.ndims > 1:
+            target = _lv.LVArray(lvtype.element, lvtype.ndims - 1)
+        return array.encode(value, target)
     if code == _lv.TYPE_CLUSTER:
         return cluster.encode(value, lvtype)
     if code == _lv.TYPE_WAVEFORM:
