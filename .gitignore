@@ -33,3 +33,8 @@ labview/probes/
 
 # pytest 缓存临时目录
 pytest-cache-files-*/
+
+# 打包临时目录
+.build_out/
+.tmp_build/
+
