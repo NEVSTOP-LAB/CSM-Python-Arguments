@@ -1,0 +1,154 @@
+"""Array 的 API String 文本编解码。
+
+逗号分隔元素、分号分隔行，方括号 `[` `]` 为可省略的边界符号；二维及更高维数组按行嵌套。
+输入为空串时取原型值，空元素被忽略。
+"""
+
+from ..errors import ArgumentFormatError
+from ..variant import lvtype as _lv
+
+
+def _convert():
+    """延迟导入分派模块，避免与 `convert` 形成循环导入。"""
+    from . import convert
+    return convert
+
+
+def _is_array_type(element_type):
+    """判断类型节点是否为数组。"""
+    return getattr(element_type, "type_code", None) == _lv.TYPE_ARRAY
+
+
+def _split_top(text, separators):
+    """按分隔符拆分文本，忽略 `[]` 与 `{}` 内层的分隔符。"""
+    parts = []
+    buffer = []
+    depth = 0
+    for char in text:
+        if char in "[{":
+            depth += 1
+        elif char in "]}":
+            depth = max(0, depth - 1)
+        if char in separators and depth == 0:
+            parts.append("".join(buffer))
+            buffer = []
+            continue
+        buffer.append(char)
+    parts.append("".join(buffer))
+    return parts
+
+
+def _strip_brackets(body):
+    """去掉首尾成对的方括号。"""
+    if len(body) >= 2 and body[0] == "[" and body[-1] == "]":
+        return body[1:-1].strip()
+    return body
+
+
+def _prototype_at(prototype, index):
+    """取原型数组中第 index 个元素；原型不可用时返回 None。"""
+    if isinstance(prototype, (list, tuple)) and index < len(prototype):
+        return prototype[index]
+    return None
+
+
+def _element_of(element_type):
+    """数组元素类型为数组时取内层元素类型。"""
+    if _is_array_type(element_type):
+        return element_type.element
+    return element_type
+
+
+def _row_type(element_type):
+    """取数组一行的类型：维数大于 1 时降一维，否则为该数组的元素类型。"""
+    if not _is_array_type(element_type):
+        return element_type
+    if element_type.ndims > 1:
+        return _lv.LVArray(element_type.element, element_type.ndims - 1)
+    return element_type.element
+
+
+def _is_row(value):
+    """判断值是否为一行：序列且不是 NamedTuple（簇值）。"""
+    return isinstance(value, (list, tuple)) and not hasattr(value, "_fields")
+
+
+def encode(value, element_type):
+    """把数组编码为 API String。
+
+    Parameters
+    ----------
+    value : sequence
+        待编码的数组值；元素为序列时按行输出，行之间用 `;` 分隔。
+    element_type : LVType
+        元素类型；二维数组传最内层元素类型。
+
+    Returns
+    -------
+    str
+        形如 `[a,b,c]` 或 `[a,b;c,d]` 的文本。
+
+    Raises
+    ------
+    ArgumentFormatError
+        元素无法按其类型编码。
+    """
+    items = list(value) if value is not None else []
+    element = _element_of(element_type)
+    if items and _is_row(items[0]):
+        return "[" + ";".join(_encode_row(row, element) for row in items) + "]"
+    return "[" + ",".join(_encode_one(item, element) for item in items) + "]"
+
+
+def _encode_row(row, element):
+    """编码一行；行元素仍为序列时递归输出嵌套行。"""
+    items = list(row)
+    if items and _is_row(items[0]):
+        return "[" + ";".join(_encode_row(item, element) for item in items) + "]"
+    return ",".join(_encode_one(item, element) for item in items)
+
+
+def _encode_one(value, element):
+    """编码单个元素。"""
+    return _convert().encode_value(value, element)
+
+
+def decode(text, element_type, prototype=None):
+    """把 API String 文本解码为数组。
+
+    Parameters
+    ----------
+    text : str
+        待解码的文本；空串返回 `prototype`。
+    element_type : LVType
+        元素类型；该类型为数组时按行解码，返回二维及以上数组。
+    prototype : sequence, optional
+        原型数组；元素缺失时取对应位置的元素，整体缺失时取空列表。
+
+    Returns
+    -------
+    list
+        一维数组返回元素列表，多维数组返回逐层嵌套的列表。
+
+    Raises
+    ------
+    ArgumentFormatError
+        元素无法按其类型解码。
+    """
+    body = "" if text is None else str(text).strip()
+    if not body:
+        return prototype if prototype is not None else []
+    body = _strip_brackets(body)
+
+    if _is_array_type(element_type):
+        rows = _split_top(body, ";")
+        row_type = _row_type(element_type)
+        return [decode(row, row_type, _prototype_at(prototype, index))
+                for index, row in enumerate(rows)]
+
+    parts = [part for part in _split_top(body, ",;") if part.strip()]
+    return [_convert().decode_value(part, element_type, _prototype_at(prototype, index))
+            for index, part in enumerate(parts)]
+
+
+__all__ = ["encode", "decode"]

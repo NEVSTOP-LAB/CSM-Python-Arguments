@@ -1,0 +1,109 @@
+# CSM-Python-Arguments
+
+CSM（Communicable State Machine）参数字符串的 Python 编解码实现。
+
+CSM 中所有参数与返回值都以字符串承载，背后可以是任意 LabVIEW 数据类型。本项目提供与
+LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM 参数字符串，也能把 LabVIEW
+产生的参数字符串还原为 Python 值。
+
+## 支持范围
+
+| 编码方案 | 说明 |
+| --- | --- |
+| `SAFESTR` | 安全字符串：把 CSM 关键字转义为 `%Hex`，避免破坏消息解析 |
+| `ERRSTR` | LabVIEW 错误簇：`<ErrStr>[Error: code] description` |
+| `HEXSTR` | 任意数据：variant 内存映像的十六进制串 |
+| CSM API String | 无标记的纯文本参数：全部基本类型、数组、簇与波形 |
+
+数据类型覆盖：String、Path、Tag、Refnum、Boolean、Integer（I8…U64）、Float（SGL/DBL/EXT）、
+Complex（CSG/CDB/CXT）、Timestamp、Enum、Array、Cluster、Waveform、Error，以及经 `HEXSTR`
+承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示。
+
+## 安装
+
+```bash
+pip install csm-arguments
+```
+
+源码安装：
+
+```bash
+git clone https://github.com/NEVSTOP-LAB/CSM-Python-Arguments.git
+cd CSM-Python-Arguments
+pip install -e .
+```
+
+最低支持 Python 3.9，运行时仅依赖标准库。
+
+## 快速开始
+
+```python
+from csm.arguments import ErrorStr, HexStr, SafeStr
+from csm.arguments.datatypes import Error
+
+# SAFESTR：字符串含 CSM 关键字时自动转义并加标记
+SafeStr.make_safe("a,b;c")            # '<SafeStr>a%2Cb%3Bc'
+SafeStr.revert("<SafeStr>a%2Cb%3Bc")  # 'a,b;c'
+
+# ERRSTR：错误簇与可读参数互转
+ErrorStr.encode(Error(True, -1, "文件未找到"))
+# '<ErrStr>[Error: -1]文件未找到'
+ErrorStr.decode("<ErrStr>[Error: -1]文件未找到")
+# Error(status=True, code=-1, source='文件未找到')
+
+# HEXSTR：任意 Python 值 <-> LabVIEW variant 十六进制串
+HexStr.encode([1, 2, 3])
+# '<HEXSTR>2600800000000002000500030000...'
+HexStr.decode(HexStr.encode([1, 2, 3]))
+# [1, 2, 3]
+```
+
+按类型精确编解码：
+
+```python
+from csm.arguments import HexStr, variant
+from csm.arguments.datatypes import Error
+
+value = Error(True, -1, "src")
+blob_argument = HexStr.encode(value, variant.infer(value))
+value, lvtype, attributes = HexStr.decode(blob_argument, with_type=True)
+```
+
+CSM API String（无类型标记的纯文本参数）：
+
+```python
+from csm.arguments import api, variant
+
+api.to_api_string([1, 2, 3])                            # '[1,2,3]'
+api.to_api_string(1.5, variant.DBL)                     # '1.5'
+api.to_api_string(1e20, variant.DBL)                    # '100E'
+api.from_api_string("0x1234", variant.I32)              # 4660
+api.from_api_string("1.23k", variant.DBL)               # 1230.0
+api.from_api_string("beta", variant.enum_of(["alpha", "beta", "gamma"], variant.TYPE_ENUM_U8))
+# 1
+```
+
+## 文件布局
+
+| 路径 | 职责 |
+| --- | --- |
+| `src/csm/arguments/` | 包实现：`SafeStr`、`ErrorStr`、`HexStr`、`protocol`、`datatypes` |
+| `src/csm/arguments/variant/` | LabVIEW variant 二进制格式编解码 |
+| `src/csm/arguments/api/` | CSM API String 文本编解码 |
+| `tests/` | pytest 测试，含 LabVIEW 实测样本回归基线 |
+| `docs/` | 格式说明、接口文档与验证记录 |
+| `labview/` | LabVIEW 验证探针的生成脚本、输入规格与实测记录 |
+
+## 文档索引
+
+| 文档 | 内容 |
+| --- | --- |
+| `docs/argument-encoding.md` | 编码方案与 CSM API String 文本格式 |
+| `docs/variant-binary-format.md` | LabVIEW variant 二进制结构 |
+| `docs/python-api.md` | Python 接口说明 |
+| `docs/labview-verification.md` | LabVIEW 侧验证方法与结果 |
+| `CONTRIBUTING.md` | 环境、测试与扩展方式 |
+
+## 许可
+
+MIT，见 `LICENSE`。

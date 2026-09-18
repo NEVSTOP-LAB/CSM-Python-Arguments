@@ -5,6 +5,7 @@
 """
 
 import collections
+import datetime as _datetime
 import typing
 
 from .. import datatypes
@@ -558,6 +559,8 @@ def _infer(value):
     if isinstance(value, str):
         return DEFAULT_STRING
     if isinstance(value, datatypes.Timestamp):
+        return TimestampType
+    if isinstance(value, _datetime.datetime):
         return TimestampType
     if isinstance(value, (bytes, bytearray)):
         return Variant

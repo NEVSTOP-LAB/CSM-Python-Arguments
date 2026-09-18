@@ -121,3 +121,62 @@
 
 `Convert HexStr to Data` 对上表中的十六进制串解码后再 `Flatten To String`，得到完全相同的字节。
 
+## CSM API String
+
+探针 `labview/probe_api_string.vi` 调用 `Data To API String Arguments.vi` 与
+`Convert API String Arguments to Data(variant).vi`。
+
+### 编码
+
+| 类型 | 值 | 输出 |
+| --- | --- | --- |
+| bool | true | `TRUE` |
+| bool | false | `FALSE` |
+| int32 | 42 | `42` |
+| uint8 | 200 | `200` |
+| double | 1.5 | `1.5` |
+| string | `a,b;c` | `a%2Cb%3Bc` |
+| path | `C:\temp\a.txt` | `C:\temp\a.txt` |
+| array{int32} | [1,2,3] | `[1,2,3]` |
+| array.2{int32} | [[1,2],[3,4]] | `[1,2;3,4]` |
+| cluster{uint8.a,int32.b} | (1,2) | `{a:1;b:2}` |
+| cluster{bool.status,int32.code,string.source} | (true,-1,boom) | `{status:TRUE;code:-1;source:boom}` |
+| uint8{alpha,beta,gamma} | 1 | `beta` |
+| timestamp | — | `2026-09-18T15:35:04.713Z` |
+
+结论：Boolean 编码为 `TRUE` / `FALSE`；String 系列转义但不加 `<SafeStr>` 标记；
+簇使用 Tag 模式并以 `{}` 包围。
+
+### 浮点格式（探针 `probe_float_format.vi`）
+
+| 值 | 输出 |
+| --- | --- |
+| 1.5 | `1.5` |
+| 0.1 | `100m` |
+| 0.3333333333333333 | `333.333333m` |
+| 100 | `100` |
+| 0.000001 | `1u` |
+| 0.0000001 | `100n` |
+| 1e20 | `100E` |
+| 1234567.89 | `1.234568M` |
+| -2.5 | `-2.5` |
+| 1.0000005 | `1.000001` |
+| single 1.5 | `1.5` |
+
+结论：采用工程计数法，尾数落在 `[1, 1000)`，指数取 3 的倍数并配 SI 后缀；
+尾数保留 6 位小数后去掉末尾的 0。
+
+### 解码
+
+| 输入 | 类型 | 结果 |
+| --- | --- | --- |
+| `Off` | bool | FALSE |
+| `0x1234` | int32 | 4660 |
+| `1.23k` | double | 1230.0 |
+| `a%2Cb%3Bc` | string | `a,b;c` |
+| `[1,2,3]` | array{int32} | [1,2,3] |
+| `beta` | uint8{alpha,beta,gamma} | 索引 1 |
+
+解码结果的完整 blob 记录在 `tests/labview_api_samples.py` 的 `DECODE_BLOBS`。
+
+
