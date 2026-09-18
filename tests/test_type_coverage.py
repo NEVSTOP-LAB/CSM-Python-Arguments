@@ -81,8 +81,8 @@ _OTHER_IDS = [name for name, _lvtype, _value in OTHER_SAMPLES]
 def test_numeric_variant_round_trip(lvtype, first, second):
     """定长数值类型经 HEXSTR 往返。"""
     for value in (first, second):
-        blob = HexStr.encode(value, lvtype)
-        decoded, decoded_type, _attributes = HexStr.decode(blob, with_type=True)
+        blob = HexStr.convert_data_to_hexstr(value, lvtype)
+        decoded, decoded_type, _attributes = HexStr.convert_hexstr_to_data(blob, with_type=True)
         assert decoded == value
         assert decoded_type.type_code == lvtype.type_code
 
@@ -90,15 +90,15 @@ def test_numeric_variant_round_trip(lvtype, first, second):
 @pytest.mark.parametrize("name,lvtype,value", OTHER_SAMPLES, ids=_OTHER_IDS)
 def test_other_variant_round_trip(name, lvtype, value):
     """其余受支持类型经 HEXSTR 往返。"""
-    assert HexStr.decode(HexStr.encode(value, lvtype)) == value
+    assert HexStr.convert_hexstr_to_data(HexStr.convert_data_to_hexstr(value, lvtype)) == value
 
 
 @pytest.mark.parametrize("lvtype,first,second", NUMERIC_SAMPLES, ids=_NUMERIC_IDS)
 def test_numeric_api_string_round_trip(lvtype, first, second):
     """定长数值类型经 API String 往返。"""
     for value in (first, second):
-        text = api.to_api_string(value, lvtype)
-        assert api.from_api_string(text, lvtype) == value
+        text = api.convert_data_to_api_string_arguments(value, lvtype)
+        assert api.convert_api_string_arguments_to_data(text, lvtype) == value
 
 
 @pytest.mark.parametrize("name,lvtype,value", OTHER_SAMPLES, ids=_OTHER_IDS)
@@ -106,21 +106,21 @@ def test_other_api_string_round_trip(name, lvtype, value):
     """其余受支持类型经 API String 往返（无文本形式的类型除外）。"""
     if lvtype.type_code in NO_API_STRING_TYPES:
         pytest.skip("类型 %s 的 API String 另见专门用例" % name)
-    text = api.to_api_string(value, lvtype)
-    assert api.from_api_string(text, lvtype, prototype=value) == value
+    text = api.convert_data_to_api_string_arguments(value, lvtype)
+    assert api.convert_api_string_arguments_to_data(text, lvtype, prototype=value) == value
 
 
 def test_refnum_api_string_is_text():
     """Refnum 的 API String 是设备名文本。"""
-    assert api.to_api_string("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
-    assert api.from_api_string("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
+    assert api.convert_data_to_api_string_arguments("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
+    assert api.convert_api_string_arguments_to_data("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
 
 
 def test_waveform_api_string_round_trip():
     """波形经 API String 往返。"""
     lvtype = variant.waveform_of()
     original = dt.Waveform(t0=dt.Timestamp(10, 0), dt=0.25, Y=[1.0, 2.0])
-    decoded = api.from_api_string(api.to_api_string(original, lvtype), lvtype, prototype=original)
+    decoded = api.convert_api_string_arguments_to_data(api.convert_data_to_api_string_arguments(original, lvtype), lvtype, prototype=original)
     assert decoded.dt == original.dt
     assert list(decoded.Y) == [1.0, 2.0]
 
@@ -128,11 +128,11 @@ def test_waveform_api_string_round_trip():
 def test_every_supported_type_has_an_api_string_form():
     """除登记在案的类型外，每一种受支持类型都能编码出 API String。"""
     for lvtype, first, _second in NUMERIC_SAMPLES:
-        assert isinstance(api.to_api_string(first, lvtype), str)
+        assert isinstance(api.convert_data_to_api_string_arguments(first, lvtype), str)
     for name, lvtype, value in OTHER_SAMPLES:
         if lvtype.type_code in NO_API_STRING_TYPES:
             continue
-        assert isinstance(api.to_api_string(value, lvtype), str), name
+        assert isinstance(api.convert_data_to_api_string_arguments(value, lvtype), str), name
 
 
 @pytest.mark.parametrize("name,lvtype", UNSUPPORTED_TYPES,
@@ -140,7 +140,7 @@ def test_every_supported_type_has_an_api_string_form():
 def test_unsupported_types_raise(name, lvtype):
     """支持范围外的类型在编解码时给出明确错误。"""
     with pytest.raises(ValueError):
-        HexStr.encode(1.5, lvtype)
+        HexStr.convert_data_to_hexstr(1.5, lvtype)
 
 
 def test_supported_type_codes_are_explicit():
@@ -159,14 +159,14 @@ def test_supported_type_codes_are_explicit():
 def test_unsupported_numeric_overflow_rejected():
     """超出类型范围的整数在编码时被拒绝。"""
     with pytest.raises(Exception):
-        HexStr.encode(256, variant.U8)
+        HexStr.convert_data_to_hexstr(256, variant.U8)
 
 
 def test_float_special_values_round_trip():
     """特殊浮点值的 API String 往返。"""
     for value in (math.inf, -math.inf):
-        assert api.from_api_string(api.to_api_string(value, variant.DBL), variant.DBL) == value
-    assert math.isnan(api.from_api_string(api.to_api_string(float("nan"), variant.DBL),
+        assert api.convert_api_string_arguments_to_data(api.convert_data_to_api_string_arguments(value, variant.DBL), variant.DBL) == value
+    assert math.isnan(api.convert_api_string_arguments_to_data(api.convert_data_to_api_string_arguments(float("nan"), variant.DBL),
                                           variant.DBL))
 
 
@@ -175,4 +175,4 @@ def test_api_string_rejects_bad_text():
     for text, lvtype in [("0xZZ", variant.I32), ("abc", variant.Boolean),
                          ("x", variant.enum_of(["a", "b"]))]:
         with pytest.raises(ArgumentFormatError):
-            api.from_api_string(text, lvtype)
+            api.convert_api_string_arguments_to_data(text, lvtype)

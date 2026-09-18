@@ -49,7 +49,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 | 被调用的 VI | 覆盖内容 | 结果 |
 | --- | --- | --- |
-| `CSM - Keywords.vi` | 关键字表与 `%Hex` 形式 | 与 `SafeStr.KEYWORDS` / `KEYWORD_PERCENT` 完全一致 |
+| `CSM - Keywords.vi` | 关键字表与 `%Hex` 形式 | 与 `SafeStr.KEYWORDS` / `KEYWORDS_PERCENT` 完全一致 |
 | `CSM - Argument Type.vi` | 类型标记提取（含大小写与空标记） | 8/8 一致 |
 | `CSM - Make String Arguments Safe.vi` | 安全编码（含 `Ignore Argument Type`） | 9/9 一致 |
 | `CSM - Revert Arguments-Safe String.vi` | 安全还原（含 `Force Convert`） | 3/3 一致 |

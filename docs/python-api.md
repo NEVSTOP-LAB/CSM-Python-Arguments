@@ -2,50 +2,85 @@
 
 导入根为 `csm.arguments`，运行时不依赖第三方库。
 
+编解码函数一律按 LabVIEW VI 命名，一一对应，不提供别名。各类型模块的
+`data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
+
+## 与 LabVIEW VI 的对应
+
+| Python | LabVIEW |
+| --- | --- |
+| `SafeStr.make_string_arguments_safe` | `CSM - Make String Arguments Safe.vi` |
+| `SafeStr.revert_arguments_safe_string` | `CSM - Revert Arguments-Safe String.vi` |
+| `ErrorStr.convert_error_to_argument` | `CSM - Convert Error to Argument.vi` |
+| `ErrorStr.convert_argument_to_error` | `CSM - Convert Argument to Error.vi` |
+| `HexStr.convert_data_to_hexstr` | `CSM - Convert Data to HexStr.vi` |
+| `HexStr.convert_hexstr_to_data` | `CSM - Convert HexStr to Data.vi` |
+| `protocol.argument_type` | `CSM - Argument Type.vi` |
+| `api.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
+| `api.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
+
+### 形参与 VI 端子的对应
+
+| 本包形参 | VI 端子 |
+| --- | --- |
+| `argument_string` | `Argument String` |
+| `ignore_argument_type` | `Ignore Argument Type(F)` |
+| `safe_argument_string` | `Safe Argument String` |
+| `force_convert` | `Force Convert (F)` |
+| `variant` | `Variant` |
+| `hex_string` | `HEX String` |
+| `error` | `Error` |
+| `argument` | `Argument` |
+| `arguments` | `Arguments` |
+| `data` | `data` |
+| `string` | `String` |
+| `lvtype` | `Type` |
+
+`Type` 在 Python 侧改名 `lvtype`（与内置名 `type` 冲突）。
+
+### Python 侧不同的端子
+
+| VI 端子 | Python 处理 |
+| --- | --- |
+| `error in (no error)` / `error out` / `error` | 由 `ArgumentFormatError` 等异常承载 |
+| `reference cluster data`（`Data To API String Arguments.vi`） | 不适用：Python 的簇类型自带字段名与字段类型 |
+| `No Tag Mode(F)`（同上） | 尚未提供，簇按 Tag:Value 模式编码 |
+| `Strict Label Check?(T)`（解码） | 尚未提供，簇解码按标签能否解析到字段自动选择模式 |
+| `Arguments (Dup)`（`CSM - Argument Type.vi`） | 不适用：该输出只是把输入原样传出 |
+| `with_type`（`convert_hexstr_to_data`） | Python 侧补充：VI 的 `Variant` 端子自带类型，Python 值不自带 |
+| `attributes`（`convert_data_to_hexstr`） | Python 侧补充：variant 属性 |
+
 ## 顶层模块
 
 ### `csm.arguments.SafeStr`
 
-安全字符串（SAFESTR）编解码。
-
 | 名称 | 说明 |
 | --- | --- |
-| `KEYWORDS` | CSM 关键字元组，按长度降序 |
-| `KEYWORD_PERCENT` | 关键字到 `%Hex` 形式的映射 |
-| `make_safe(argument, ignore_argument_type=False)` | 编码为安全字符串；发生关键字替换且未忽略标记时加 `<SafeStr>` |
-| `revert(argument, force=False)` | 还原；未带 `SAFESTR` 标记且未强制时原样返回 |
-| `percent_hex(text)` | 按 UTF-8 字节转 `%XX` |
-| `unescape_percent(text)` | `%XX` 还原为文本 |
+| `KEYWORDS` | CSM 关键字元组，按长度降序；对应 `CSM - Keywords.vi` 的 `Keywords` |
+| `KEYWORDS_PERCENT` | 关键字到 `%Hex` 形式的映射；对应同 VI 的 `Keywords (%Hex Format)` |
+| `make_string_arguments_safe(argument_string, ignore_argument_type=False)` | 编码为安全字符串；发生关键字替换且未忽略标记时加 `<SafeStr>` |
+| `revert_arguments_safe_string(safe_argument_string, force_convert=False)` | 还原；未带 `SAFESTR` 标记且未强制时原样返回 |
 
 ### `csm.arguments.ErrorStr`
 
-错误参数（ERRSTR）编解码。
-
 | 名称 | 说明 |
 | --- | --- |
-| `encode(error)` | 错误簇编码为 `<ErrStr>[Error\|Warning: code] source`；`code` 为 0 时返回空串 |
-| `decode(argument)` | 解码为 `datatypes.Error`；空串返回无错误 |
+| `convert_error_to_argument(error)` | 错误簇编码为 `<ErrStr>[Error\|Warning: code] source`；`code` 为 0 时返回空串 |
+| `convert_argument_to_error(argument)` | 解码为 `datatypes.Error`；空串返回无错误 |
 
 ### `csm.arguments.HexStr`
 
-十六进制 variant 参数（HEXSTR）编解码。
-
 | 名称 | 说明 |
 | --- | --- |
-| `encode(value, lvtype=None, attributes=None)` | 编码为 `<HEXSTR>` 加十六进制串 |
-| `decode(argument, with_type=False)` | 解码为 Python 值；`with_type` 为 True 时返回 `(值, 类型, 属性)` |
-| `encode_blob(raw)` | 已有的 variant blob 直接编码 |
-| `decode_blob(argument)` | 只取出 blob 字节，不做数据类型解码 |
+| `convert_data_to_hexstr(variant, lvtype=None, attributes=None)` | 编码为 `<HEXSTR>` 加十六进制串 |
+| `convert_hexstr_to_data(hex_string, with_type=False)` | 解码为 Python 值；`with_type` 为 True 时返回 `(值, 类型, 属性)` |
 
 ### `csm.arguments.protocol`
 
 | 名称 | 说明 |
 | --- | --- |
 | `SAFESTR` / `ERRSTR` / `HEXSTR` | 类型标记常量 |
-| `argument_type(argument)` | 提取 `<...>` 中的类型标记，保留大小写 |
-| `split_argument_type(argument)` | 返回 `(标记, 标记之后的内容)` |
-| `is_argument_type(argument, expected)` | 不区分大小写地比较标记 |
-| `with_argument_type(marker, body)` | 拼接标记与内容 |
+| `argument_type(arguments)` | 提取 `<...>` 中的类型标记，保留大小写 |
 
 ### `csm.arguments.datatypes`
 
@@ -62,14 +97,14 @@
 
 ## `csm.arguments.variant`
 
-LabVIEW variant 二进制格式。
+LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数编解码 API，命名沿用本包约定。
 
 ### 类型模型
 
 | 名称 | 说明 |
 | --- | --- |
 | `LVType` 及各子类 | 类型节点；`name` 对应 TD 的名字块 |
-| `Null`、`I8`…`U64`、`SGL`、`DBL`、`EXT`、`CSG`、`CDB`、`CXT` | 定长标量类型单例 |
+| `Null`、`I8`…`U64`、`SGL`、`DBL`、`CSG`、`CDB` | 定长标量类型单例 |
 | `Boolean`、`String`、`Path`、`Picture`、`Refnum`、`Variant`、`TimestampType` | 其他标量类型单例 |
 | `array_of(element, ndims=1, name=None)` | 数组类型 |
 | `cluster_of(fields, name=None, py_type=None)` | 簇类型；`fields` 为 `(字段名, 类型)` |
@@ -99,28 +134,26 @@ LabVIEW variant 二进制格式。
 
 ## `csm.arguments.api`
 
-CSM API String 文本编解码。每个类型一个模块，模块内提供 `encode` / `decode`。
-
 | 模块 | 说明 |
 | --- | --- |
-| `api.boolean` | `BOOLEAN_PAIRS`、`encode`、`decode` |
-| `api.integer` | `encode`、`decode` |
-| `api.floating` | `encode(value, precision=6)`、`parse(text)` 返回 `(值, 单位)`、`decode` |
-| `api.complex` | `encode`、`decode` |
+| `api.boolean` | `BOOLEAN_PAIRS`、`data_to_api_string`、`api_string_to_data` |
+| `api.integer` | 同上两个方向 |
+| `api.floating` | `data_to_api_string(data, precision=6)`、`api_string_to_data`、`parse(string)` 返回 `(值, 单位)` |
+| `api.complex` | 同上两个方向 |
 | `api.string` | String / Path / Tag / Refnum 共用的安全字符串编解码 |
-| `api.timestamp` | `encode(value, format_string=None)`、`decode(text, format_string=None)` |
-| `api.enum` | `encode(index, items)`、`decode(text, items, prototype=0)` |
-| `api.array` | `encode(value, element_type)`、`decode(text, element_type, prototype=None)` |
-| `api.cluster` | `encode(value, cluster_type)`、`decode(text, cluster_type, prototype=None)` |
-| `api.waveform` | 波形的 `encode` / `decode` |
-| `api.convert` | 分派入口 |
+| `api.timestamp` | `data_to_api_string(data, format_string=None)`、`api_string_to_data` |
+| `api.enum` | `data_to_api_string(data, items)`、`api_string_to_data(string, items, prototype=0)` |
+| `api.array` | `data_to_api_string(data, element_type)`、`api_string_to_data(string, element_type, prototype=None)` |
+| `api.cluster` | `data_to_api_string(data, cluster_type)`、`api_string_to_data(string, cluster_type, prototype=None)` |
+| `api.waveform` | 波形的两个方向 |
+| `api.convert` | 按类型分派 |
 
 统一入口：
 
 | 名称 | 说明 |
 | --- | --- |
-| `to_api_string(value, lvtype=None)` | 按类型编码；省略类型时按值推导 |
-| `from_api_string(text, target, prototype=None)` | 按类型解码；`target` 可以是 `LVType`、类型注解或原型值 |
+| `convert_data_to_api_string_arguments(data, lvtype=None)` | 按类型编码；省略类型时按 `data` 推导 |
+| `convert_api_string_arguments_to_data(string, lvtype=None, prototype=None)` | 按类型解码；`lvtype` 可以是 `LVType`、类型注解或原型值，`prototype` 提供空串与缺失元素的取值 |
 
 ## 异常
 
@@ -129,4 +162,4 @@ CSM API String 文本编解码。每个类型一个模块，模块内提供 `enc
 ## 空串语义
 
 Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原型值；Timestamp 的空串表示当前时间。
-`from_api_string` 与各 `decode` 的 `prototype` 参数即原型值来源。
+`convert_api_string_arguments_to_data` 与各 `api_string_to_data` 的 `prototype` 形参即原型值来源。

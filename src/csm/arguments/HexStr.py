@@ -2,42 +2,59 @@
 
 把 LabVIEW 任意数据先转为变体、再把变体的内存映像序列化为十六进制字符串，得到
 `<HEXSTR>十六进制字符串` 形式的参数。二进制格式见 `csm.arguments.variant`。
+
+函数与 LabVIEW VI 的对应关系：
+
+=========================  ====================================
+本模块                      LabVIEW
+=========================  ====================================
+`convert_data_to_hexstr`   `CSM - Convert Data to HexStr.vi`
+`convert_hexstr_to_data`   `CSM - Convert HexStr to Data.vi`
+=========================  ====================================
 """
 
-from . import protocol
+from .errors import ArgumentFormatError
+from .protocol import HEXSTR, _split_argument_type, _with_argument_type
 from .variant import blob
 
 
-def encode(value, lvtype=None, attributes=None):
-    """把值编码为 CSM HEXSTR 参数。
+def convert_data_to_hexstr(variant, lvtype=None, attributes=None):
+    """把 LabVIEW 数据转换为 CSM HEXSTR 参数。
+
+    对应 `CSM - Convert Data to HexStr.vi`。
 
     Parameters
     ----------
-    value : object
-        待编码的值。
+    variant : object
+        待编码的数据，对应 VI 的 `Variant` 端子。Python 侧同时接受数据本身与其 LabVIEW 类型，
+        因此这里传的是数据值。
     lvtype : LVType, optional
-        LabVIEW 类型；省略时按 `value` 推导。
+        LabVIEW 类型；省略时按 `variant` 的值推导。该形参是 Python 侧的补充：
+        VI 的 `Variant` 端子自带类型，Python 值不自带。
     attributes : sequence of (str, bytes), optional
         variant 属性列表。
 
     Returns
     -------
     str
-        `<HEXSTR>` 前缀加大写十六进制字符串。
+        `<HEXSTR>` 前缀加大写十六进制字符串，对应 VI 的 `HEX String (0-9,A-F)` 端子。
     """
-    return protocol.with_argument_type(protocol.HEXSTR,
-                                       blob.build_blob(value, lvtype, attributes).hex().upper())
+    return _with_argument_type(HEXSTR, blob.build_blob(variant, lvtype, attributes).hex().upper())
 
 
-def decode(argument, with_type=False):
-    """把 CSM HEXSTR 参数解码为 Python 值。
+def convert_hexstr_to_data(hex_string, with_type=False):
+    """把 CSM HEXSTR 参数转换为 LabVIEW 数据。
+
+    对应 `CSM - Convert HexStr to Data.vi`。
 
     Parameters
     ----------
-    argument : str
-        CSM HEXSTR 参数；类型标记可省略。
+    hex_string : str
+        CSM HEXSTR 参数，对应 VI 的 `HEX String` 端子；类型标记可省略。
+        该形参不含 VI 的 `error in (no error)` 端子，失败时由异常报告。
     with_type : bool, optional
-        为 True 时同时返回解析出的 LabVIEW 类型与属性。
+        为 True 时同时返回解析出的 LabVIEW 类型与属性。VI 的 `Variant` 端子自带类型，
+        Python 值不自带，需要时用该形参取回。
 
     Returns
     -------
@@ -49,10 +66,8 @@ def decode(argument, with_type=False):
     ArgumentFormatError
         十六进制串非法或不是合法的 variant blob。
     """
-    from .errors import ArgumentFormatError
-
-    text = "" if argument is None else str(argument).strip()
-    _marker, body = protocol.split_argument_type(text)
+    text = "" if hex_string is None else str(hex_string).strip()
+    _marker, body = _split_argument_type(text)
     body = body.strip()
     if not body:
         raise ArgumentFormatError("HEXSTR 参数内容为空")
@@ -69,20 +84,4 @@ def decode(argument, with_type=False):
     return value
 
 
-def encode_blob(raw):
-    """把已有的 variant blob 字节编码为 CSM HEXSTR 参数。"""
-    return protocol.with_argument_type(protocol.HEXSTR, bytes(raw).hex().upper())
-
-
-def decode_blob(argument):
-    """把 CSM HEXSTR 参数解码为 variant blob 字节。"""
-    text = "" if argument is None else str(argument).strip()
-    _marker, body = protocol.split_argument_type(text)
-    from .errors import ArgumentFormatError
-    try:
-        return bytes.fromhex(body.strip())
-    except ValueError as exc:
-        raise ArgumentFormatError("HEXSTR 参数不是合法的十六进制字符串: %s" % exc)
-
-
-__all__ = ["encode", "decode", "encode_blob", "decode_blob"]
+__all__ = ["convert_data_to_hexstr", "convert_hexstr_to_data"]

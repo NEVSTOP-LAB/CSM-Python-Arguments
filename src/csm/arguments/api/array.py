@@ -19,12 +19,12 @@ def _is_array_type(element_type):
     return getattr(element_type, "type_code", None) == _lv.TYPE_ARRAY
 
 
-def _split_top(text, separators):
+def _split_top(string, separators):
     """按分隔符拆分文本，忽略 `[]` 与 `{}` 内层的分隔符。"""
     parts = []
     buffer = []
     depth = 0
-    for char in text:
+    for char in string:
         if char in "[{":
             depth += 1
         elif char in "]}":
@@ -68,17 +68,17 @@ def _row_type(element_type):
     return element_type.element
 
 
-def _is_row(value):
+def _is_row(data):
     """判断值是否为一行：序列且不是 NamedTuple（簇值）。"""
-    return isinstance(value, (list, tuple)) and not hasattr(value, "_fields")
+    return isinstance(data, (list, tuple)) and not hasattr(data, "_fields")
 
 
-def encode(value, element_type):
+def data_to_api_string(data, element_type):
     """把数组编码为 API String。
 
     Parameters
     ----------
-    value : sequence
+    data : sequence
         待编码的数组值；多维数组逐层嵌套，行之间用 `;` 分隔。
     element_type : LVType
         元素类型；多维数组传降一维后的子数组类型，由它决定是否需要分行。
@@ -93,7 +93,7 @@ def encode(value, element_type):
     ArgumentFormatError
         元素无法按其类型编码。
     """
-    items = list(value) if value is not None else []
+    items = list(data) if data is not None else []
     if _is_array_type(element_type):
         inner = _row_type(element_type)
         return "[" + ";".join(_encode_row(row, inner) for row in items) + "]"
@@ -111,17 +111,17 @@ def _encode_row(row, element_type):
     return ",".join(_encode_one(item, element) for item in items)
 
 
-def _encode_one(value, element):
+def _encode_one(data, element):
     """编码单个元素。"""
-    return _convert().encode_value(value, element)
+    return _convert().data_to_api_string(data, element)
 
 
-def decode(text, element_type, prototype=None):
+def api_string_to_data(string, element_type, prototype=None):
     """把 API String 文本解码为数组。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本；空串返回 `prototype`。
     element_type : LVType
         元素类型；该类型为数组时按行解码，返回二维及以上数组。
@@ -138,7 +138,7 @@ def decode(text, element_type, prototype=None):
     ArgumentFormatError
         元素无法按其类型解码。
     """
-    body = "" if text is None else str(text).strip()
+    body = "" if string is None else str(string).strip()
     if not body:
         return prototype if prototype is not None else []
     body = _strip_brackets(body)
@@ -146,12 +146,12 @@ def decode(text, element_type, prototype=None):
     if _is_array_type(element_type):
         rows = _split_top(body, ";")
         row_type = _row_type(element_type)
-        return [decode(row, row_type, _prototype_at(prototype, index))
+        return [api_string_to_data(row, row_type, _prototype_at(prototype, index))
                 for index, row in enumerate(rows)]
 
     parts = [part for part in _split_top(body, ",;") if part.strip()]
-    return [_convert().decode_value(part, element_type, _prototype_at(prototype, index))
+    return [_convert().api_string_to_data(part, element_type, _prototype_at(prototype, index))
             for index, part in enumerate(parts)]
 
 
-__all__ = ["encode", "decode"]
+__all__ = ["data_to_api_string", "api_string_to_data"]

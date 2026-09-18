@@ -24,7 +24,7 @@ ARGUMENT_TYPES = [
 ]
 
 #: `CSM - Make String Arguments Safe.vi`：`(输入, Ignore Argument Type, 输出)`
-MAKE_SAFE = [
+MAKE_STRING_ARGUMENTS_SAFE = [
     ("abc", False, "abc"),
     ("abc", True, "abc"),
     ("a,b;c", False, "<SafeStr>a%2Cb%3Bc"),
@@ -38,7 +38,7 @@ MAKE_SAFE = [
 ]
 
 #: `CSM - Revert Arguments-Safe String.vi`：`(输入, Force Convert, 输出)`
-REVERT_SAFE = [
+REVERT_ARGUMENTS_SAFE_STRING = [
     ("<SAFESTR>a%2Cb%3Bc", False, "a,b;c"),
     ("a%2Cb%3Bc", False, "a%2Cb%3Bc"),
     ("a%2Cb%3Bc", True, "a,b;c"),

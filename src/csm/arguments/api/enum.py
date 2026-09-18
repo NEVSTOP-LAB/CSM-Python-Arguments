@@ -14,12 +14,12 @@ from . import integer
 SEPARATORS = ("--", "__", "==")
 
 
-def encode(index, items):
+def data_to_api_string(data, items):
     """把枚举值编码为 API String。
 
     Parameters
     ----------
-    index : int
+    data : int
         枚举项下标。
     items : sequence of str
         枚举项名字，顺序即下标。
@@ -35,7 +35,7 @@ def encode(index, items):
         下标超出枚举项范围。
     """
     sequence = list(items or ())
-    position = int(index)
+    position = int(data)
     if 0 <= position < len(sequence):
         return str(sequence[position])
     raise ArgumentFormatError("枚举下标 %d 超出 %d 项的范围" % (position, len(sequence)))
@@ -57,38 +57,38 @@ def _match_name(sequence, name):
     except re.error:
         pattern = None
     lowered = name.lower()
-    for index, item in enumerate(sequence):
-        text = str(item)
+    for data, item in enumerate(sequence):
+        string = str(item)
         if pattern is not None:
-            if pattern.search(text):
-                return index
-        elif lowered in text.lower():
-            return index
+            if pattern.search(string):
+                return data
+        elif lowered in string.lower():
+            return data
     return None
 
 
-def _match_number(sequence, value):
+def _match_number(sequence, data):
     """把序号与枚举项自带的序号前缀比较，返回命中的下标。"""
-    for index, item in enumerate(sequence):
-        text = str(item)
+    for data, item in enumerate(sequence):
+        string = str(item)
         for separator in SEPARATORS:
-            if separator in text:
-                head = text.split(separator, 1)[0].strip()
+            if separator in string:
+                head = string.split(separator, 1)[0].strip()
                 try:
-                    if integer.decode(head) == value:
-                        return index
+                    if integer.api_string_to_data(head) == data:
+                        return data
                 except ArgumentFormatError:
                     pass
                 break
     return None
 
 
-def decode(text, items, prototype=0):
+def api_string_to_data(string, items, prototype=0):
     """把 API String 文本解码为枚举下标。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本；空串返回 `prototype`。
     items : sequence of str
         枚举项名字，顺序即下标。
@@ -105,7 +105,7 @@ def decode(text, items, prototype=0):
     ArgumentFormatError
         枚举类型没有枚举项，或文本既不匹配枚举字符串也不构成合法下标。
     """
-    body = "" if text is None else str(text).strip()
+    body = "" if string is None else str(string).strip()
     if not body:
         return int(prototype)
 
@@ -121,17 +121,17 @@ def decode(text, items, prototype=0):
     candidate = number_text or name_text
     if candidate:
         try:
-            value = integer.decode(candidate)
+            data = integer.api_string_to_data(candidate)
         except ArgumentFormatError:
-            value = None
-        if value is not None:
-            position = _match_number(sequence, value)
+            data = None
+        if data is not None:
+            position = _match_number(sequence, data)
             if position is not None:
                 return position
-            if 0 <= value < len(sequence):
-                return value
-            raise ArgumentFormatError("枚举序号 %d 超出 %d 项的范围" % (value, len(sequence)))
-    raise ArgumentFormatError("枚举文本 %r 未匹配任何枚举项" % (text,))
+            if 0 <= data < len(sequence):
+                return data
+            raise ArgumentFormatError("枚举序号 %d 超出 %d 项的范围" % (data, len(sequence)))
+    raise ArgumentFormatError("枚举文本 %r 未匹配任何枚举项" % (string,))
 
 
-__all__ = ["SEPARATORS", "encode", "decode"]
+__all__ = ["SEPARATORS", "data_to_api_string", "api_string_to_data"]

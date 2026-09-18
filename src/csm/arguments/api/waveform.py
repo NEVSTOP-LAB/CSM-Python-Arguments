@@ -43,12 +43,12 @@ def cluster_type_for(lvtype, with_attributes=False):
     return _lv.LVCluster(fields, py_type=datatypes.Waveform)
 
 
-def encode(value, lvtype):
+def data_to_api_string(data, lvtype):
     """把波形编码为 API String。
 
     Parameters
     ----------
-    value : datatypes.Waveform or cluster value
+    data : datatypes.Waveform or cluster data
         待编码的波形值。
     lvtype : LVWaveform
         波形类型。
@@ -63,15 +63,15 @@ def encode(value, lvtype):
     ArgumentFormatError
         字段无法按其类型编码。
     """
-    return cluster.encode(value, cluster_type_for(lvtype, False))
+    return cluster.data_to_api_string(data, cluster_type_for(lvtype, False))
 
 
-def decode(text, lvtype, prototype=None):
+def api_string_to_data(string, lvtype, prototype=None):
     """把 API String 文本解码为波形。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本；空串返回 `prototype`，未给出的元素取原型值。
     lvtype : LVWaveform
         波形类型。
@@ -88,10 +88,10 @@ def decode(text, lvtype, prototype=None):
     ArgumentFormatError
         标签不属于波形簇，或元素无法按其类型解码。
     """
-    result = cluster.decode(text, cluster_type_for(lvtype, True), prototype)
+    result = cluster.api_string_to_data(string, cluster_type_for(lvtype, True), prototype)
     if hasattr(result, "_replace"):
         return result._replace(t0=datatypes.timestamp_of(result.t0))
     return result
 
 
-__all__ = ["ERROR_TYPE", "cluster_type_for", "encode", "decode"]
+__all__ = ["ERROR_TYPE", "cluster_type_for", "data_to_api_string", "api_string_to_data"]

@@ -39,23 +39,23 @@ _NUMBER_PATTERN = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
 _EXPONENT_PATTERN = re.compile(r"^[eE][+-]?[0-9]+")
 
 
-def _strip_tag(text):
+def _strip_tag(string):
     """去掉值前面的 `Tag:` 前缀；无冒号时返回去空白后的原串。"""
-    body = "" if text is None else str(text).strip()
+    body = "" if string is None else str(string).strip()
     if ":" in body:
         return body.rsplit(":", 1)[1].strip()
     return body
 
 
-def _trim_trailing_zeros(text):
+def _trim_trailing_zeros(string):
     """去掉小数部分末尾的 0 以及多余的小数点。"""
-    if "." not in text:
-        return text
-    trimmed = text.rstrip("0").rstrip(".")
+    if "." not in string:
+        return string
+    trimmed = string.rstrip("0").rstrip(".")
     return trimmed or "0"
 
 
-def encode(value, precision=6):
+def data_to_api_string(data, precision=6):
     """把浮点数编码为 API String。
 
     采用工程计数法：尾数落在 `[1, 1000)`，按 3 的倍数选择 SI 后缀；
@@ -63,8 +63,8 @@ def encode(value, precision=6):
 
     Parameters
     ----------
-    value : object
-        待编码的值，按 `float(value)` 取浮点数。
+    data : object
+        待编码的值，按 `float(data)` 取浮点数。
     precision : int, optional
         尾数的小数位数，默认 6。
 
@@ -81,7 +81,7 @@ def encode(value, precision=6):
     digits = int(precision)
     if digits < 0:
         raise ArgumentFormatError("浮点精度不能为负数：%r" % (precision,))
-    number = float(value)
+    number = float(data)
     if math.isnan(number):
         return "NaN"
     if math.isinf(number):
@@ -92,16 +92,16 @@ def encode(value, precision=6):
     exponent = int(math.floor(math.log10(abs(number)) / 3.0)) * 3
     exponent = max(min(exponent, max(ENGINEERING_SUFFIXES)), min(ENGINEERING_SUFFIXES))
     mantissa = number / (10.0 ** exponent)
-    text = _trim_trailing_zeros("%.*f" % (digits, mantissa))
-    return text + ENGINEERING_SUFFIXES[exponent]
+    string = _trim_trailing_zeros("%.*f" % (digits, mantissa))
+    return string + ENGINEERING_SUFFIXES[exponent]
 
 
-def parse(text):
+def parse(string):
     """把 API String 文本解析为 `(浮点数, 单位)`。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解析的文本；`Tag:` 前缀被忽略。
 
     Returns
@@ -114,7 +114,7 @@ def parse(text):
     ArgumentFormatError
         文本不是合法的浮点写法，或特殊值携带了单位。
     """
-    body = _strip_tag(text)
+    body = _strip_tag(string)
     if not body:
         raise ArgumentFormatError("浮点文本为空")
 
@@ -124,7 +124,7 @@ def parse(text):
 
     matched = _NUMBER_PATTERN.match(body)
     if not matched:
-        raise ArgumentFormatError("无法识别的浮点字符串 %r" % (text,))
+        raise ArgumentFormatError("无法识别的浮点字符串 %r" % (string,))
     number_text = matched.group(0)
     rest = body[matched.end():]
 
@@ -141,12 +141,12 @@ def parse(text):
     return float(number_text), rest.strip()
 
 
-def decode(text, prototype=0.0):
+def api_string_to_data(string, prototype=0.0):
     """把 API String 文本解码为浮点数。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本；空串返回 `prototype`。
     prototype : float, optional
         空串时返回的原型值，默认 0.0。
@@ -161,10 +161,10 @@ def decode(text, prototype=0.0):
     ArgumentFormatError
         文本不是合法的浮点写法。
     """
-    body = _strip_tag(text)
+    body = _strip_tag(string)
     if not body:
         return float(prototype)
     return parse(body)[0]
 
 
-__all__ = ["MAGNITUDE_EXPONENTS", "SPECIAL_VALUES", "encode", "decode", "parse"]
+__all__ = ["MAGNITUDE_EXPONENTS", "SPECIAL_VALUES", "data_to_api_string", "api_string_to_data", "parse"]

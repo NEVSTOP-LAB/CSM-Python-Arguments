@@ -42,31 +42,31 @@ def labview_format_to_strftime(format_string):
     str
         去掉 `%<` / `>T` 包装后的格式串。
     """
-    text = "" if format_string is None else str(format_string).strip()
-    if text.startswith(LABVIEW_FORMAT_PREFIX) and text.endswith(LABVIEW_FORMAT_SUFFIX):
-        return text[len(LABVIEW_FORMAT_PREFIX):-len(LABVIEW_FORMAT_SUFFIX)]
-    return text
+    string = "" if format_string is None else str(format_string).strip()
+    if string.startswith(LABVIEW_FORMAT_PREFIX) and string.endswith(LABVIEW_FORMAT_SUFFIX):
+        return string[len(LABVIEW_FORMAT_PREFIX):-len(LABVIEW_FORMAT_SUFFIX)]
+    return string
 
 
-def _to_datetime(value):
+def _to_datetime(data):
     """把 `datetime`、`Timestamp` 或秒数统一为带 UTC 时区的 `datetime`。"""
-    if isinstance(value, datetime.datetime):
-        if value.tzinfo is None:
-            return value.replace(tzinfo=datetime.timezone.utc)
-        return value.astimezone(datetime.timezone.utc)
-    if isinstance(value, datatypes.Timestamp):
-        return value.to_datetime()
-    if isinstance(value, (int, float)):
-        return datatypes.timestamp_of(value).to_datetime()
-    raise TypeError("无法把 %s 转换为时间戳" % type(value).__name__)
+    if isinstance(data, datetime.datetime):
+        if data.tzinfo is None:
+            return data.replace(tzinfo=datetime.timezone.utc)
+        return data.astimezone(datetime.timezone.utc)
+    if isinstance(data, datatypes.Timestamp):
+        return data.to_datetime()
+    if isinstance(data, (int, float)):
+        return datatypes.timestamp_of(data).to_datetime()
+    raise TypeError("无法把 %s 转换为时间戳" % type(data).__name__)
 
 
-def encode(value, format_string=None):
+def data_to_api_string(data, format_string=None):
     """把时间戳编码为 API String。
 
     Parameters
     ----------
-    value : datetime.datetime or datatypes.Timestamp or int or float
+    data : datetime.datetime or datatypes.Timestamp or int or float
         待编码的时刻；naive `datetime` 按 UTC 处理。
     format_string : str, optional
         LabVIEW 时间格式串，例如 `%<%Y-%m-%d %H:%M:%S>T`；省略时输出 RFC3339 文本。
@@ -77,7 +77,7 @@ def encode(value, format_string=None):
         省略格式串时为 RFC3339（毫秒精度）文本；给出格式串时为
         `TimeStamp_String(Format_String)`。
     """
-    moment = _to_datetime(value)
+    moment = _to_datetime(data)
     if format_string is None:
         return "%s.%03dZ" % (moment.strftime("%Y-%m-%dT%H:%M:%S"), moment.microsecond // 1000)
     return "%s(%s)" % (moment.strftime(labview_format_to_strftime(format_string)), format_string)
@@ -115,12 +115,12 @@ def _parse_rfc3339(body):
     return moment
 
 
-def decode(text, prototype=None):
+def api_string_to_data(string, prototype=None):
     """把 API String 文本解码为时间戳。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本；空串返回当前时间。
     prototype : object, optional
         保留的原型参数，时间戳不使用该值。
@@ -135,7 +135,7 @@ def decode(text, prototype=None):
     ArgumentFormatError
         文本既不是 RFC3339，也不能按其中的格式串解析。
     """
-    body = "" if text is None else str(text).strip()
+    body = "" if string is None else str(string).strip()
     if not body:
         return now()
 
@@ -152,5 +152,5 @@ def decode(text, prototype=None):
 
 __all__ = [
     "LABVIEW_FORMAT_PREFIX", "LABVIEW_FORMAT_SUFFIX",
-    "now", "labview_format_to_strftime", "encode", "decode",
+    "now", "labview_format_to_strftime", "data_to_api_string", "api_string_to_data",
 ]

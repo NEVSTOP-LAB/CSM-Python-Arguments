@@ -2,14 +2,28 @@
 
 按 `lvtype.type_code` 把值分派到各类型模块：布尔、整数、浮点、复数、安全字符串、
 时间戳、枚举、数组、簇、波形；其余类型（含变体）按 HEXSTR 方案处理。
+
+函数与 LabVIEW VI 的对应关系：
+
+===============================  ==================================================
+本模块                            LabVIEW
+===============================  ==================================================
+`data_to_api_string`             各类型模块的同名实现，供分派调用
+`api_string_to_data`             各类型模块的同名实现，供分派调用
+`convert_data_to_api_string_arguments`
+                                 `Data To API String Arguments.vi`
+`convert_api_string_arguments_to_data`
+                                 `Convert API String Arguments to Data(variant).vi`
+===============================  ==================================================
 """
 
 import typing
 
 from ..errors import ArgumentFormatError
-from ..protocol import HEXSTR, split_argument_type, with_argument_type
+from ..protocol import HEXSTR, _split_argument_type, _with_argument_type
 from ..variant import lvtype as _lv
-from . import array, boolean, cluster, enum, floating, integer, string, timestamp, waveform
+from . import array, boolean, cluster, enum, floating, integer, timestamp, waveform
+from . import string as string_codec
 from . import complex as complex_codec
 
 #: 整数族类型码
@@ -29,12 +43,12 @@ def _base_code(lvtype):
     return _lv.PHYSICAL_UNIT_BASE.get(code, code)
 
 
-def encode_value(value, lvtype):
-    """按 LabVIEW 类型把值编码为 API String。
+def data_to_api_string(data, lvtype):
+    """按 LabVIEW 类型把一个值编码为 API String。
 
     Parameters
     ----------
-    value : object
+    data : object
         待编码的值。
     lvtype : LVType
         值的 LabVIEW 类型。
@@ -51,41 +65,41 @@ def encode_value(value, lvtype):
     """
     code = _base_code(lvtype)
     if code == _lv.TYPE_BOOLEAN:
-        return boolean.encode(value)
+        return boolean.data_to_api_string(data)
     if code in INTEGER_CODES:
-        return integer.encode(value)
+        return integer.data_to_api_string(data)
     if code in FLOAT_CODES:
-        return floating.encode(value)
+        return floating.data_to_api_string(data)
     if code in COMPLEX_CODES:
-        return complex_codec.encode(value)
+        return complex_codec.data_to_api_string(data)
     if code in STRING_CODES:
-        return string.encode(value)
+        return string_codec.data_to_api_string(data)
     if code in _lv.ENUM_TYPE_CODES:
-        return enum.encode(value, getattr(lvtype, "items", ()))
+        return enum.data_to_api_string(data, getattr(lvtype, "items", ()))
     if code == _lv.TYPE_ARRAY:
         target = lvtype.element
         if lvtype.ndims > 1:
             target = _lv.LVArray(lvtype.element, lvtype.ndims - 1)
-        return array.encode(value, target)
+        return array.data_to_api_string(data, target)
     if code == _lv.TYPE_CLUSTER:
-        return cluster.encode(value, lvtype)
+        return cluster.data_to_api_string(data, lvtype)
     if code == _lv.TYPE_WAVEFORM:
         if lvtype.sub_type == _lv.SUBTYPE_TIMESTAMP:
-            return timestamp.encode(value)
+            return timestamp.data_to_api_string(data)
         if lvtype.sub_type == _lv.SUBTYPE_WAVEFORM:
-            return waveform.encode(value, lvtype)
+            return waveform.data_to_api_string(data, lvtype)
         raise ArgumentFormatError("类型码 0x54 的子类型 %r 没有 API String 形式" % (lvtype.sub_type,))
     if code == _lv.TYPE_NULL:
         raise ArgumentFormatError("空变体类型没有 API String 形式")
-    return _encode_hexstr(value)
+    return _data_to_hexstr(data)
 
 
-def decode_value(text, lvtype, prototype=None):
-    """按 LabVIEW 类型把 API String 解码为值。
+def api_string_to_data(string, lvtype, prototype=None):
+    """按 LabVIEW 类型把 API String 解码为一个值。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本。
     lvtype : LVType
         目标 LabVIEW 类型。
@@ -104,52 +118,52 @@ def decode_value(text, lvtype, prototype=None):
     """
     code = _base_code(lvtype)
     if code == _lv.TYPE_BOOLEAN:
-        return boolean.decode(text, False if prototype is None else prototype)
+        return boolean.api_string_to_data(string, False if prototype is None else prototype)
     if code in INTEGER_CODES:
-        return integer.decode(text, 0 if prototype is None else prototype)
+        return integer.api_string_to_data(string, 0 if prototype is None else prototype)
     if code in FLOAT_CODES:
-        return floating.decode(text, 0.0 if prototype is None else prototype)
+        return floating.api_string_to_data(string, 0.0 if prototype is None else prototype)
     if code in COMPLEX_CODES:
-        return complex_codec.decode(text, 0j if prototype is None else prototype)
+        return complex_codec.api_string_to_data(string, 0j if prototype is None else prototype)
     if code in STRING_CODES:
-        return string.decode(text)
+        return string_codec.api_string_to_data(string)
     if code in _lv.ENUM_TYPE_CODES:
-        return enum.decode(text, getattr(lvtype, "items", ()),
-                           0 if prototype is None else prototype)
+        return enum.api_string_to_data(string, getattr(lvtype, "items", ()),
+                                       0 if prototype is None else prototype)
     if code == _lv.TYPE_ARRAY:
         element = lvtype.element
         if lvtype.ndims > 1:
             element = _lv.LVArray(lvtype.element, lvtype.ndims - 1)
-        return array.decode(text, element, prototype)
+        return array.api_string_to_data(string, element, prototype)
     if code == _lv.TYPE_CLUSTER:
-        return cluster.decode(text, lvtype, prototype)
+        return cluster.api_string_to_data(string, lvtype, prototype)
     if code == _lv.TYPE_WAVEFORM:
         if lvtype.sub_type == _lv.SUBTYPE_TIMESTAMP:
-            return timestamp.decode(text, prototype)
+            return timestamp.api_string_to_data(string, prototype)
         if lvtype.sub_type == _lv.SUBTYPE_WAVEFORM:
-            return waveform.decode(text, lvtype, prototype)
+            return waveform.api_string_to_data(string, lvtype, prototype)
         raise ArgumentFormatError("类型码 0x54 的子类型 %r 没有 API String 形式" % (lvtype.sub_type,))
     if code == _lv.TYPE_NULL:
         raise ArgumentFormatError("空变体类型没有 API String 形式")
-    return _decode_hexstr(text, prototype)
+    return _api_string_to_hexstr(string, prototype)
 
 
-def _encode_hexstr(value):
+def _data_to_hexstr(data):
     """按 HEXSTR 方案编码字节串。"""
-    if value is None:
-        value = b""
-    if not isinstance(value, (bytes, bytearray)):
-        raise ArgumentFormatError("HEXSTR 的值必须是字节串，收到 %s" % type(value).__name__)
-    return with_argument_type(HEXSTR, bytes(value).hex().upper())
+    if data is None:
+        data = b""
+    if not isinstance(data, (bytes, bytearray)):
+        raise ArgumentFormatError("HEXSTR 的值必须是字节串，收到 %s" % type(data).__name__)
+    return _with_argument_type(HEXSTR, bytes(data).hex().upper())
 
 
-def _decode_hexstr(text, prototype):
+def _api_string_to_hexstr(string, prototype):
     """按 HEXSTR 方案解码字节串。"""
-    body = "" if text is None else str(text).strip()
+    body = "" if string is None else str(string).strip()
     if not body:
         return prototype if prototype is not None else b""
     if body[:1] == "<":
-        marker, rest = split_argument_type(body)
+        marker, rest = _split_argument_type(body)
         if marker.upper() != HEXSTR.upper():
             raise ArgumentFormatError("HEXSTR 文本的标记为 %r" % (marker,))
         body = rest.strip()
@@ -159,15 +173,18 @@ def _decode_hexstr(text, prototype):
         raise ArgumentFormatError("HEXSTR 内容不是合法的十六进制字符串：%s" % (error,))
 
 
-def to_api_string(value, lvtype=None):
-    """把值编码为 API String。
+def convert_data_to_api_string_arguments(data, lvtype=None):
+    """把 LabVIEW 数据转换为 CSM API String 参数。
+
+    对应 `Data To API String Arguments.vi`。
 
     Parameters
     ----------
-    value : object
-        待编码的值。
+    data : object
+        待编码的数据。
     lvtype : LVType, optional
-        值的 LabVIEW 类型；省略时按 `variant.lvtype.infer` 从值推导。
+        数据的 LabVIEW 类型；省略时按 `variant.lvtype.infer` 从数据推导。
+        该形参对应 VI 的 `data` 端子所携带的变体类型，Python 侧以类型对象显式给出。
 
     Returns
     -------
@@ -177,42 +194,53 @@ def to_api_string(value, lvtype=None):
     Raises
     ------
     ArgumentFormatError
-        类型没有 API String 形式，或值无法按其类型编码。
+        类型没有 API String 形式，或数据无法按其类型编码。
     TypeError
-        省略 `lvtype` 且无法从值推导类型。
+        省略 `lvtype` 且无法从数据推导类型。
+
+    Notes
+    -----
+    VI 的 `error in (no error)` / `error out` 在 Python 侧由异常承载；
+    `reference cluster data` 不适用（簇类型本身带字段名与字段类型）；
+    `No Tag Mode(F)` 尚未提供。
     """
     if lvtype is None:
-        lvtype = _lv.infer(value)
-    return encode_value(value, lvtype)
+        lvtype = _lv.infer(data)
+    return data_to_api_string(data, lvtype)
 
 
-def _resolve_target(target, prototype):
+def _resolve_lvtype(lvtype, prototype):
     """把 LVType、类型注解或原型值统一为 `(LVType, 原型值)`。"""
-    if target is None:
-        raise ArgumentFormatError("目标类型不能为空")
-    if isinstance(target, _lv.LVType):
-        return target, prototype
-    resolved = _lv.resolve_annotation(target)
+    if lvtype is None:
+        if prototype is None:
+            raise ArgumentFormatError("目标类型不能为空")
+        return _lv.infer(prototype), prototype
+    if isinstance(lvtype, _lv.LVType):
+        return lvtype, prototype
+    resolved = _lv.resolve_annotation(lvtype)
     if resolved is not None:
         return resolved, prototype
-    if isinstance(target, type) or typing.get_origin(target) is not None:
+    if isinstance(lvtype, type) or typing.get_origin(lvtype) is not None:
         if prototype is not None:
             return _lv.infer(prototype), prototype
-        raise ArgumentFormatError("无法识别的目标类型 %r" % (target,))
-    return _lv.infer(target), (target if prototype is None else prototype)
+        raise ArgumentFormatError("无法识别的目标类型 %r" % (lvtype,))
+    return _lv.infer(lvtype), (lvtype if prototype is None else prototype)
 
 
-def from_api_string(text, target, prototype=None):
-    """把 API String 解码为 Python 值。
+def convert_api_string_arguments_to_data(string, lvtype=None, prototype=None):
+    """把 CSM API String 参数转换为 LabVIEW 数据。
+
+    对应 `Convert API String Arguments to Data(variant).vi`。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本。
-    target : LVType or type or object
-        `LVType` 实例、Python 类型注解，或用于推导类型的原型值。
+    lvtype : LVType or type or object, optional
+        目标 LabVIEW 类型；可以给 `LVType` 实例、Python 类型注解，或用于推导类型的原型值。
+        该形参对应 VI 的 `Type` 端子，因与内置名 `type` 冲突而改名。
     prototype : object, optional
-        原型值；目标为类型时提供空串与缺失元素的取值。
+        原型值；空串与缺失元素取该值。省略且 `lvtype` 为原型值时，原型值即 `lvtype` 本身。
 
     Returns
     -------
@@ -225,12 +253,18 @@ def from_api_string(text, target, prototype=None):
         目标类型无法识别，或文本不符合该类型的语法。
     TypeError
         目标为原型值且无法从中推导类型。
+
+    Notes
+    -----
+    VI 的 `error in (no error)` / `error` 在 Python 侧由异常承载；
+    `Strict Label Check?(T)` 尚未提供，簇解码按标签能否解析到字段自动选择模式。
     """
-    lvtype, proto = _resolve_target(target, prototype)
-    return decode_value(text, lvtype, proto)
+    target, proto = _resolve_lvtype(lvtype, prototype)
+    return api_string_to_data(string, target, proto)
 
 
 __all__ = [
     "INTEGER_CODES", "FLOAT_CODES", "COMPLEX_CODES", "STRING_CODES",
-    "encode_value", "decode_value", "to_api_string", "from_api_string",
+    "data_to_api_string", "api_string_to_data",
+    "convert_data_to_api_string_arguments", "convert_api_string_arguments_to_data",
 ]

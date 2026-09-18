@@ -45,19 +45,19 @@ from csm.arguments import ErrorStr, HexStr, SafeStr
 from csm.arguments.datatypes import Error
 
 # SAFESTR：字符串含 CSM 关键字时自动转义并加标记
-SafeStr.make_safe("a,b;c")            # '<SafeStr>a%2Cb%3Bc'
-SafeStr.revert("<SafeStr>a%2Cb%3Bc")  # 'a,b;c'
+SafeStr.make_string_arguments_safe("a,b;c")                  # '<SafeStr>a%2Cb%3Bc'
+SafeStr.revert_arguments_safe_string("<SafeStr>a%2Cb%3Bc")   # 'a,b;c'
 
 # ERRSTR：错误簇与可读参数互转
-ErrorStr.encode(Error(True, -1, "文件未找到"))
+ErrorStr.convert_error_to_argument(Error(True, -1, "文件未找到"))
 # '<ErrStr>[Error: -1]文件未找到'
-ErrorStr.decode("<ErrStr>[Error: -1]文件未找到")
+ErrorStr.convert_argument_to_error("<ErrStr>[Error: -1]文件未找到")
 # Error(status=True, code=-1, source='文件未找到')
 
 # HEXSTR：任意 Python 值 <-> LabVIEW variant 十六进制串
-HexStr.encode([1, 2, 3])
+HexStr.convert_data_to_hexstr([1, 2, 3])
 # '<HEXSTR>2600800000000002000500030000...'
-HexStr.decode(HexStr.encode([1, 2, 3]))
+HexStr.convert_hexstr_to_data(HexStr.convert_data_to_hexstr([1, 2, 3]))
 # [1, 2, 3]
 ```
 
@@ -68,8 +68,8 @@ from csm.arguments import HexStr, variant
 from csm.arguments.datatypes import Error
 
 value = Error(True, -1, "src")
-blob_argument = HexStr.encode(value, variant.infer(value))
-value, lvtype, attributes = HexStr.decode(blob_argument, with_type=True)
+blob_argument = HexStr.convert_data_to_hexstr(value, variant.infer(value))
+value, lvtype, attributes = HexStr.convert_hexstr_to_data(blob_argument, with_type=True)
 ```
 
 CSM API String（无类型标记的纯文本参数）：
@@ -77,14 +77,36 @@ CSM API String（无类型标记的纯文本参数）：
 ```python
 from csm.arguments import api, variant
 
-api.to_api_string([1, 2, 3])                            # '[1,2,3]'
-api.to_api_string(1.5, variant.DBL)                     # '1.5'
-api.to_api_string(1e20, variant.DBL)                    # '100E'
-api.from_api_string("0x1234", variant.I32)              # 4660
-api.from_api_string("1.23k", variant.DBL)               # 1230.0
-api.from_api_string("beta", variant.enum_of(["alpha", "beta", "gamma"], variant.TYPE_ENUM_U8))
+api.convert_data_to_api_string_arguments([1, 2, 3])                 # '[1,2,3]'
+api.convert_data_to_api_string_arguments(1.5, variant.DBL)          # '1.5'
+api.convert_data_to_api_string_arguments(1e20, variant.DBL)         # '100E'
+api.convert_api_string_arguments_to_data("0x1234", variant.I32)     # 4660
+api.convert_api_string_arguments_to_data("1.23k", variant.DBL)      # 1230.0
+api.convert_api_string_arguments_to_data(
+    "beta", variant.enum_of(["alpha", "beta", "gamma"], variant.TYPE_ENUM_U8))
 # 1
 ```
+
+## 与 CSM 编解码 API 的对应
+
+编解码函数一律按 LabVIEW VI 命名，一一对应，没有别名：
+
+| Python | LabVIEW |
+| --- | --- |
+| `SafeStr.make_string_arguments_safe` | `CSM - Make String Arguments Safe.vi` |
+| `SafeStr.revert_arguments_safe_string` | `CSM - Revert Arguments-Safe String.vi` |
+| `ErrorStr.convert_error_to_argument` | `CSM - Convert Error to Argument.vi` |
+| `ErrorStr.convert_argument_to_error` | `CSM - Convert Argument to Error.vi` |
+| `HexStr.convert_data_to_hexstr` | `CSM - Convert Data to HexStr.vi` |
+| `HexStr.convert_hexstr_to_data` | `CSM - Convert HexStr to Data.vi` |
+| `protocol.argument_type` | `CSM - Argument Type.vi` |
+| `api.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
+| `api.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
+
+各类型模块的 `data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
+形参名同样取自 VI 端子（`Argument String`、`Safe Argument String`、`Ignore Argument Type`、
+`Force Convert`、`HEX String`、`Error`、`Argument`、`data`、`String`）；VI 的 `Type` 端子
+因与内置名 `type` 冲突，在 Python 侧记为 `lvtype`。VI 的 `error in` / `error out` 由异常承载。
 
 ## 文件布局
 

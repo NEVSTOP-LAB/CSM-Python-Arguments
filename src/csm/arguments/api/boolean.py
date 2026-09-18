@@ -27,36 +27,36 @@ _TRUE_WORDS = tuple(pair[0].lower() for pair in BOOLEAN_PAIRS)
 _FALSE_WORDS = tuple(pair[1].lower() for pair in BOOLEAN_PAIRS)
 
 
-def _strip_tag(text):
+def _strip_tag(string):
     """去掉值前面的 `Tag:` 前缀；无冒号时返回去空白后的原串。"""
-    body = "" if text is None else str(text).strip()
+    body = "" if string is None else str(string).strip()
     if ":" in body:
         return body.rsplit(":", 1)[1].strip()
     return body
 
 
-def encode(value):
+def data_to_api_string(data):
     """把布尔值编码为 API String。
 
     Parameters
     ----------
-    value : object
-        待编码的值；按 `bool(value)` 取真假。
+    data : object
+        待编码的值；按 `bool(data)` 取真假。
 
     Returns
     -------
     str
         `TRUE` 或 `FALSE`。
     """
-    return TRUE_TEXT if bool(value) else FALSE_TEXT
+    return TRUE_TEXT if bool(data) else FALSE_TEXT
 
 
-def decode(text, prototype=False):
+def api_string_to_data(string, prototype=False):
     """把 API String 文本解码为布尔值。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本；空串返回 `prototype`。
     prototype : bool, optional
         空串时返回的原型值，默认 False。
@@ -70,7 +70,7 @@ def decode(text, prototype=False):
     ArgumentFormatError
         文本不属于 `BOOLEAN_PAIRS` 中任何真假字符串。
     """
-    body = _strip_tag(text)
+    body = _strip_tag(string)
     if not body:
         return bool(prototype)
     key = body.lower()
@@ -78,7 +78,7 @@ def decode(text, prototype=False):
         return True
     if key in _FALSE_WORDS:
         return False
-    raise ArgumentFormatError("无法识别的布尔字符串 %r" % (text,))
+    raise ArgumentFormatError("无法识别的布尔字符串 %r" % (string,))
 
 
-__all__ = ["BOOLEAN_PAIRS", "TRUE_TEXT", "FALSE_TEXT", "encode", "decode"]
+__all__ = ["BOOLEAN_PAIRS", "TRUE_TEXT", "FALSE_TEXT", "data_to_api_string", "api_string_to_data"]

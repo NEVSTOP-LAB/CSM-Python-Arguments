@@ -25,12 +25,12 @@ def _is_cluster(lvtype):
     return getattr(lvtype, "type_code", None) == _lv.TYPE_CLUSTER
 
 
-def _split_top(text, separators):
+def _split_top(string, separators):
     """按分隔符拆分文本，忽略 `[]` 与 `{}` 内层的分隔符。"""
     parts = []
     buffer = []
     depth = 0
-    for char in text:
+    for char in string:
         if char in "[{":
             depth += 1
         elif char in "]}":
@@ -44,16 +44,16 @@ def _split_top(text, separators):
     return parts
 
 
-def _split_first_top(text, separator):
+def _split_first_top(string, separator):
     """在顶层第一次出现分隔符处拆分；不存在时返回 None。"""
     depth = 0
-    for index, char in enumerate(text):
+    for index, char in enumerate(string):
         if char in "[{":
             depth += 1
         elif char in "]}":
             depth = max(0, depth - 1)
         elif char == separator and depth == 0:
-            return text[:index], text[index + 1:]
+            return string[:index], string[index + 1:]
     return None
 
 
@@ -99,13 +99,13 @@ def _result_type(cluster_type, prototype):
     return _lv.namedtuple_type(cluster_type.field_names())
 
 
-def _coerce_value(lvtype, value):
+def _coerce_value(lvtype, data):
     """把字段值整理为该字段类型的可用值。"""
-    if value is None:
+    if data is None:
         return _default_value(lvtype)
-    if _is_cluster(lvtype) and not hasattr(value, "_fields"):
-        return _materialize(lvtype, _current_values(lvtype, value), value)
-    return value
+    if _is_cluster(lvtype) and not hasattr(data, "_fields"):
+        return _materialize(lvtype, _current_values(lvtype, data), data)
+    return data
 
 
 def _materialize(cluster_type, values, prototype):
@@ -202,24 +202,24 @@ def _tag_pairs(body):
     return pairs
 
 
-def _assign(cluster_type, values, path, text):
+def _assign(cluster_type, values, path, string):
     """按路径把文本解码写入对应字段。"""
     index = path[0]
     name, ftype = cluster_type.fields[index]
     if len(path) == 1:
-        values[index] = _convert().decode_value(text, ftype, values[index])
+        values[index] = _convert().api_string_to_data(string, ftype, values[index])
         return
     sub_values = _current_values(ftype, values[index])
-    _assign(ftype, sub_values, path[1:], text)
+    _assign(ftype, sub_values, path[1:], string)
     values[index] = _materialize(ftype, sub_values, values[index])
 
 
-def encode(value, cluster_type):
+def data_to_api_string(data, cluster_type):
     """把簇编码为 Tag:Value 模式的 API String。
 
     Parameters
     ----------
-    value : cluster value
+    data : cluster data
         待编码的簇值，可为 NamedTuple、序列或映射。
     cluster_type : LVCluster
         簇类型，提供字段名与字段类型。
@@ -227,7 +227,7 @@ def encode(value, cluster_type):
     Returns
     -------
     str
-        形如 `{tag:value;sub.tag:value}` 的文本；嵌套簇用点号展开为完整路径。
+        形如 `{tag:data;sub.tag:data}` 的文本；嵌套簇用点号展开为完整路径。
 
     Raises
     ------
@@ -235,32 +235,32 @@ def encode(value, cluster_type):
         字段无法按其类型编码。
     """
     parts = []
-    _collect(cluster_type, value, "", parts)
+    _collect(cluster_type, data, "", parts)
     return "{" + ";".join(parts) + "}"
 
 
-def _collect(cluster_type, value, prefix, parts):
+def _collect(cluster_type, data, prefix, parts):
     """递归收集叶子字段的 `标签:值` 片段。"""
     for index, (name, ftype) in enumerate(cluster_type.fields):
-        child = _lv.cluster_field(value, index, name) if value is not None else None
+        child = _lv.cluster_field(data, index, name) if data is not None else None
         if child is None:
             child = _default_value(ftype)
         if _is_cluster(ftype):
             _collect(ftype, child, prefix + name + ".", parts)
             continue
-        parts.append("%s%s:%s" % (prefix, name, _convert().encode_value(child, ftype)))
+        parts.append("%s%s:%s" % (prefix, name, _convert().data_to_api_string(child, ftype)))
 
 
-def decode(text, cluster_type, prototype=None):
+def api_string_to_data(string, cluster_type, prototype=None):
     """把 API String 文本解码为簇值。
 
     Parameters
     ----------
-    text : str
+    string : str
         待解码的文本；空串返回 `prototype`，未给出的元素取原型值。
     cluster_type : LVCluster
         簇类型，提供字段名与字段类型。
-    prototype : cluster value, optional
+    prototype : cluster data, optional
         原型簇值；为 None 时未给出的元素取字段类型的默认值。
 
     Returns
@@ -273,7 +273,7 @@ def decode(text, cluster_type, prototype=None):
     ArgumentFormatError
         标签不属于该簇，或元素无法按其类型解码。
     """
-    body = "" if text is None else str(text).strip()
+    body = "" if string is None else str(string).strip()
     if not body:
         if prototype is not None:
             return prototype
@@ -292,8 +292,8 @@ def decode(text, cluster_type, prototype=None):
             if index >= len(cluster_type.fields):
                 break
             _name, ftype = cluster_type.fields[index]
-            values[index] = _convert().decode_value(part, ftype, values[index])
+            values[index] = _convert().api_string_to_data(part, ftype, values[index])
     return _materialize(cluster_type, values, prototype)
 
 
-__all__ = ["encode", "decode"]
+__all__ = ["data_to_api_string", "api_string_to_data"]
