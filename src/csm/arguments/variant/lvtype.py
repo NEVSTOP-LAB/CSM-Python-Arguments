@@ -9,6 +9,7 @@ import datetime as _datetime
 import typing
 
 from .. import datatypes
+from ..errors import ArgumentFormatError
 
 # ---------------------------------------------------------------------------
 # 类型码
@@ -443,6 +444,50 @@ def flatten_array(value):
     return out
 
 
+def checked_array_shape(value, ndims):
+    """按维数取数组形状，并校验各层的尺寸一致。
+
+    Parameters
+    ----------
+    value : object
+        待检查的数组值；None 视作空数组。
+    ndims : int
+        声明的维数。
+
+    Returns
+    -------
+    list
+        从外到内各维的尺寸。
+
+    Raises
+    ------
+    ArgumentFormatError
+        值的嵌套层数与声明的维数不符，或各分支维度尺寸不一致（非矩形）。
+    """
+    return _checked_shape(value, ndims, True)
+
+
+def _checked_shape(value, ndims, top):
+    """`checked_array_shape` 的递归实现；只有最外层允许一维数组给出标量。"""
+    if value is None:
+        return [0] * max(ndims, 1)
+    if not isinstance(value, (list, tuple)):
+        if ndims <= 1 and top:
+            return [1]
+        raise ArgumentFormatError("数组的维数为 %d，但值的嵌套层数不足" % ndims)
+    if ndims <= 1:
+        return [len(value)]
+    if not value:
+        return [0] * ndims
+    shapes = [_checked_shape(item, ndims - 1, False) for item in value]
+    first = shapes[0]
+    for shape in shapes[1:]:
+        if shape != first:
+            raise ArgumentFormatError(
+                "数组不是矩形：各分支的维度尺寸不一致（%r 与 %r）" % (first, shape))
+    return [len(value)] + first
+
+
 def flatten_for_ndims(value, ndims):
     """按维数展平数组值。
 
@@ -594,11 +639,26 @@ def _infer(value):
     if isinstance(value, dict):
         return LVCluster([(str(k), _infer(v)) for k, v in value.items()])
     if isinstance(value, (list, tuple)):
-        if value and isinstance(value[0], (list, tuple)):
-            inner = value[0]
-            return LVArray(_infer(inner[0]) if inner else DEFAULT_FLOAT, 2)
-        return LVArray(_infer(value[0]) if value else DEFAULT_FLOAT)
+        return _infer_array(value)
     raise TypeError("cannot infer a LabVIEW type from %s" % type(value).__name__)
+
+
+def _infer_array(value):
+    """按嵌套层数推导数组类型，并校验各层尺寸一致。
+
+    Raises
+    ------
+    ArgumentFormatError
+        各分支的维度尺寸不一致（非矩形）。
+    """
+    ndims = 1
+    node = value
+    while node and isinstance(node[0], (list, tuple)):
+        ndims += 1
+        node = node[0]
+    element = _infer(node[0]) if node else DEFAULT_FLOAT
+    checked_array_shape(value, ndims)
+    return LVArray(element, ndims)
 
 
 def resolve_annotation(annotation):
@@ -731,6 +791,7 @@ __all__ = [
     "Picture", "Variant", "Refnum", "TimestampType",
     "array_of", "cluster_of", "enum_of", "waveform_of", "numeric_of",
     "infer", "resolve_annotation", "namedtuple_type", "sanitize_field_name",
+    "checked_array_shape",
     "py_type_for", "is_numeric_family", "flatten_array", "array_shape",
     "cluster_field", "variant_blob_bytes", "waveform_parts", "flatten_for_ndims",
     "FIXED_DATA_SIZE", "NUMERIC_FORMAT", "ENUM_TYPE_CODES",

@@ -75,6 +75,29 @@ def build_blob(value, lvtype=None, attributes=None):
     return bytes(out)
 
 
+def _check_header(data, offset):
+    """校验 cookie 与记录数，返回记录条数。"""
+    _bounds.check_available(data, offset, 8, "variant 头部")
+    if data[offset:offset + 4] != COOKIE:
+        _bounds.fail("variant 的 cookie 不是 %s，实际为 %s"
+                     % (COOKIE.hex().upper(), data[offset:offset + 4].hex().upper()))
+    count = _bounds.unpack(">I", data, offset + 4, "TD 记录数")[0]
+    if count == 0:
+        _bounds.fail("variant blob 声明的 TD 记录数为 0")
+    return count
+
+
+def _check_roots_links(data, offset, count):
+    """校验 `n_roots` / `n_links` 不变量，返回这 4 字节之后的偏移。"""
+    roots = _bounds.unpack(">H", data, offset, "n_roots")[0]
+    links = _bounds.unpack(">H", data, offset + 2, "n_links")[0]
+    if roots != 1:
+        _bounds.fail("variant 声明的根个数为 %d，应为 1" % roots)
+    if links != count - 1:
+        _bounds.fail("variant 声明的链接数为 %d，应为 %d" % (links, count - 1))
+    return offset + 4
+
+
 def parse_blob(data, offset=0):
     """解析 variant blob。
 
@@ -95,17 +118,10 @@ def parse_blob(data, offset=0):
     ArgumentFormatError
         cookie 不匹配、记录越界、计数非法或数据区不完整。
     """
-    _bounds.check_available(data, offset, 4, "variant cookie")
-    if data[offset:offset + 4] != COOKIE:
-        raise ValueError("not a LabVIEW variant blob: cookie is %s"
-                         % data[offset:offset + 4].hex().upper())
-    count = _bounds.unpack(">I", data, offset + 4, "TD 记录数")[0]
-    if count == 0:
-        raise ValueError("variant blob declares no type records")
+    count = _check_header(data, offset)
     records, pos = _td.parse_record_table(data, offset + 8, count)
     root = records[-1]
-    _bounds.check_available(data, pos, 4, "n_roots / n_links")
-    pos += 4
+    pos = _check_roots_links(data, pos, count)
     length = _data_length(root, data, pos)
     data_offset = pos
     payload = data[pos:pos + length]
@@ -204,13 +220,9 @@ def blob_size(data, offset, depth=0):
         读取越界、计数非法或嵌套过深。
     """
     _bounds.check_depth(depth)
-    _bounds.check_available(data, offset, 8, "variant 头部")
-    count = _bounds.unpack(">I", data, offset + 4, "TD 记录数")[0]
-    if count == 0:
-        raise ValueError("variant blob declares no type records")
+    count = _check_header(data, offset)
     records, pos = _td.parse_record_table(data, offset + 8, count)
-    _bounds.check_available(data, pos, 4, "n_roots / n_links")
-    pos += 4
+    pos = _check_roots_links(data, pos, count)
     pos += _data_length(records[-1], data, pos, depth)
     _attributes, pos = _parse_attributes(data, pos, depth)
     return pos - offset

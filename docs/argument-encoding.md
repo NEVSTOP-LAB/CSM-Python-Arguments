@@ -71,12 +71,13 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 | Boolean | 真假对：`T/F`、`True/False`、`On/Off`、`Enable/Disable`、`Active/Inactive`、`valid/Invalid`、`1/0`、`Open/Close`、`Non-null/null`，不区分大小写 |
 | Integer | 十进制，及 `0d`/`0x`/`0b`/`0o` 前缀、`H`/`O`/`B`/`D` 后缀、`k`/`M` 数量级 |
 | Float | 普通小数、科学计数法、工程数量级后缀 `Y Z E P T G M k m u n p f a z y`、特殊值 `e` `-e` `pi` `-pi` `inf` `+inf` `-inf` `NaN` |
+| Float（数量级） | 数量级超出 SI 后缀范围（`y`..`Y`，即 10^-24..10^27）时改用科学计数法，保证往返不丢值 |
 | Float（范围） | 仅 SGL / DBL；扩展精度 `EXT` 不在支持范围 |
 | Complex | `a+bi` / `a-bi`，实部虚部遵循 Float 格式 |
 | Complex（范围） | 仅 CSG / CDB；扩展精度 `CXT` 不在支持范围 |
 | Timestamp | `TimeStamp_String(Format_String)`，缺省格式为 RFC3339 |
 | Enum | 枚举项文本，或 `[number][--\|__\|==][enum string]` |
-| Array | `,` 分隔元素、`;` 分隔行，`[]` 为可选边界 |
+| Array | `,` 分隔元素、`;` 分隔行，`[]` 为可选边界；编码时校验矩形性与嵌套层数，与二进制编码一致 |
 | Cluster | `Tag:Value` 模式（`:` 分隔标签与值、`;` 分隔元素、`{}` 可选边界、嵌套用 `ParentTag.ChildTag`）或无标签模式（按 `;` 顺序映射元素） |
 
 约定：

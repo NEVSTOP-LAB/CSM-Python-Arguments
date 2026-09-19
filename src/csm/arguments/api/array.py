@@ -73,6 +73,13 @@ def _is_row(data):
     return isinstance(data, (list, tuple)) and not hasattr(data, "_fields")
 
 
+def _declared_ndims(element_type):
+    """由传入的类型推回数组的维数。"""
+    if _is_array_type(element_type):
+        return element_type.ndims + 1
+    return 1
+
+
 def data_to_api_string(data, element_type):
     """把数组编码为 API String。
 
@@ -91,8 +98,10 @@ def data_to_api_string(data, element_type):
     Raises
     ------
     ArgumentFormatError
-        元素无法按其类型编码。
+        值的嵌套层数与数组维数不符、各分支维度尺寸不一致（非矩形），
+        或元素无法按其类型编码。
     """
+    _lv.checked_array_shape(data, _declared_ndims(element_type))
     items = list(data) if data is not None else []
     if _is_array_type(element_type):
         inner = _row_type(element_type)
@@ -111,8 +120,21 @@ def _encode_row(row, element_type):
     return ",".join(_encode_one(item, element) for item in items)
 
 
+#: 值本身可以是序列的元素类型
+_SEQUENCE_ELEMENT_CODES = (_lv.TYPE_CLUSTER, _lv.TYPE_ARRAY, _lv.TYPE_VARIANT, _lv.TYPE_WAVEFORM)
+
+
 def _encode_one(data, element):
-    """编码单个元素。"""
+    """编码单个元素；元素类型不是容器时拒绝序列值。
+
+    Raises
+    ------
+    ArgumentFormatError
+        元素类型是标量，但值是一个序列（嵌套层数超过数组维数）。
+    """
+    if _is_row(data) and element.type_code not in _SEQUENCE_ELEMENT_CODES:
+        raise ArgumentFormatError(
+            "数组元素的类型为 0x%02X（标量），但值是一个序列" % element.type_code)
     return _convert().data_to_api_string(data, element)
 
 

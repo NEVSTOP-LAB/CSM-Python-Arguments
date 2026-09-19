@@ -278,47 +278,9 @@ def _decode_waveform(lvtype, data, offset, depth):
 # ---------------------------------------------------------------------------
 
 
-def _checked_shape(data, ndims, top=True):
-    """按维数取形状，并校验各分支的维度尺寸一致。
-
-    Parameters
-    ----------
-    data : object
-        待检查的值。
-    ndims : int
-        声明的维数。
-    top : bool
-        是否为最外层；只有最外层允许一维数组给出标量。
-
-    Returns
-    -------
-    list
-        从外到内各维的尺寸。
-
-    Raises
-    ------
-    ArgumentFormatError
-        值的嵌套层数与声明的维数不符，或各分支维度尺寸不一致（非矩形）。
-    """
-    if not isinstance(data, (list, tuple)):
-        if ndims <= 1 and top:
-            return [0] if data is None else [1]
-        _bounds.fail("数组的维数为 %d，但值的嵌套层数不足" % ndims)
-    if ndims <= 1:
-        return [len(data)]
-    if not data:
-        return [0] * ndims
-    shapes = [_checked_shape(item, ndims - 1, top=False) for item in data]
-    first = shapes[0]
-    for shape in shapes[1:]:
-        if shape != first:
-            _bounds.fail("数组不是矩形：各分支的维度尺寸不一致（%r 与 %r）" % (first, shape))
-    return [len(data)] + first
-
-
 def _encode_array(lvtype, value):
     """编码数组数据区；先校验矩形性，避免写出长度与声明维数不符的 blob。"""
-    shape = _checked_shape(value, lvtype.ndims)
+    shape = _t.checked_array_shape(value, lvtype.ndims)
     out = bytearray()
     for dimension in shape:
         out += struct.pack(">i", dimension)

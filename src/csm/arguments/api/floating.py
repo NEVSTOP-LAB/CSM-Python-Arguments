@@ -47,6 +47,11 @@ def _strip_tag(string):
     return body
 
 
+def _scientific(number, digits):
+    """超出 SI 后缀范围时改用科学计数法，保证往返不丢值。"""
+    return "%.*E" % (digits, number)
+
+
 def _trim_trailing_zeros(string):
     """去掉小数部分末尾的 0 以及多余的小数点。"""
     if "." not in string:
@@ -71,7 +76,8 @@ def data_to_api_string(data, precision=6):
     Returns
     -------
     str
-        工程计数法文本；`NaN`、`inf`、`-inf` 为特殊值文本。
+        工程计数法文本；数量级超出 SI 后缀范围时改用科学计数法；
+        `NaN`、`inf`、`-inf` 为特殊值文本。
 
     Raises
     ------
@@ -90,7 +96,8 @@ def data_to_api_string(data, precision=6):
         return "0"
 
     exponent = int(math.floor(math.log10(abs(number)) / 3.0)) * 3
-    exponent = max(min(exponent, max(ENGINEERING_SUFFIXES)), min(ENGINEERING_SUFFIXES))
+    if exponent < min(ENGINEERING_SUFFIXES) or exponent > max(ENGINEERING_SUFFIXES):
+        return _scientific(number, digits)
     mantissa = number / (10.0 ** exponent)
     string = _trim_trailing_zeros("%.*f" % (digits, mantissa))
     return string + ENGINEERING_SUFFIXES[exponent]

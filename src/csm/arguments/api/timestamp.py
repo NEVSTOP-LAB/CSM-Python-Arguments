@@ -110,8 +110,16 @@ def _parse_rfc3339(body):
     if zone and zone.lower() != "z":
         sign = -1 if zone[0] == "+" else 1
         digits = zone[1:].replace(":", "")
-        offset = datetime.timedelta(hours=int(digits[:2]), minutes=int(digits[2:]))
-        moment += sign * offset
+        hours, minutes = int(digits[:2]), int(digits[2:])
+        if hours > 23 or minutes > 59:
+            raise ArgumentFormatError(
+                "时间戳文本 %r 的时区偏移超出范围：%s" % (body, zone))
+        offset = datetime.timedelta(hours=hours, minutes=minutes)
+        try:
+            moment += sign * offset
+        except (OverflowError, ValueError) as error:
+            raise ArgumentFormatError(
+                "时间戳文本 %r 加上时区偏移后超出可表示范围：%s" % (body, error))
     return moment
 
 

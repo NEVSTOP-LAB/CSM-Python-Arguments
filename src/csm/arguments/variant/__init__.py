@@ -51,6 +51,8 @@ from .lvtype import (
     Refnum,
     SGL,
     String,
+    SUBTYPE_TIMESTAMP,
+    SUBTYPE_WAVEFORM,
     TimestampType,
     TYPE_ARRAY,
     TYPE_BOOLEAN,

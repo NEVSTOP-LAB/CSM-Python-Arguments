@@ -129,13 +129,20 @@ Path 的 `rest_size` 覆盖“段数 + 各段”，不含 `"PTH0"` 与自身。W
 | 数组与波形元素个数 | 元素的数据区长度可能为 0 且个数非零 | `ArgumentFormatError` |
 | 簇字段与元素个数 | 负数或超过剩余字节 | `ArgumentFormatError` |
 | 记录引用 | 子记录下标不小于自身下标（违反后序排列） | `ArgumentFormatError` |
+| 记录表链接出的类型深度 | 超过 64 层 | `ArgumentFormatError` |
+| blob 头部 | cookie 不匹配、记录数为 0、`n_roots` 不为 1、`n_links` 不等于「记录数 − 1」 | `ArgumentFormatError` |
+| `0x54` 子类型 | 不是 `0x0003`（Waveform）或 `0x0006`（Timestamp） | `ArgumentFormatError` |
 | 嵌套深度 | 超过 64 层 | `ArgumentFormatError` |
 | 属性个数 | 超过 65536 | `ArgumentFormatError` |
 | 类型码 | 不在类型表中 | `ArgumentFormatError` |
 
 计数按“每个元素至少占多少字节”折算，因此声明一个极大的计数不会变成长时间循环或大块分配。
-`ArgumentFormatError` 继承 `ValueError`，调用方按 `ValueError` 捕获即可覆盖全部拒绝路径。
-合法数据的解析结果不受这些检查影响。
+嵌套深度按**链接出的类型**计算，而不是按递归深度：记录表用子记录下标表达嵌套，记忆化会
+让递归深度恒为常数，因此逐条累计类型深度才能约束住形如“上千层空数组”的构造数据。
+
+`parse_blob`、`blob_size`、`decode_blob` 走同一套校验，嵌套 variant、波形 attributes 与
+variant attributes 都经过它。`ArgumentFormatError` 继承 `ValueError`，调用方按 `ValueError`
+捕获即可覆盖全部拒绝路径。合法数据的解析结果不受这些检查影响。
 
 ## 参考样本
 

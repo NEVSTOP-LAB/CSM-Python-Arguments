@@ -236,6 +236,8 @@ def parse_td(data, offset=0, record=False, depth=0):
     elif code == _t.TYPE_WAVEFORM:
         sub_type = _bounds.unpack(">H", data, pos, "0x54 子类型")[0]
         pos += 2
+        if sub_type not in (_t.SUBTYPE_WAVEFORM, _t.SUBTYPE_TIMESTAMP):
+            _bounds.fail("0x54 的子类型 0x%04X 不在支持范围" % sub_type)
         if record:
             lvtype = (_t.LVTimestamp() if sub_type == _t.SUBTYPE_TIMESTAMP
                       else _t.LVWaveform(_t.DBL))
@@ -298,7 +300,7 @@ def parse_record_table(data, offset, count):
     Raises
     ------
     ArgumentFormatError
-        记录数过大、记录越界或子记录下标不满足后序约束。
+        记录数过大、记录越界、子记录下标不满足后序约束，或链接出的类型嵌套过深。
     """
     _bounds.check_count(count, 4, len(data) - offset, "TD 记录数")
     records = []
@@ -315,19 +317,27 @@ def parse_record_table(data, offset, count):
 def _link_records(records):
     """把记录表中的子索引替换为实际类型。"""
     resolved = [None] * len(records)
+    depths = [0] * len(records)
 
     def resolve(index):
         if resolved[index] is not None:
             return resolved[index]
         lvtype, children = records[index]
+        depth = 0
         if lvtype.type_code == _t.TYPE_ARRAY and children:
-            lvtype = _t.LVArray(resolve(children[0]), lvtype.ndims, lvtype.name)
+            child_type = resolve(children[0])
+            depth = depths[children[0]] + 1
+            lvtype = _t.LVArray(child_type, lvtype.ndims, lvtype.name)
         elif lvtype.type_code == _t.TYPE_CLUSTER and children:
             fields = []
             for child in children:
-                child_type = resolve(child)
-                fields.append((child_type.name or "", child_type))
+                fields.append((resolve(child).name or "", resolve(child)))
+                depth = max(depth, depths[child] + 1)
             lvtype = _t.LVCluster(fields, lvtype.name)
+        if depth > _bounds.MAX_NESTING:
+            _bounds.fail("记录表链接出的类型嵌套 %d 层，超过上限 %d"
+                         % (depth, _bounds.MAX_NESTING))
+        depths[index] = depth
         resolved[index] = lvtype
         return lvtype
 

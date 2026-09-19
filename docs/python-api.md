@@ -163,3 +163,13 @@ LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数�
 
 Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原型值；Timestamp 的空串表示当前时间。
 `convert_api_string_arguments_to_data` 与各 `api_string_to_data` 的 `prototype` 形参即原型值来源。
+
+## 输入校验
+
+编码与解码都先校验输入，不满足时抛 `ArgumentFormatError`（继承 `ValueError`）：
+
+- **API String 数组**：值的嵌套层数必须等于数组维数，各分支维度尺寸必须一致（矩形）；
+- **浮点数量级**：超出 SI 后缀范围时改用科学计数法，不截断为 0；
+- **时间戳**：RFC3339 的时区偏移超出 `±23:59` 或加上偏移后超出 `datetime` 表示范围时拒绝；
+- **variant blob**：读取范围、长度、计数、记录引用顺序、链接出的类型深度、blob 头部不变量
+  （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验，详见 `variant-binary-format.md`。
