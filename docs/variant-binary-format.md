@@ -117,6 +117,26 @@ blob 记录与独立 TD 有两条差别：
 Path 的 `rest_size` 覆盖“段数 + 各段”，不含 `"PTH0"` 与自身。Windows 盘符作为第一个分量且不带冒号
 （`C:\temp\a.txt` → `["C", "temp", "a.txt"]`）。
 
+## 解析边界
+
+数据由 LabVIEW 经 CSM 参数送进来，可能被截断或被人为构造，解析侧对每一次读取都做校验：
+
+| 检查 | 触发条件 | 结果 |
+| --- | --- | --- |
+| 读取范围 | `offset + length` 超出输入字节串 | `ArgumentFormatError` |
+| 长度前缀 | 负数，或超过剩余字节 | `ArgumentFormatError` |
+| 计数（记录数、字段数、项数、元素个数、属性个数、路径分量数） | 负数，或按“每项至少占多少字节”折算后超出剩余字节 | `ArgumentFormatError` |
+| 数组与波形元素个数 | 元素的数据区长度可能为 0 且个数非零 | `ArgumentFormatError` |
+| 簇字段与元素个数 | 负数或超过剩余字节 | `ArgumentFormatError` |
+| 记录引用 | 子记录下标不小于自身下标（违反后序排列） | `ArgumentFormatError` |
+| 嵌套深度 | 超过 64 层 | `ArgumentFormatError` |
+| 属性个数 | 超过 65536 | `ArgumentFormatError` |
+| 类型码 | 不在类型表中 | `ArgumentFormatError` |
+
+计数按“每个元素至少占多少字节”折算，因此声明一个极大的计数不会变成长时间循环或大块分配。
+`ArgumentFormatError` 继承 `ValueError`，调用方按 `ValueError` 捕获即可覆盖全部拒绝路径。
+合法数据的解析结果不受这些检查影响。
+
 ## 参考样本
 
 ```text

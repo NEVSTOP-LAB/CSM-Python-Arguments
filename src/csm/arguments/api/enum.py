@@ -57,26 +57,26 @@ def _match_name(sequence, name):
     except re.error:
         pattern = None
     lowered = name.lower()
-    for data, item in enumerate(sequence):
+    for index, item in enumerate(sequence):
         string = str(item)
         if pattern is not None:
             if pattern.search(string):
-                return data
+                return index
         elif lowered in string.lower():
-            return data
+            return index
     return None
 
 
-def _match_number(sequence, data):
+def _match_number(sequence, number):
     """把序号与枚举项自带的序号前缀比较，返回命中的下标。"""
-    for data, item in enumerate(sequence):
+    for index, item in enumerate(sequence):
         string = str(item)
         for separator in SEPARATORS:
             if separator in string:
                 head = string.split(separator, 1)[0].strip()
                 try:
-                    if integer.api_string_to_data(head) == data:
-                        return data
+                    if integer.api_string_to_data(head) == number:
+                        return index
                 except ArgumentFormatError:
                     pass
                 break

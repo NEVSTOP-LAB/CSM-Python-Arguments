@@ -30,17 +30,24 @@ from . import complex as complex_codec
 INTEGER_CODES = (_lv.TYPE_I8, _lv.TYPE_I16, _lv.TYPE_I32, _lv.TYPE_I64,
                  _lv.TYPE_U8, _lv.TYPE_U16, _lv.TYPE_U32, _lv.TYPE_U64)
 #: 浮点族类型码
-FLOAT_CODES = (_lv.TYPE_SGL, _lv.TYPE_DBL, _lv.TYPE_EXT)
+FLOAT_CODES = (_lv.TYPE_SGL, _lv.TYPE_DBL)
 #: 复数族类型码
-COMPLEX_CODES = (_lv.TYPE_CSG, _lv.TYPE_CDB, _lv.TYPE_CXT)
+COMPLEX_CODES = (_lv.TYPE_CSG, _lv.TYPE_CDB)
+#: 类型表可识别但不在支持范围内的类型码
+UNSUPPORTED_CODES = (_lv.TYPE_EXT, _lv.TYPE_CXT)
 #: 安全字符串类型码
 STRING_CODES = (_lv.TYPE_STRING, _lv.TYPE_PATH, _lv.TYPE_PICTURE, _lv.TYPE_REFNUM)
 
 
 def _base_code(lvtype):
-    """带物理单位的数值类型映射到其基础类型码。"""
+    """带物理单位的数值类型映射到其基础类型码，并拒绝支持范围外的类型。"""
     code = lvtype.type_code
-    return _lv.PHYSICAL_UNIT_BASE.get(code, code)
+    code = _lv.PHYSICAL_UNIT_BASE.get(code, code)
+    if code in UNSUPPORTED_CODES:
+        raise ArgumentFormatError(
+            "类型码 0x%02X 不在支持范围：CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB"
+            % code)
+    return code
 
 
 def data_to_api_string(data, lvtype):
@@ -264,7 +271,7 @@ def convert_api_string_arguments_to_data(string, lvtype=None, prototype=None):
 
 
 __all__ = [
-    "INTEGER_CODES", "FLOAT_CODES", "COMPLEX_CODES", "STRING_CODES",
+    "INTEGER_CODES", "FLOAT_CODES", "COMPLEX_CODES", "STRING_CODES", "UNSUPPORTED_CODES",
     "data_to_api_string", "api_string_to_data",
     "convert_data_to_api_string_arguments", "convert_api_string_arguments_to_data",
 ]

@@ -142,6 +142,8 @@ def api_string_to_data(string, element_type, prototype=None):
     if not body:
         return prototype if prototype is not None else []
     body = _strip_brackets(body)
+    if not body:
+        return []
 
     if _is_array_type(element_type):
         rows = _split_top(body, ";")

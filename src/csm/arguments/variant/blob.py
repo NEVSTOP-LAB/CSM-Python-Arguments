@@ -10,11 +10,15 @@ blob 布局（大端）::
     <data>                    ; 长度由根 TD 决定
     u32 n_attributes
     Attribute[n_attributes]   ; u32 名字长度 + 名字字节 + 递归 blob
+
+解析侧的每一次读取都经 `bounds` 校验：越界、负长度、过大的计数或过深的嵌套一律抛
+`ArgumentFormatError`，不会越界读取，也不会因为声明的计数过大而长时间循环。
 """
 
 import struct
 import typing
 
+from . import bounds as _bounds
 from . import data as _data
 from . import lvtype as _t
 from . import typedef as _td
@@ -74,109 +78,180 @@ def build_blob(value, lvtype=None, attributes=None):
 def parse_blob(data, offset=0):
     """解析 variant blob。
 
+    Parameters
+    ----------
+    data : bytes
+        包含 blob 的字节串。
+    offset : int
+        blob 起始偏移。
+
     Returns
     -------
     Variant
+        根类型、数据区、数据区偏移、属性列表与 blob 总长度。
+
+    Raises
+    ------
+    ArgumentFormatError
+        cookie 不匹配、记录越界、计数非法或数据区不完整。
     """
+    _bounds.check_available(data, offset, 4, "variant cookie")
     if data[offset:offset + 4] != COOKIE:
         raise ValueError("not a LabVIEW variant blob: cookie is %s"
                          % data[offset:offset + 4].hex().upper())
-    count = struct.unpack_from(">I", data, offset + 4)[0]
+    count = _bounds.unpack(">I", data, offset + 4, "TD 记录数")[0]
     if count == 0:
         raise ValueError("variant blob declares no type records")
     records, pos = _td.parse_record_table(data, offset + 8, count)
     root = records[-1]
-    pos += 4  # n_roots / n_links
+    _bounds.check_available(data, pos, 4, "n_roots / n_links")
+    pos += 4
     length = _data_length(root, data, pos)
+    data_offset = pos
     payload = data[pos:pos + length]
     pos += length
     attributes, pos = _parse_attributes(data, pos)
-    return Variant(root, payload, pos - length, attributes, pos - offset)
+    return Variant(root, payload, data_offset, attributes, pos - offset)
 
 
-def _data_length(lvtype, data, offset):
+def _data_length(lvtype, data, offset, depth=0):
     """量出数据区长度：按类型顺序走一遍变长字段。"""
-    return _data_end(lvtype, data, offset) - offset
+    return _data_end(lvtype, data, offset, depth) - offset
 
 
-def _data_end(lvtype, data, offset):
-    """返回一个值的数据区结束偏移。"""
+def _data_end(lvtype, data, offset, depth=0):
+    """返回一个值的数据区结束偏移。
+
+    Raises
+    ------
+    ArgumentFormatError
+        读取越界、长度或计数非法、嵌套过深。
+    """
+    _bounds.check_depth(depth)
     code = lvtype.type_code
     if code == _t.TYPE_NULL:
         return offset
     if code == _t.TYPE_ARRAY:
-        pos = offset + 4 * lvtype.ndims
+        pos = offset
         total = 1
-        for index in range(lvtype.ndims):
-            total *= struct.unpack_from(">i", data, offset + 4 * index)[0]
+        for _ in range(lvtype.ndims):
+            dimension = _bounds.unpack(">i", data, pos, "数组维度尺寸")[0]
+            if dimension < 0:
+                _bounds.fail("数组维度尺寸为负：%d" % dimension)
+            total *= dimension
+            pos += 4
+        element_min = _bounds.min_data_size(lvtype.element)
+        if element_min == 0 and total > 0:
+            _bounds.fail("数组元素的数据区长度可能为 0，非空数组无法定位")
+        _bounds.check_count(total, element_min, len(data) - pos, "数组元素个数")
         for _ in range(total):
-            pos = _data_end(lvtype.element, data, pos)
+            pos = _data_end(lvtype.element, data, pos, depth + 1)
         return pos
     if code == _t.TYPE_CLUSTER:
         pos = offset
         for _, ftype in lvtype.fields:
-            pos = _data_end(ftype, data, pos)
+            pos = _data_end(ftype, data, pos, depth + 1)
         return pos
     if code == _t.TYPE_VARIANT:
-        return offset + blob_size(data, offset)
+        return offset + blob_size(data, offset, depth + 1)
     if code == _t.TYPE_WAVEFORM:
         if lvtype.sub_type == _t.SUBTYPE_TIMESTAMP:
+            _bounds.check_available(data, offset, 16, "时间戳数据")
             return offset + 16
-        return _waveform_end(lvtype, data, offset)
+        return _waveform_end(lvtype, data, offset, depth)
     if code in (_t.TYPE_STRING, _t.TYPE_PICTURE):
-        return offset + 4 + struct.unpack_from(">i", data, offset)[0]
+        length = _bounds.unpack(">i", data, offset, "文本长度")[0]
+        _bounds.check_text_length(length, len(data) - offset - 4, "文本")
+        return offset + 4 + length
     if code == _t.TYPE_PATH:
-        return offset + 8 + struct.unpack_from(">I", data, offset + 4)[0]
-    return offset + _t.FIXED_DATA_SIZE[code]
+        rest = _bounds.unpack(">I", data, offset + 4, "路径长度")[0]
+        _bounds.check_available(data, offset, 8 + rest, "路径数据")
+        return offset + 8 + rest
+    size = _t.FIXED_DATA_SIZE[code]
+    _bounds.check_available(data, offset, size, "定长数据")
+    return offset + size
 
 
-def _waveform_end(lvtype, data, offset):
+def _waveform_end(lvtype, data, offset, depth):
+    """返回波形数据区的结束偏移。"""
     pos = offset + 16 + 8
-    count = struct.unpack_from(">i", data, pos)[0]
+    _bounds.check_available(data, offset, 24, "波形头部")
+    count = _bounds.unpack(">i", data, pos, "波形元素个数")[0]
     pos += 4
+    if count < 0:
+        _bounds.fail("波形元素个数为负：%d" % count)
+    element_min = _bounds.min_data_size(lvtype.element)
+    if element_min == 0 and count > 0:
+        _bounds.fail("波形元素的数据区长度可能为 0，非空波形无法定位")
+    _bounds.check_count(count, element_min, len(data) - pos, "波形元素个数")
     for _ in range(count):
-        pos = _data_end(lvtype.element, data, pos)
-    pos += 1 + 4
-    source = struct.unpack_from(">i", data, pos)[0]
+        pos = _data_end(lvtype.element, data, pos, depth + 1)
+    status_pos = pos
+    _bounds.check_available(data, status_pos, 1 + 4, "波形的 error 分量")
+    pos = status_pos + 1 + 4
+    source = _bounds.unpack(">i", data, pos, "波形 error 的描述长度")[0]
+    _bounds.check_text_length(source, len(data) - pos - 4, "波形 error 的描述")
     pos += 4 + source
-    return pos + blob_size(data, pos)
+    return pos + blob_size(data, pos, depth + 1)
 
 
-def blob_size(data, offset):
-    """返回从 `offset` 起的一个 variant blob 的字节数。"""
-    count = struct.unpack_from(">I", data, offset + 4)[0]
+def blob_size(data, offset, depth=0):
+    """返回从 `offset` 起的一个 variant blob 的字节数。
+
+    Raises
+    ------
+    ArgumentFormatError
+        读取越界、计数非法或嵌套过深。
+    """
+    _bounds.check_depth(depth)
+    _bounds.check_available(data, offset, 8, "variant 头部")
+    count = _bounds.unpack(">I", data, offset + 4, "TD 记录数")[0]
     if count == 0:
         raise ValueError("variant blob declares no type records")
     records, pos = _td.parse_record_table(data, offset + 8, count)
+    _bounds.check_available(data, pos, 4, "n_roots / n_links")
     pos += 4
-    length = _data_length(records[-1], data, pos)
-    pos += length
-    _attributes, pos = _parse_attributes(data, pos)
+    pos += _data_length(records[-1], data, pos, depth)
+    _attributes, pos = _parse_attributes(data, pos, depth)
     return pos - offset
 
 
-def _parse_attributes(data, offset):
-    count = struct.unpack_from(">I", data, offset)[0]
+def _parse_attributes(data, offset, depth=0):
+    """解析属性表，返回 `(属性列表, 下一个偏移)`。"""
+    _bounds.check_depth(depth)
+    count = _bounds.unpack(">I", data, offset, "variant 属性个数")[0]
+    if count > _bounds.MAX_ATTRIBUTES:
+        _bounds.fail("variant 属性个数 %d 超过上限 %d" % (count, _bounds.MAX_ATTRIBUTES))
+    _bounds.check_count(count, 8, len(data) - offset - 4, "variant 属性个数")
     pos = offset + 4
     attributes = []
     for _ in range(count):
-        length = struct.unpack_from(">I", data, pos)[0]
+        length = _bounds.unpack(">I", data, pos, "属性名长度")[0]
+        _bounds.check_text_length(length, len(data) - pos - 4, "属性名")
         pos += 4
+        _bounds.check_available(data, pos, length, "属性名")
         name = data[pos:pos + length].decode("utf-8", "surrogateescape")
         pos += length
-        size = blob_size(data, pos)
+        size = blob_size(data, pos, depth + 1)
         attributes.append((name, data[pos:pos + size]))
         pos += size
     return attributes, pos
 
 
-def decode_blob(data, offset=0):
-    """解析 variant blob 并解码根值，返回 `(值, 类型, 属性)`。"""
+def decode_blob(data, offset=0, depth=0):
+    """解析 variant blob 并解码根值，返回 `(值, 类型, 属性)`。
+
+    Raises
+    ------
+    ArgumentFormatError
+        blob 结构非法，或数据区无法按根类型解码。
+    """
+    _bounds.check_depth(depth)
     parsed = parse_blob(data, offset)
     value, _ = _data.decode_data(parsed.lvtype, parsed.data, 0)
     attributes = []
     for name, raw in parsed.attributes:
-        item, item_type, _ = decode_blob(raw)
+        item, item_type, _ = decode_blob(raw, 0, depth + 1)
         attributes.append((name, item, item_type))
     return value, parsed.lvtype, attributes
 

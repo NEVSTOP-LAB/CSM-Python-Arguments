@@ -67,7 +67,9 @@ def convert_hexstr_to_data(hex_string, with_type=False):
         十六进制串非法或不是合法的 variant blob。
     """
     text = "" if hex_string is None else str(hex_string).strip()
-    _marker, body = _split_argument_type(text)
+    marker, body = _split_argument_type(text)
+    if marker and marker.upper() != HEXSTR.upper():
+        raise ArgumentFormatError("参数的类型标记为 <%s>，不是 <%s>" % (marker, HEXSTR))
     body = body.strip()
     if not body:
         raise ArgumentFormatError("HEXSTR 参数内容为空")

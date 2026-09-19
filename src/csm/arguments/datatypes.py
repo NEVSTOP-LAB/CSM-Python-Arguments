@@ -58,11 +58,7 @@ class Timestamp(typing.NamedTuple):
         moment = value.astimezone(datetime.timezone.utc)
         delta = moment - EPOCH_1904
         seconds = delta.days * 86400 + delta.seconds
-        micro = delta.microseconds
-        fraction = (micro * FRACTION_PER_SECOND) // 1000000
-        if delta.days < 0 and (delta.seconds or micro):
-            seconds -= 1
-            fraction = ((micro - 1000000) * FRACTION_PER_SECOND) // 1000000
+        fraction = (delta.microseconds * FRACTION_PER_SECOND) // 1000000
         return cls(seconds, fraction)
 
     def to_seconds(self):

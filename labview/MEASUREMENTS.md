@@ -106,7 +106,7 @@
 | `{true, 42, a,b;c}` | `<ErrStr>[Error: 42]a%2Cb%3Bc` |
 | `{true, 42, 100%}` | `<ErrStr>[Error: 42]100%25` |
 | `{false, 1, warning text}` | `<ErrStr>[Warning: 1]warning text` |
-| `{true, 7, line1\r\nline2}` | `<ErrStr>[Error: 7]line1%0D%0Al ine2` |
+| `{true, 7, line1\r\nline2}` | `<ErrStr>[Error: 7]line1%0D%0Aline2` |
 | `{false, 0, text}` / `{true, 0, ""}` | 空串 |
 
 结论：描述部分按 SAFESTR 规则转义但不加 `<SafeStr>` 标记；`code` 为 0 时整体为空串。

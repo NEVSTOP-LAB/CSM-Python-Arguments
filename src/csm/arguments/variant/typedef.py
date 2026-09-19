@@ -5,10 +5,14 @@ blob 记录形式（`Flatten To String` 的记录表）两种序列化，差别�
 
 - 数值族（类型码 `0x01..0x1F`）在 blob 记录中于 `type_specific` 之后多 1 个 `00` 字节；
 - 容器在 blob 记录中用 `u16` 子记录索引代替内联子 TD。
+
+解析侧的每一次读取都经 `bounds` 校验，越界或计数过大一律抛 `ArgumentFormatError`。
 """
 
 import struct
 
+from ..errors import ArgumentFormatError
+from . import bounds as _bounds
 from . import lvtype as _t
 
 #: TD 中 `flags` 的“带名字”位
@@ -23,7 +27,8 @@ def _inner_cluster(lvtype):
         ("t0", _t.TimestampType),
         ("dt", _t.DBL),
         ("Y", _t.LVArray(lvtype.element, 1, "Y")),
-        ("error", _t.LVCluster([("status", _t.Boolean), ("code", _t.I32), ("source", _t.String)], "error")),
+        ("error", _t.LVCluster([("status", _t.Boolean), ("code", _t.I32), ("source", _t.String)],
+                               "error")),
         ("attributes", _t.Variant),
     ]
     return _t.LVCluster(fields)
@@ -121,10 +126,15 @@ def build_record(lvtype, child_indices=()):
     return build_td(lvtype, record=True, child_indices=child_indices)
 
 
-def _read_pstring(data, offset):
+def _read_pstring(data, offset, limit):
+    """读取 pstring，返回 `(文本, 下一个偏移)`。"""
+    _bounds.check_available(data, offset, 1, "pstring 长度")
     length = data[offset]
-    start = offset + 1
-    return data[start:start + length].decode("utf-8", "surrogateescape"), start + length
+    _bounds.check_available(data, offset + 1, length, "pstring 内容")
+    if offset + 1 + length > limit:
+        _bounds.fail("pstring 越过所在记录的结尾")
+    text = data[offset + 1:offset + 1 + length].decode("utf-8", "surrogateescape")
+    return text, offset + 1 + length
 
 
 def _read_name(data, offset, end, flags):
@@ -133,7 +143,7 @@ def _read_name(data, offset, end, flags):
         return None, offset
     for skip in (0, 1):
         start = offset + skip
-        if start >= end:
+        if start >= end or start >= len(data):
             continue
         length = data[start]
         stop = start + 1 + length
@@ -142,7 +152,7 @@ def _read_name(data, offset, end, flags):
     return None, offset
 
 
-def parse_td(data, offset=0, record=False):
+def parse_td(data, offset=0, record=False, depth=0):
     """解析一个 TD。
 
     Parameters
@@ -153,81 +163,99 @@ def parse_td(data, offset=0, record=False):
         TD 起始偏移。
     record : bool
         True 时按 blob 记录形式解析（含子记录索引），False 时解析内联子 TD。
+    depth : int
+        当前嵌套深度，用于限制递归。
 
     Returns
     -------
     (LVType, int, list)
         类型、下一个偏移、子记录索引列表。
+
+    Raises
+    ------
+    ArgumentFormatError
+        字段越界、长度或计数非法、类型码不支持。
     """
-    size = struct.unpack_from(">H", data, offset)[0]
+    _bounds.check_depth(depth)
+    _bounds.check_available(data, offset, 4, "TD 头")
+    size = _bounds.unpack(">H", data, offset, "TD 长度")[0]
+    if size < 4:
+        _bounds.fail("TD 长度 %d 小于头部长度" % size)
+    _bounds.check_available(data, offset, size, "TD")
     flags = data[offset + 2]
     code = data[offset + 3]
     end = offset + size
     pos = offset + 4
     children = []
-    lvtype = None
 
     if code in _t.STRING_LIKE_TYPE_CODES:
+        _bounds.check_available(data, pos, 4, "文本类型的尺寸字段")
         pos += 4
         lvtype = _t.LVString(code)
     elif code in _t.ENUM_TYPE_CODES:
-        count = struct.unpack_from(">H", data, pos)[0]
+        count = _bounds.unpack(">H", data, pos, "枚举项数")[0]
         pos += 2
+        _bounds.check_count(count, 1, end - pos, "枚举项数")
         items = []
         for _ in range(count):
-            item, pos = _read_pstring(data, pos)
+            item, pos = _read_pstring(data, pos, end)
             items.append(item)
         lvtype = _t.LVEnum(code, items)
     elif code == _t.TYPE_ARRAY:
-        ndims = struct.unpack_from(">H", data, pos)[0]
-        pos += 2 + 4 * ndims
+        ndims = _bounds.unpack(">H", data, pos, "数组维数")[0]
+        pos += 2
+        _bounds.check_count(ndims, 4, end - pos, "数组维数")
+        for _ in range(ndims):
+            _bounds.check_available(data, pos, 4, "数组维度尺寸")
+            pos += 4
         element = _t.DBL
         if record:
-            index = struct.unpack_from(">H", data, pos)[0]
+            index = _bounds.unpack(">H", data, pos, "元素记录索引")[0]
             pos += 2
             children.append(index)
         else:
-            element, pos, _ = parse_td(data, pos)
+            element, pos, _ = parse_td(data, pos, record=False, depth=depth + 1)
         lvtype = _t.LVArray(element, ndims)
     elif code == _t.TYPE_CLUSTER:
-        count = struct.unpack_from(">H", data, pos)[0]
+        count = _bounds.unpack(">H", data, pos, "簇字段数")[0]
         pos += 2
         fields = []
-        for _ in range(count):
-            if record:
-                index = struct.unpack_from(">H", data, pos)[0]
+        if record:
+            _bounds.check_count(count, 2, end - pos, "簇字段数")
+            for _ in range(count):
+                index = _bounds.unpack(">H", data, pos, "字段记录索引")[0]
                 pos += 2
                 children.append(index)
                 fields.append(("", _t.DBL))
-            else:
-                ftype, pos, _ = parse_td(data, pos)
-                fields.append(("", ftype))
+        else:
+            _bounds.check_count(count, 4, end - pos, "簇字段数")
+            for _ in range(count):
+                ftype, pos, _ = parse_td(data, pos, record=False, depth=depth + 1)
+                fields.append((ftype.name or "", ftype))
         lvtype = _t.LVCluster(fields)
     elif code == _t.TYPE_WAVEFORM:
-        sub_type = struct.unpack_from(">H", data, pos)[0]
+        sub_type = _bounds.unpack(">H", data, pos, "0x54 子类型")[0]
         pos += 2
         if record:
-            if sub_type == _t.SUBTYPE_TIMESTAMP:
-                lvtype = _t.LVTimestamp()
-            else:
-                lvtype = _t.LVWaveform(_t.DBL)
+            lvtype = (_t.LVTimestamp() if sub_type == _t.SUBTYPE_TIMESTAMP
+                      else _t.LVWaveform(_t.DBL))
         else:
-            inner, pos, _ = parse_td(data, pos)
-            if sub_type == _t.SUBTYPE_TIMESTAMP:
-                lvtype = _t.LVTimestamp()
-            else:
-                lvtype = _t.LVWaveform(_waveform_element(inner))
+            inner, pos, _ = parse_td(data, pos, record=False, depth=depth + 1)
+            lvtype = (_t.LVTimestamp() if sub_type == _t.SUBTYPE_TIMESTAMP
+                      else _t.LVWaveform(_waveform_element(inner)))
     elif code == _t.TYPE_VARIANT:
         lvtype = _t.LVVariant()
     elif code in _t.FIXED_DATA_SIZE:
         lvtype = _t.numeric_of(code)
     else:
-        raise ValueError("unsupported LabVIEW type code 0x%02X at offset %d" % (code, offset))
+        raise ArgumentFormatError("不支持的 LabVIEW 类型码 0x%02X（偏移 %d）" % (code, offset))
 
     if record and _t.is_numeric_family(code):
         # blob 记录在 type_specific 之后插入 1 个字节
         pos += 1
 
+    if pos > end:
+        _bounds.fail("TD 的类型描述段越过记录结尾")
     name, pos = _read_name(data, pos, end, flags)
     if name:
         lvtype = lvtype.named(name)
@@ -244,7 +272,7 @@ def _waveform_element(inner):
 
 
 def build_record_table(lvtype):
-    """后序遍历类型树，返回 `(记录表字节, 根记录下标)`。"""
+    """后序遍历类型树，返回 `(记录表字节, 根记录下标, 记录条数)`。"""
     records = []
 
     def visit(node):
@@ -263,17 +291,25 @@ def build_record_table(lvtype):
 
 
 def parse_record_table(data, offset, count):
-    """解析记录表，返回 `(记录列表, 根类型, 下一个偏移)`。
+    """解析记录表，返回 `(记录列表, 下一个偏移)`。
 
-    记录列表中的容器字段在解析时只带占位类型，随后由 `_link_records` 按索引接上。
+    记录表按后序排列，因此每条记录引用的子记录下标必须小于自身下标；不满足即视为构造数据。
+
+    Raises
+    ------
+    ArgumentFormatError
+        记录数过大、记录越界或子记录下标不满足后序约束。
     """
+    _bounds.check_count(count, 4, len(data) - offset, "TD 记录数")
     records = []
     pos = offset
-    for _ in range(count):
+    for index in range(count):
         lvtype, pos, children = parse_td(data, pos, record=True)
+        for child in children:
+            if child >= index:
+                _bounds.fail("记录 %d 引用了未在它之前出现的子记录 %d" % (index, child))
         records.append((lvtype, children))
-    linked = _link_records(records)
-    return linked, pos
+    return _link_records(records), pos
 
 
 def _link_records(records):
@@ -288,7 +324,7 @@ def _link_records(records):
             lvtype = _t.LVArray(resolve(children[0]), lvtype.ndims, lvtype.name)
         elif lvtype.type_code == _t.TYPE_CLUSTER and children:
             fields = []
-            for slot, child in enumerate(children):
+            for child in children:
                 child_type = resolve(child)
                 fields.append((child_type.name or "", child_type))
             lvtype = _t.LVCluster(fields, lvtype.name)
@@ -319,4 +355,5 @@ def words_to_bytes(words):
 __all__ = [
     "FLAG_HAS_NAME", "pstring", "build_td", "build_record", "parse_td",
     "build_record_table", "parse_record_table", "td_words", "words_to_bytes",
+    "field_type",
 ]

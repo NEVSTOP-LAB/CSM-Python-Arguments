@@ -25,7 +25,7 @@ from .protocol import ERRSTR, _split_argument_type, _with_argument_type
 from .SafeStr import make_string_arguments_safe, revert_arguments_safe_string
 
 #: 错误参数前缀 `[Error|Warning: code]`
-_PATTERN = re.compile(r"^\[(Error|Warning):\s*(-?\d+)\]\s*(.*)$", re.S)
+_PATTERN = re.compile(r"^\[(Error|Warning):\s*(-?\d+)\](.*)$", re.S)
 
 
 def convert_error_to_argument(error):

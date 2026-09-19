@@ -22,6 +22,13 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 不在支持范围：扩展精度浮点 `EXT`（类型码 `0x0B`）与扩展精度复数 `CXT`（`0x0E`）。CSM API String
 的 Float / Complex 只定义 SGL / DBL；这两个类型码可被类型表识别，但编码与解码时给出明确错误。
 
+## 解析边界
+
+`HEXSTR` 的载荷来自 LabVIEW，可能是截断的或被人为构造的。解析侧对每一次读取都校验范围、
+长度与计数，越界、负长度、过大的计数、违反后序排列的记录引用、过深的嵌套一律抛
+`ArgumentFormatError`（继承 `ValueError`），不会读到界外，也不会因为声明的计数过大而长时间
+循环。详见 `docs/variant-binary-format.md` 的“解析边界”。
+
 ## 安装
 
 ```bash
