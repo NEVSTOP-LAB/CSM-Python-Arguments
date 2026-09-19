@@ -1,0 +1,143 @@
+{
+  "description": "CSM codec probe: keywords, SAFESTR encode/revert, ERRSTR encode",
+  "cases": [
+    {
+      "key": "kw",
+      "target": "Communicable State Machine.lvlib:CSM - Keywords.vi",
+      "outputs": [
+        {"name": "Keywords", "type": "array{string}", "asText": true},
+        {"name": "Keywords (%Hex Format)", "type": "array{string}", "asText": true}
+      ]
+    },
+    {
+      "key": "safe_plain",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "abc"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "safe_ignore",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "abc"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "true"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "safe_comma",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "a,b;c"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "safe_arrow",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "a->b"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "safe_all",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "->|->-@-&<-//;,>>>>>>"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "safe_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "a\\0D\\0Ab", "literal": true},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "safe_percent",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "100%41"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "revert_tag",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>a%2Cb%3Bc"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "revert_notag",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "a%2Cb%3Bc"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "revert_force",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "a%2Cb%3Bc"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "true"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "err_plain",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,-1,\"my error\"]"}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "err_warn",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[false,1,\"warning text\"]"}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "err_zero",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,0,\"\"]"}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "err_kw",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,42,\"a,b;c\"]"}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    },
+    {
+      "key": "err_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,7,\"line1\\0D\\0Aline2\"]", "literal": true}
+      ],
+      "outputs": [{"name": "Argument", "type": "string"}]
+    }
+  ]
+}

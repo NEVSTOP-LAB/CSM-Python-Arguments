@@ -1,0 +1,140 @@
+{
+  "description": "API String 探针：Data To API String Arguments / Convert API String Arguments to Data",
+  "cases": [
+    {
+      "key": "api_bool",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "bool", "value": "true", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_i32",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "int32", "value": "42", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_u8",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "uint8", "value": "200", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_dbl",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "double", "value": "1.5", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_str",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "string", "value": "a,b;c", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_path",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "path", "value": "C:\\temp\\a.txt", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_arr",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "array{int32}", "value": "[1,2,3]", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_arr2",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "array.2{int32}", "value": "[[1,2],[3,4]]", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_clu",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "cluster{uint8.a,int32.b}", "value": "[1,2]", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_err",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,-1,boom]", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_enum",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "uint8{alpha,beta,gamma}", "value": "1", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "api_ts",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "timestamp", "value": "0", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "dec_bool",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "Off"},
+        {"name": "Type", "type": "bool", "value": "false", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "flatten": true}]
+    },
+    {
+      "key": "dec_i32",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "0x1234"},
+        {"name": "Type", "type": "int32", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "flatten": true}]
+    },
+    {
+      "key": "dec_dbl",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "1.23k"},
+        {"name": "Type", "type": "double", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "flatten": true}]
+    },
+    {
+      "key": "dec_str",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "a%2Cb%3Bc"},
+        {"name": "Type", "type": "string", "value": "", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "flatten": true}]
+    },
+    {
+      "key": "dec_arr",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "[1,2,3]"},
+        {"name": "Type", "type": "array{int32}", "value": "[0]", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "flatten": true}]
+    },
+    {
+      "key": "dec_clu",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "b:On"},
+        {"name": "Type", "type": "cluster{uint8.a,int32.b}", "value": "[0,0]", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "flatten": true}]
+    },
+    {
+      "key": "dec_enum",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "beta"},
+        {"name": "Type", "type": "uint8{alpha,beta,gamma}", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "flatten": true}]
+    }
+  ]
+}

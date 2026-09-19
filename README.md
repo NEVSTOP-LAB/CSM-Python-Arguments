@@ -1,0 +1,148 @@
+# CSM-Python-Arguments
+
+CSM（Communicable State Machine）参数字符串的 Python 编解码实现。
+
+CSM 中所有参数与返回值都以字符串承载，背后可以是任意 LabVIEW 数据类型。本项目提供与
+LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM 参数字符串，也能把 LabVIEW
+产生的参数字符串还原为 Python 值。
+
+## 支持范围
+
+| 编码方案 | 说明 |
+| --- | --- |
+| `SAFESTR` | 安全字符串：把 CSM 关键字转义为 `%Hex`，避免破坏消息解析 |
+| `ERRSTR` | LabVIEW 错误簇：`<ErrStr>[Error: code] description` |
+| `HEXSTR` | 任意数据：variant 内存映像的十六进制串 |
+| CSM API String | 无标记的纯文本参数：全部基本类型、数组、簇与波形 |
+
+数据类型覆盖：String、Path、Tag、Refnum、Boolean、Integer（I8…U64）、Float（SGL/DBL）、
+Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTuple）、Waveform、Error，
+以及经 `HEXSTR` 承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示。
+
+不在支持范围：扩展精度浮点 `EXT`（`0x0B`）、扩展精度复数 `CXT`（`0x0E`）与带物理单位的数值
+（`0x19..0x1E`）。CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB；这些类型码可被
+类型表识别，但编码与解码时都给出明确错误——variant 层同样不实现它们，两个方向保持一致。
+
+## 解析边界
+
+`HEXSTR` 的载荷来自 LabVIEW，可能是截断的或被人为构造的。解析侧对每一次读取都校验范围、
+长度与计数，越界、负长度、过大的计数、违反后序排列的记录引用、过深的嵌套一律抛
+`ArgumentFormatError`（继承 `ValueError`），不会读到界外，也不会因为声明的计数过大而长时间
+循环。详见 `docs/variant-binary-format.md` 的“解析边界”。
+
+## 编码边界
+
+编码侧复用同一套上限与校验：嵌套超过 64 层、波形 `attributes` 或变体值不是完整合法的
+variant blob、取值与声明类型不符（整数越界、簇字段个数不符等）都以 `ArgumentFormatError`
+拒绝。因此“编码成功”隐含“同一类型可以解码”。详见 `docs/python-api.md` 的“输入校验”。
+
+## 安装
+
+```bash
+pip install csm-arguments
+```
+
+源码安装：
+
+```bash
+git clone https://github.com/NEVSTOP-LAB/CSM-Python-Arguments.git
+cd CSM-Python-Arguments
+pip install -e .
+```
+
+最低支持 Python 3.9，运行时仅依赖标准库。
+
+## 快速开始
+
+```python
+from csm.arguments import ErrorStr, HexStr, SafeStr
+from csm.arguments.datatypes import Error
+
+# SAFESTR：字符串含 CSM 关键字时自动转义并加标记
+SafeStr.make_string_arguments_safe("a,b;c")                  # '<SafeStr>a%2Cb%3Bc'
+SafeStr.revert_arguments_safe_string("<SafeStr>a%2Cb%3Bc")   # 'a,b;c'
+
+# ERRSTR：错误簇与可读参数互转
+ErrorStr.convert_error_to_argument(Error(True, -1, "文件未找到"))
+# '<ErrStr>[Error: -1]文件未找到'
+ErrorStr.convert_argument_to_error("<ErrStr>[Error: -1]文件未找到")
+# Error(status=True, code=-1, source='文件未找到')
+
+# HEXSTR：任意 Python 值 <-> LabVIEW variant 十六进制串
+HexStr.convert_data_to_hexstr([1, 2, 3])
+# '<HEXSTR>2600800000000002000500030000...'
+HexStr.convert_hexstr_to_data(HexStr.convert_data_to_hexstr([1, 2, 3]))
+# [1, 2, 3]
+```
+
+按类型精确编解码：
+
+```python
+from csm.arguments import HexStr, variant
+from csm.arguments.datatypes import Error
+
+value = Error(True, -1, "src")
+blob_argument = HexStr.convert_data_to_hexstr(value, variant.infer(value))
+value, lvtype, attributes = HexStr.convert_hexstr_to_data(blob_argument, with_type=True)
+```
+
+CSM API String（无类型标记的纯文本参数）：
+
+```python
+from csm.arguments import api, variant
+
+api.convert_data_to_api_string_arguments([1, 2, 3])                 # '[1,2,3]'
+api.convert_data_to_api_string_arguments(1.5, variant.DBL)          # '1.5'
+api.convert_data_to_api_string_arguments(1e20, variant.DBL)         # '100E'
+api.convert_api_string_arguments_to_data("0x1234", variant.I32)     # 4660
+api.convert_api_string_arguments_to_data("1.23k", variant.DBL)      # 1230.0
+api.convert_api_string_arguments_to_data(
+    "beta", variant.enum_of(["alpha", "beta", "gamma"], variant.TYPE_ENUM_U8))
+# 1
+```
+
+## 与 CSM 编解码 API 的对应
+
+编解码函数一律按 LabVIEW VI 命名，一一对应，没有别名：
+
+| Python | LabVIEW |
+| --- | --- |
+| `SafeStr.make_string_arguments_safe` | `CSM - Make String Arguments Safe.vi` |
+| `SafeStr.revert_arguments_safe_string` | `CSM - Revert Arguments-Safe String.vi` |
+| `ErrorStr.convert_error_to_argument` | `CSM - Convert Error to Argument.vi` |
+| `ErrorStr.convert_argument_to_error` | `CSM - Convert Argument to Error.vi` |
+| `HexStr.convert_data_to_hexstr` | `CSM - Convert Data to HexStr.vi` |
+| `HexStr.convert_hexstr_to_data` | `CSM - Convert HexStr to Data.vi` |
+| `protocol.argument_type` | `CSM - Argument Type.vi` |
+| `api.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
+| `api.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
+
+各类型模块的 `data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
+形参名同样取自 VI 端子（`Argument String`、`Safe Argument String`、`Ignore Argument Type`、
+`Force Convert`、`HEX String`、`Error`、`Argument`、`data`、`String`）；VI 的 `Type` 端子
+因与内置名 `type` 冲突，在 Python 侧记为 `lvtype`。VI 的 `error in` / `error out` 由异常承载。
+
+## 文件布局
+
+| 路径 | 职责 |
+| --- | --- |
+| `src/csm/arguments/` | 包实现：`SafeStr`、`ErrorStr`、`HexStr`、`protocol`、`datatypes` |
+| `src/csm/arguments/variant/` | LabVIEW variant 二进制格式编解码 |
+| `src/csm/arguments/api/` | CSM API String 文本编解码 |
+| `tests/` | pytest 测试，含 LabVIEW 实测样本回归基线 |
+| `docs/` | 格式说明、接口文档与验证记录 |
+| `labview/` | LabVIEW 验证探针的生成脚本、输入规格与实测记录 |
+
+## 文档索引
+
+| 文档 | 内容 |
+| --- | --- |
+| `docs/argument-encoding.md` | 编码方案与 CSM API String 文本格式 |
+| `docs/variant-binary-format.md` | LabVIEW variant 二进制结构 |
+| `docs/python-api.md` | Python 接口说明 |
+| `docs/labview-verification.md` | LabVIEW 侧验证方法与结果 |
+| `CONTRIBUTING.md` | 环境、测试与扩展方式 |
+
+## 许可
+
+MIT，见 `LICENSE`。

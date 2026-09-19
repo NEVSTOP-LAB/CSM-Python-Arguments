@@ -1,0 +1,62 @@
+# 贡献指南
+
+## 环境
+
+- Python 3.9 及以上；运行时只用标准库，开发与测试需要 `pytest`。
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate        # Linux / macOS: source .venv/bin/activate
+pip install -e .[dev]
+```
+
+不安装也可以直接跑测试：`tests/conftest.py` 会把 `src` 加入导入路径。
+
+## 测试
+
+```bash
+python -m pytest
+```
+
+测试分两类：
+
+| 文件 | 内容 |
+| --- | --- |
+| `tests/labview_samples.py`、`tests/labview_codec_samples.py`、`tests/labview_api_samples.py` | LabVIEW 实测样本基线，改动前先确认基线本身是否需要更新 |
+| `tests/test_*.py` | 以基线为断言的回归测试 |
+
+新增数据类型或编码方案时，先在 `labview/` 加规格、跑出实测值，再更新基线与测试。
+
+## LabVIEW 验证
+
+`labview/` 提供两个探针生成脚本，输入 JSON 规格、输出 AIXML：
+
+```bash
+python labview/gen_probe.py <spec.json> <out.xml> <vi-name>
+python labview/gen_call_probe.py <spec.json> <out.xml> <vi-name>
+```
+
+生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
+把读回的值与 Python 输出比对。方法与结论见 `docs/labview-verification.md`。
+
+## 代码约定
+
+- Python 3.9 兼容：不使用 `X | Y` 注解、`match` 语句与内置泛型注解。
+- 依赖仅限标准库；新增依赖需要在 `pyproject.toml` 中声明并说明理由。
+- 公共函数使用中文 NumPy 风格 docstring，写明参数、返回值与异常。
+- 注释与文档只描述当前契约与行为事实。
+
+## 提交与分支
+
+- 在 feature 分支上开发，不直接提交到 `main`。
+- 每个独立的功能点或修复单独提交，提交前保证测试全绿。
+- 文档与代码同步更新：涉及格式或接口的改动，同时更新 `docs/` 与 `README.md`。
+
+## 常见扩展位置
+
+| 需求 | 位置 |
+| --- | --- |
+| 新增 LabVIEW 基本类型 | `src/csm/arguments/variant/lvtype.py`、`variant/data.py`、`api/convert.py` |
+| 新增编码类型标记 | `src/csm/arguments/protocol.py` 与同目录新增模块 |
+| 新增 API String 文本规则 | `src/csm/arguments/api/` 下对应模块 |
+| 补充实测样本 | `tests/labview_*_samples.py` 与 `labview/specs/` |

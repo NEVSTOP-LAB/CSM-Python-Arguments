@@ -1,0 +1,42 @@
+# 记忆
+
+写给之后接手这个仓库的自己：会重复踩的坑、改动时必须同步的东西。不重复 `docs/` 里已写明的契约。
+
+## 权威来源顺序
+
+1. **LabVIEW 2026 (64-bit) 上的真实运行结果** —— 最高。
+2. 文件里的字节（variant 类型描述符、内存映像；用 pylabview 读，不需要 LabVIEW 在跑）。
+3. `tests/labview_*.py` 里的实测样本。
+4. 公开文档与实现者的描述 —— **最低**。
+
+本项目实测与文档不一致的地方有十余处（标记大小写、关键字表含 `\t`、`%` 的处理、ERRSTR `code=0`、浮点工程计数法、单精度收窄、枚举匹配顺序），全部记在 `labview/MEASUREMENTS.md`。**新结论一律先实测、再写进该文件、最后才落到 `docs/`。**
+
+拿不到实测时，在文档里标注「未单独实测」，不要当成已确认。
+
+## 改动时必须一起动的东西
+
+| 改了 | 必须一起 |
+| --- | --- |
+| `variant/` 的编解码 | `test_variant_codec.py` 里 24 个实测样本的字节级断言全绿 |
+| `api/` 的文本格式 | `labview/MEASUREMENTS.md` 的对应表与 `tests/labview_api_samples.py` |
+| 新增或移除支持的类型码 | `docs/` 的支持范围、`README.md` 的支持范围、`test_type_coverage.py` 的清单 |
+| 任何拒绝路径 | 抛 `ArgumentFormatError`（继承 `ValueError`），不用 `struct.error` / `TypeError` / `OverflowError` 替代 |
+
+## 铁律
+
+- 函数名与 LabVIEW VI 名逐字对应，**不留别名**；形参名对齐 VI 端子（`Type` 端子记为 `lvtype`）。
+- 同一类型在各层都导出 `data_to_api_string` / `api_string_to_data`。
+- 最低 Python 3.9，只用标准库（无 `X | Y`、无 `match`）。
+- 「编码成功」必须隐含「同一类型可以解码」：编码器与解码器共用嵌套上限与校验。
+
+## 评审节奏
+
+自动化评审每轮会在**未改动的代码**里再发现一批问题，实测三轮分别 10、9、5 项，按多轮准备。
+
+行内线程只落在 diff 行上；「此前遗漏」这类没有行内线程的意见要写在 PR 的 issue comment 里，否则无处可回。
+
+## 提交前
+
+```bash
+python -m pytest        # 676 passed, 5 skipped
+```
