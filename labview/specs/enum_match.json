@@ -1,0 +1,101 @@
+{
+  "description": "Enum 匹配顺序探针：枚举项文本自身含正则元字符时，完整匹配与正则匹配的先后",
+  "cases": [
+    {
+      "key": "plain_exact",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "Autumn" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    },
+    {
+      "key": "partial_lower",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "aut" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    },
+    {
+      "key": "exact_bracket",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "A[B]" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    },
+    {
+      "key": "exact_paren",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "Run(1)" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    },
+    {
+      "key": "exact_plusplus",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "C++" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    },
+    {
+      "key": "regex_only",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "[CP]lan Z" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    },
+    {
+      "key": "by_number",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "2" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    },
+    {
+      "key": "no_match",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        { "name": "String", "type": "string", "value": "zzz" },
+        { "name": "Type", "type": "uint8{A[B],Autumn,Run(1),C++,Plan Z}", "value": "0", "toVariant": true }
+      ],
+      "outputs": [
+        { "name": "Data", "type": "variant", "flatten": true },
+        { "name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true }
+      ]
+    }
+  ]
+}

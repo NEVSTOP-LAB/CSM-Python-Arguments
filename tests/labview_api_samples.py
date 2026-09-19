@@ -76,3 +76,32 @@ DECODE_BLOB_VALUES = {
     "double": 1230.0,
     "string": "a,b;c",
 }
+
+#: Enum 匹配顺序探针 `labview/probe_enum_match.vi` 使用的枚举项
+ENUM_MATCH_ITEMS = ["A[B]", "Autumn", "Run(1)", "C++", "Plan Z"]
+
+#: `(输入文本, LabVIEW 解码出的下标)`：完整匹配先于正则匹配
+ENUM_MATCH_CASES = [
+    ("Autumn", 1),
+    ("aut", 1),
+    ("A[B]", 0),
+    ("Run(1)", 2),
+    ("C++", 3),
+    ("[CP]lan Z", 4),
+    ("2", 2),
+]
+
+#: 上表各 blob 共用的部分：cookie、单条枚举记录、roots/links
+_ENUM_BLOB_PREFIX = (
+    "26 00 80 00 00 00 00 01"
+    "00 25 00 15 00 05"
+    "04 41 5B 42 5D 06 41 75 74 75 6D 6E 06 52 75 6E 28 31 29 03 43 2B 2B"
+    "06 50 6C 61 6E 20 5A"
+    "00 00 01 00"
+)
+
+#: `(输入文本, blob 十六进制)`：上表各用例的完整 variant blob
+ENUM_MATCH_BLOBS = [
+    (text, _ENUM_BLOB_PREFIX + " 00 %02X 00 00 00 00" % index)
+    for text, index in ENUM_MATCH_CASES
+]

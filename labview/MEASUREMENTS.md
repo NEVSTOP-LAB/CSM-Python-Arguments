@@ -217,3 +217,27 @@
 AIXML 的类型语法没有复数类型，`complex single` / `complex double` / `csg` / `cdb` 四种拼写
 都被常量拒绝（`Unrecognized or unsupported attribute set in Constant`），因此无法用探针送出
 复数常量。CSG 按定义是「两个单精度分量」，Python 侧按 SGL 的实测结论对称收窄实部与虚部。
+
+### Enum 匹配顺序（探针 `probe_enum_match.vi`）
+
+枚举类型为 `uint8{A[B],Autumn,Run(1),C++,Plan Z}`，标签本身含正则元字符：
+
+| String | 数据区下标 | error |
+| --- | --- | --- |
+| `Autumn` | 1 | 无 |
+| `aut` | 1 | 无 |
+| `A[B]` | 0 | 无 |
+| `Run(1)` | 2 | 无 |
+| `C++` | 3 | 无 |
+| `[CP]lan Z` | 4 | 无 |
+| `2` | 2 | 无 |
+| `zzz` | 0 | status=1，code=1，`(Unknown Enum Value <zzz>) ... 5970001` |
+
+结论：该 VI **先做完整匹配，再做正则匹配**——`A[B]`、`Run(1)`、`C++` 与标签字面相同，
+分别命中 0、2、3；它们作为正则分别失配、匹配 `Run1`、根本不合法。`[CP]lan Z` 没有同名字面
+标签，按正则命中 `Plan Z`；`aut` 按正则或子串命中 `Autumn`。
+
+未匹配时该 VI 置 error status=1、code=1，数据区取 0。Python 侧改为抛
+`ArgumentFormatError`，与解析侧其他拒绝路径一致。
+
+完整 blob 记录在 `tests/labview_api_samples.py` 的 `ENUM_MATCH_BLOBS`。

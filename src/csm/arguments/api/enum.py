@@ -6,6 +6,7 @@
 """
 
 import re
+import warnings
 
 from ..errors import ArgumentFormatError
 from . import integer
@@ -57,19 +58,36 @@ def _split_number(body):
     return "", body
 
 
+def _compile_pattern(name):
+    """把输入文本编译为不区分大小写的正则；非法模式返回 None。
+
+    模式来自调用方输入，`re` 针对其中的字符集写法给出的 `FutureWarning` 不向外传播。
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FutureWarning)
+        try:
+            return re.compile(name, re.IGNORECASE)
+        except re.error:
+            return None
+
+
 def _match_name(sequence, name):
-    """按枚举项顺序做不区分大小写的正则匹配，返回首个命中的下标。"""
-    try:
-        pattern = re.compile(name, re.IGNORECASE)
-    except re.error:
-        pattern = None
+    """按枚举项顺序匹配枚举字符串，返回首个命中的下标。
+
+    先做不区分大小写的完整匹配，再做正则匹配；模式非法时退化为子串匹配。完整匹配在前，
+    使枚举项文本自身含正则元字符（`A[B]`、`Run(1)`、`C++`）时仍能按字面命中。
+    """
     lowered = name.lower()
-    for index, item in enumerate(sequence):
-        string = str(item)
+    labels = [str(item) for item in sequence]
+    for index, label in enumerate(labels):
+        if label.lower() == lowered:
+            return index
+    pattern = _compile_pattern(name)
+    for index, label in enumerate(labels):
         if pattern is not None:
-            if pattern.search(string):
+            if pattern.search(label):
                 return index
-        elif lowered in string.lower():
+        elif lowered in label.lower():
             return index
     return None
 

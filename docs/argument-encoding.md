@@ -89,7 +89,8 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 - Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原型值；Timestamp 的空串表示当前时间。
 - Integer/Float/Boolean 的值可以带前置标签（`Level:13`），标签仅用于可读性，解码时忽略。
 - Float 普通值可以带单位；`1.23mA` 解析为 `1.23e-3` 加单位 `A`，`1.23 mA` 解析为 `1.23` 加单位 `mA`；科学计数法下数字之后的内容一律视为单位。特殊值不带单位。
-- Enum 匹配不区分大小写，按枚举顺序做正则匹配，允许部分匹配（`aut` 命中 `Autumn`）。
+- Enum 匹配不区分大小写，顺序为：完整匹配 → 正则匹配 → 子串匹配（模式非法时）。因此
+  `aut` 命中 `Autumn`，而枚举项文本自身含正则元字符（`A[B]`、`Run(1)`、`C++`）时仍按字面命中。
 - Cluster 的 Tag:Value 模式只写需要修改的元素，顺序无关；无标签模式按顺序映射，元素不足时其余保留原型、多余时忽略。
 
 ## 类型标记提取

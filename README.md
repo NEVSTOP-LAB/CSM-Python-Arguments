@@ -30,6 +30,12 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 `ArgumentFormatError`（继承 `ValueError`），不会读到界外，也不会因为声明的计数过大而长时间
 循环。详见 `docs/variant-binary-format.md` 的“解析边界”。
 
+## 编码边界
+
+编码侧复用同一套上限与校验：嵌套超过 64 层、波形 `attributes` 或变体值不是完整合法的
+variant blob、取值与声明类型不符（整数越界、簇字段个数不符等）都以 `ArgumentFormatError`
+拒绝。因此“编码成功”隐含“同一类型可以解码”。详见 `docs/python-api.md` 的“输入校验”。
+
 ## 安装
 
 ```bash
