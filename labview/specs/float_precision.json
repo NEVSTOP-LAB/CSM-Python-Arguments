@@ -1,0 +1,113 @@
+{
+  "description": "浮点精度探针：SGL 的 API String 是否反映单精度取值（CSG/CDB 无法用 AIXML 常量表达，未单独实测）",
+  "cases": [
+    {
+      "key": "dbl_01",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "double",
+          "value": "0.1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "sgl_01",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "single",
+          "value": "0.1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "sgl_third",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "single",
+          "value": "0.3333333333333333",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "dbl_third",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "double",
+          "value": "0.3333333333333333",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "dbl_1234567",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "double",
+          "value": "1.2345678901234567",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "sgl_1234567",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "single",
+          "value": "1.2345678901234567",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}

@@ -196,4 +196,24 @@
 
 结论：该 VI **不校验取值范围**，文本被解析成数值后原样放进 U64；非法文本解析为 0 且不报错。
 
+### 单精度（探针 `probe_float_precision.vi`）
 
+`Data To API String Arguments.vi`，同一数值分别以 double 与 single 常量送入：
+
+| 输入 | 类型 | 输出 |
+| --- | --- | --- |
+| `0.1` | double | `100m` |
+| `0.1` | single | `100.000001m` |
+| `0.3333333333333333` | double | `333.333333m` |
+| `0.3333333333333333` | single | `333.333343m` |
+| `1.2345678901234567` | double | `1.234568` |
+| `1.2345678901234567` | single | `1.234568` |
+
+结论：该 VI **按声明类型收窄**，single 的输出是单精度取值经工程计数法格式化后的结果，
+与 double 不同。因此 SGL 的编码与解码都在 Python 侧收窄到单精度。
+
+#### CSG / CDB 未单独实测
+
+AIXML 的类型语法没有复数类型，`complex single` / `complex double` / `csg` / `cdb` 四种拼写
+都被常量拒绝（`Unrecognized or unsupported attribute set in Constant`），因此无法用探针送出
+复数常量。CSG 按定义是「两个单精度分量」，Python 侧按 SGL 的实测结论对称收窄实部与虚部。

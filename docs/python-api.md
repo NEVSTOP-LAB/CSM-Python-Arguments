@@ -158,6 +158,7 @@ LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数�
 ## 异常
 
 `csm.arguments.ArgumentFormatError`（继承 `ValueError`）表示参数字符串不符合所声明编码方案的格式。
+所有输入校验失败都以此异常报告，不使用 `struct.error`、`TypeError`、`OverflowError` 等替代。
 
 ## 空串语义
 
@@ -168,8 +169,27 @@ Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原�
 
 编码与解码都先校验输入，不满足时抛 `ArgumentFormatError`（继承 `ValueError`）：
 
+- **标量取值**：整数类型要求整数或整值浮点，且落在声明类型码的取值范围内；浮点与复数类型要求
+  实数与复数；时间戳要求有限且秒数落在 int64 内；
+- **簇值**：NamedTuple、`dict` 与序列的字段个数必须与簇一致；缺字段、多字段、未知字段名与
+  不受支持的值类型一律拒绝（不静默忽略多余的位置值）；
 - **API String 数组**：值的嵌套层数必须等于数组维数，各分支维度尺寸必须一致（矩形）；
 - **浮点数量级**：超出 SI 后缀范围时改用科学计数法，不截断为 0；
+- **单精度收窄**：SGL 与 CSG 按 IEEE754 收窄到单精度，编码与解码都如此；
 - **时间戳**：RFC3339 的时区偏移超出 `±23:59` 或加上偏移后超出 `datetime` 表示范围时拒绝；
 - **variant blob**：读取范围、长度、计数、记录引用顺序、链接出的类型深度、blob 头部不变量
   （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验，详见 `variant-binary-format.md`。
+
+`tests/test_robustness.py` 覆盖这些约束：任意类型码配上不合适的值，以及真实样本被截断、翻转或
+随机化后，都只允许正常返回或抛 `ArgumentFormatError`；声明了极大元素个数的数据区在分配前被拒绝。
+
+### 整数取值的方向差异
+
+- **编码**（`data_to_api_string`）：拒绝超出声明类型范围的值，也拒绝非整数；
+- **解码**（`api_string_to_data`）：不校验范围，与 `Convert API String Arguments to Data` 的实测
+  行为一致；文本本身不合法时仍拒绝，不沿用 LabVIEW 的「得 0」。
+
+### 时间戳精度
+
+API String 的缺省 RFC3339 输出只到毫秒，HEXSTR 保留完整的 2^-64 秒。需要无损失的时间戳往返时
+用 HEXSTR。
