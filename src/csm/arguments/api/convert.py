@@ -17,6 +17,7 @@
 ===============================  ==================================================
 """
 
+import operator
 import typing
 
 from ..errors import ArgumentFormatError
@@ -68,16 +69,24 @@ def _base_code(lvtype):
     return code
 
 
-def _check_integer_range(data, code):
-    """编码前校验整数落在声明类型的取值范围内。
+def _check_integer_value(data, code):
+    """编码前校验整数取值：必须是整数或整值浮点，且落在声明类型的范围内。
 
     Raises
     ------
     ArgumentFormatError
-        值超出该类型码的取值范围。
+        值不是整数，或超出该类型码的取值范围。
     """
+    if isinstance(data, float):
+        if not data.is_integer():
+            raise ArgumentFormatError("值 %r 不是整数，无法编码为类型码 0x%02X" % (data, code))
+        value = int(data)
+    else:
+        try:
+            value = operator.index(data)
+        except TypeError:
+            raise ArgumentFormatError("值 %r 不是整数，无法编码为类型码 0x%02X" % (data, code))
     low, high = INTEGER_RANGES[code]
-    value = int(data)
     if value < low or value > high:
         raise ArgumentFormatError(
             "值 %d 超出类型码 0x%02X 的取值范围 [%d, %d]" % (value, code, low, high))
@@ -107,12 +116,16 @@ def data_to_api_string(data, lvtype):
     if code == _lv.TYPE_BOOLEAN:
         return boolean.data_to_api_string(data)
     if code in INTEGER_CODES:
-        _check_integer_range(data, code)
+        _check_integer_value(data, code)
         return integer.data_to_api_string(data)
     if code in FLOAT_CODES:
-        return floating.data_to_api_string(data)
+        value = floating.as_real(data)
+        return floating.data_to_api_string(floating.narrow_to_single(value)
+                                           if code == _lv.TYPE_SGL else value)
     if code in COMPLEX_CODES:
-        return complex_codec.data_to_api_string(data)
+        value = complex_codec.as_complex(data)
+        return complex_codec.data_to_api_string(complex_codec.narrow_to_single(value)
+                                                if code == _lv.TYPE_CSG else value)
     if code in STRING_CODES:
         return string_codec.data_to_api_string(data)
     if code in _lv.ENUM_TYPE_CODES:
@@ -163,9 +176,11 @@ def api_string_to_data(string, lvtype, prototype=None):
     if code in INTEGER_CODES:
         return integer.api_string_to_data(string, 0 if prototype is None else prototype)
     if code in FLOAT_CODES:
-        return floating.api_string_to_data(string, 0.0 if prototype is None else prototype)
+        value = floating.api_string_to_data(string, 0.0 if prototype is None else prototype)
+        return floating.narrow_to_single(value) if code == _lv.TYPE_SGL else value
     if code in COMPLEX_CODES:
-        return complex_codec.api_string_to_data(string, 0j if prototype is None else prototype)
+        value = complex_codec.api_string_to_data(string, 0j if prototype is None else prototype)
+        return complex_codec.narrow_to_single(value) if code == _lv.TYPE_CSG else value
     if code in STRING_CODES:
         return string_codec.api_string_to_data(string)
     if code in _lv.ENUM_TYPE_CODES:

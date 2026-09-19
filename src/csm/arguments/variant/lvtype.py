@@ -518,6 +518,53 @@ def array_shape(value, ndims):
     return shape
 
 
+def cluster_values(lvtype, value):
+    """按簇类型取值序列，并校验字段个数与名字。
+
+    Parameters
+    ----------
+    lvtype : LVCluster
+        簇类型。
+    value : object
+        簇值：NamedTuple、dict、序列或 None（仅限空簇）。
+
+    Returns
+    -------
+    list
+        按字段顺序排列的字段值。
+
+    Raises
+    ------
+    ArgumentFormatError
+        值的字段个数与簇不符、缺少字段、出现未知字段名，或值类型不受支持。
+    """
+    fields = lvtype.fields
+    names = [name for name, _ in fields]
+    if value is None:
+        if fields:
+            raise ArgumentFormatError("簇有 %d 个字段，但值为 None" % len(fields))
+        return []
+    if isinstance(value, dict):
+        missing = [name for name in names if name not in value]
+        if missing:
+            raise ArgumentFormatError("簇值缺少字段 %s" % ", ".join(missing))
+        unknown = [key for key in value if key not in names]
+        if unknown:
+            raise ArgumentFormatError("簇值存在未知字段 %s" % ", ".join(sorted(unknown)))
+        return [value[name] for name in names]
+    if hasattr(value, "_fields"):
+        if len(value._fields) != len(fields):
+            raise ArgumentFormatError("簇有 %d 个字段，但值有 %d 个"
+                                      % (len(fields), len(value._fields)))
+        return [getattr(value, name) for name in value._fields]
+    if isinstance(value, (list, tuple)):
+        if len(value) != len(fields):
+            raise ArgumentFormatError("簇有 %d 个字段，但提供了 %d 个值"
+                                      % (len(fields), len(value)))
+        return list(value)
+    raise ArgumentFormatError("簇值不支持 %s" % type(value).__name__)
+
+
 def cluster_field(value, index, name):
     """从簇值中取出第 index 个字段。"""
     if value is None:
@@ -531,7 +578,7 @@ def cluster_field(value, index, name):
         return getattr(value, value._fields[index])
     if isinstance(value, (list, tuple)):
         return value[index] if index < len(value) else None
-    raise TypeError("cluster value of type %s is not supported" % type(value).__name__)
+    raise ArgumentFormatError("簇值不支持 %s" % type(value).__name__)
 
 
 def variant_blob_bytes(value):
@@ -540,7 +587,26 @@ def variant_blob_bytes(value):
         return datatypes.EMPTY_VARIANT_BLOB
     if isinstance(value, (bytes, bytearray)):
         return bytes(value) or datatypes.EMPTY_VARIANT_BLOB
-    raise TypeError("variant value must be bytes, got %s" % type(value).__name__)
+    raise ArgumentFormatError("变体值必须是 bytes，得到 %s" % type(value).__name__)
+
+
+def _real_value(value, what):
+    """把值规整为浮点数；不合法时抛 `ArgumentFormatError`。"""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ArgumentFormatError("%s需要实数，得到 %s" % (what, type(value).__name__))
+    return float(value)
+
+
+def _sequence_value(value, what):
+    """把值规整为列表；None 视作空，不可迭代值抛 `ArgumentFormatError`。"""
+    if value is None:
+        return []
+    if isinstance(value, (bytes, bytearray, str)):
+        raise ArgumentFormatError("%s需要序列，得到 %s" % (what, type(value).__name__))
+    try:
+        return list(value)
+    except TypeError:
+        raise ArgumentFormatError("%s需要序列，得到 %s" % (what, type(value).__name__))
 
 
 def waveform_parts(value):
@@ -550,12 +616,14 @@ def waveform_parts(value):
     elif isinstance(value, dict):
         data = dict(value)
     elif isinstance(value, (list, tuple)):
+        if len(value) < 2:
+            raise ArgumentFormatError("波形序列至少需要 t0 与 dt 两个分量，得到 %d 个" % len(value))
         data = {"t0": value[0], "dt": value[1], "Y": value[2] if len(value) > 2 else []}
     else:
-        raise TypeError("waveform value of type %s is not supported" % type(value).__name__)
+        raise ArgumentFormatError("波形值不支持 %s" % type(value).__name__)
     return (datatypes.timestamp_of(data.get("t0", 0)),
-            float(data.get("dt", 0.0) or 0.0),
-            list(data.get("Y") or []),
+            _real_value(data.get("dt") or 0.0, "波形 dt"),
+            _sequence_value(data.get("Y"), "波形采样值"),
             datatypes.error_of(data.get("error")),
             variant_blob_bytes(data.get("attributes")))
 
@@ -640,7 +708,7 @@ def _infer(value):
         return LVCluster([(str(k), _infer(v)) for k, v in value.items()])
     if isinstance(value, (list, tuple)):
         return _infer_array(value)
-    raise TypeError("cannot infer a LabVIEW type from %s" % type(value).__name__)
+    raise ArgumentFormatError("无法从 %s 推导 LabVIEW 类型" % type(value).__name__)
 
 
 def _infer_array(value):
@@ -793,7 +861,7 @@ __all__ = [
     "infer", "resolve_annotation", "namedtuple_type", "sanitize_field_name",
     "checked_array_shape",
     "py_type_for", "is_numeric_family", "flatten_array", "array_shape",
-    "cluster_field", "variant_blob_bytes", "waveform_parts", "flatten_for_ndims",
+    "cluster_field", "cluster_values", "variant_blob_bytes", "waveform_parts", "flatten_for_ndims",
     "FIXED_DATA_SIZE", "NUMERIC_FORMAT", "ENUM_TYPE_CODES",
     "SUBTYPE_WAVEFORM", "SUBTYPE_TIMESTAMP",
 ]

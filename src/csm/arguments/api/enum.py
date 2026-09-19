@@ -34,8 +34,15 @@ def data_to_api_string(data, items):
     ArgumentFormatError
         下标超出枚举项范围。
     """
+    if isinstance(data, bool):
+        position = int(data)
+    elif isinstance(data, int):
+        position = data
+    elif isinstance(data, float) and data.is_integer():
+        position = int(data)
+    else:
+        raise ArgumentFormatError("枚举下标需要整数，得到 %s" % type(data).__name__)
     sequence = list(items or ())
-    position = int(data)
     if 0 <= position < len(sequence):
         return str(sequence[position])
     raise ArgumentFormatError("枚举下标 %d 超出 %d 项的范围" % (position, len(sequence)))

@@ -9,10 +9,56 @@
 import struct
 
 from .. import datatypes
+from ..errors import ArgumentFormatError
 from . import bounds as _bounds
 from . import lvtype as _t
 
 _PATH_MAGIC = b"PTH0"
+
+
+#: struct 格式字符中表示整数的那些
+_INTEGER_FORMATS = "bBhHiIqQ"
+
+
+def _is_integer_format(base):
+    """判断 struct 格式字符是否为整数。"""
+    return base[-1] in _INTEGER_FORMATS
+
+
+def _integer_range(base):
+    """由 struct 格式字符给出整数取值区间。"""
+    size = struct.calcsize(base)
+    if base[-1].islower():
+        return -(1 << (size * 8 - 1)), (1 << (size * 8 - 1)) - 1
+    return 0, (1 << (size * 8)) - 1
+
+
+def _as_integer(code, value, what):
+    """把值规整为整数；不合法或超出类型码范围时抛 `ArgumentFormatError`。"""
+    if isinstance(value, bool):
+        number = int(value)
+    elif isinstance(value, int):
+        number = value
+    elif isinstance(value, float) and value.is_integer():
+        number = int(value)
+    else:
+        raise ArgumentFormatError("%s需要整数，得到 %s" % (what, type(value).__name__))
+    base = _t.NUMERIC_FORMAT.get(code)
+    if base is None and code == _t.TYPE_REFNUM:
+        base = ">I"
+    if base is not None:
+        low, high = _integer_range(base)
+        if number < low or number > high:
+            raise ArgumentFormatError(
+                "%s%d 超出类型码 0x%02X 的取值范围 [%d, %d]" % (what, number, code, low, high))
+    return number
+
+
+def _as_real(code, value):
+    """把值规整为浮点数；不合法时抛 `ArgumentFormatError`。"""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ArgumentFormatError("类型码 0x%02X 需要实数，得到 %s" % (code, type(value).__name__))
+    return float(value)
 
 
 def encode_data(lvtype, value):
@@ -26,13 +72,23 @@ def encode_data(lvtype, value):
         return b"\x01" if value else b"\x00"
 
     if code in _t.ENUM_TYPE_CODES:
-        return struct.pack(_t.NUMERIC_FORMAT[code], int(value))
+        return struct.pack(_t.NUMERIC_FORMAT[code], _as_integer(code, value, "枚举值"))
 
     if code in _t.NUMERIC_FORMAT:
+        base = _t.NUMERIC_FORMAT[code]
         if code in (_t.TYPE_CSG, _t.TYPE_CDB):
-            value = complex(value)
-            return struct.pack(_t.NUMERIC_FORMAT[code], value.real, value.imag)
-        return struct.pack(_t.NUMERIC_FORMAT[code], value)
+            try:
+                number = complex(value)
+            except (TypeError, ValueError):
+                raise ArgumentFormatError("类型码 0x%02X 需要复数，得到 %s"
+                                          % (code, type(value).__name__))
+            return _pack_complex(code, number)
+        if _is_integer_format(base):
+            return struct.pack(base, _as_integer(code, value, "数值"))
+        number = _as_real(code, value)
+        if base == ">f":
+            number = _single(number)
+        return struct.pack(base, number)
 
     if code in (_t.TYPE_STRING, _t.TYPE_PICTURE):
         raw = _to_bytes(value)
@@ -46,8 +102,8 @@ def encode_data(lvtype, value):
 
     if code == _t.TYPE_CLUSTER:
         out = bytearray()
-        for index, (fname, ftype) in enumerate(lvtype.fields):
-            out += encode_data(ftype, _t.cluster_field(value, index, fname))
+        for (fname, ftype), item in zip(lvtype.fields, _t.cluster_values(lvtype, value)):
+            out += encode_data(ftype, item)
         return bytes(out)
 
     if code == _t.TYPE_VARIANT:
@@ -59,9 +115,9 @@ def encode_data(lvtype, value):
         return _encode_waveform(lvtype, value)
 
     if code == _t.TYPE_REFNUM:
-        return struct.pack(">I", int(value) & 0xFFFFFFFF)
+        return struct.pack(">I", _as_integer(code, value, "引用号"))
 
-    raise ValueError("无法为类型码 0x%02X 编码数据" % code)
+    raise ArgumentFormatError("类型码 0x%02X 不在支持范围内，无法编码数据" % code)
 
 
 def decode_data(lvtype, data, offset=0, depth=0):
@@ -126,7 +182,23 @@ def decode_data(lvtype, data, offset=0, depth=0):
     if code == _t.TYPE_REFNUM:
         return _bounds.unpack(">I", data, offset, "引用号")[0], offset + 4
 
-    raise ValueError("无法为类型码 0x%02X 解码数据" % code)
+    raise ArgumentFormatError("类型码 0x%02X 不在支持范围内，无法解码数据" % code)
+
+
+def _pack_complex(code, number):
+    """按复数类型码打包；单精度无法表示时取 ±inf。"""
+    base = _t.NUMERIC_FORMAT[code]
+    if base == ">ff":
+        return struct.pack(base, _single(number.real), _single(number.imag))
+    return struct.pack(base, number.real, number.imag)
+
+
+def _single(number):
+    """把双精度值收窄为单精度；超出单精度范围时取 ±inf。"""
+    try:
+        return struct.unpack(">f", struct.pack(">f", number))[0]
+    except OverflowError:
+        return float("inf") if number > 0 else float("-inf")
 
 
 def _to_bytes(value):
@@ -169,6 +241,8 @@ def components_to_path(components):
 
 
 def _encode_path(value):
+    if value is not None and not isinstance(value, str):
+        raise ArgumentFormatError("路径值需要字符串，得到 %s" % type(value).__name__)
     components = path_components(value)
     body = struct.pack(">I", len(components))
     for piece in components:

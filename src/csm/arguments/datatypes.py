@@ -5,13 +5,19 @@ NamedTuple 表示，字段名与 LabVIEW 簇元素名一致。
 """
 
 import datetime
+import math
 import typing
+
+from .errors import ArgumentFormatError
 
 #: LabVIEW 时间戳纪元（1904-01-01T00:00:00Z）
 EPOCH_1904 = datetime.datetime(1904, 1, 1, tzinfo=datetime.timezone.utc)
 
 #: 一秒对应的时间戳小数单位数（2^64）
 FRACTION_PER_SECOND = 1 << 64
+
+#: 时间戳秒数的 int64 上限
+SECONDS_LIMIT = 1 << 63
 
 
 class Error(typing.NamedTuple):
@@ -45,10 +51,19 @@ class Timestamp(typing.NamedTuple):
     fraction: int = 0
 
     def to_datetime(self):
-        """转换为带时区的 `datetime`；小数部分按微秒取整。"""
+        """转换为带时区的 `datetime`；小数部分按微秒取整。
+
+        Raises
+        ------
+        ArgumentFormatError
+            该时刻超出 `datetime` 可表示的范围。
+        """
         micro = (self.fraction * 1000000 + FRACTION_PER_SECOND // 2) // FRACTION_PER_SECOND
-        base = EPOCH_1904 + datetime.timedelta(seconds=self.seconds)
-        return base + datetime.timedelta(microseconds=int(micro))
+        try:
+            base = EPOCH_1904 + datetime.timedelta(seconds=self.seconds)
+            return base + datetime.timedelta(microseconds=int(micro))
+        except (OverflowError, ValueError):
+            raise ArgumentFormatError("时间戳 %d 秒超出 datetime 可表示的范围" % self.seconds)
 
     @classmethod
     def from_datetime(cls, value):
@@ -91,13 +106,17 @@ def timestamp_of(value):
     if isinstance(value, datetime.datetime):
         return Timestamp.from_datetime(value)
     if isinstance(value, (int, float)):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ArgumentFormatError("时间戳秒数 %r 不是有限值" % (value,))
         seconds = int(value // 1)
+        if not -SECONDS_LIMIT <= seconds < SECONDS_LIMIT:
+            raise ArgumentFormatError("时间戳秒数 %r 超出 int64 范围" % (value,))
         fraction = int(round((value - seconds) * FRACTION_PER_SECOND))
         if fraction >= FRACTION_PER_SECOND:
             seconds += 1
             fraction -= FRACTION_PER_SECOND
         return Timestamp(seconds, fraction)
-    raise TypeError("cannot convert %s to a LabVIEW timestamp" % type(value).__name__)
+    raise ArgumentFormatError("无法把 %s 转换为时间戳" % type(value).__name__)
 
 
 def error_of(value):
@@ -111,10 +130,11 @@ def error_of(value):
                      str(value.get("source", "")))
     if isinstance(value, (list, tuple)) and len(value) >= 3:
         return Error(bool(value[0]), int(value[1]), str(value[2]))
-    raise TypeError("cannot convert %s to a LabVIEW error cluster" % type(value).__name__)
+    raise ArgumentFormatError("无法把 %s 转换为错误簇" % type(value).__name__)
 
 
 __all__ = [
     "Error", "Timestamp", "Waveform", "EPOCH_1904", "FRACTION_PER_SECOND",
-    "EMPTY_VARIANT_BLOB", "EMPTY_WAVEFORM_ATTRIBUTES", "timestamp_of", "error_of",
+    "EMPTY_VARIANT_BLOB", "EMPTY_WAVEFORM_ATTRIBUTES", "SECONDS_LIMIT",
+    "timestamp_of", "error_of",
 ]

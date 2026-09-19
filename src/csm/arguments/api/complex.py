@@ -27,6 +27,21 @@ def _sign_index(body):
     return None
 
 
+def as_complex(data):
+    """把值规整为复数；不合法时抛 `ArgumentFormatError`。"""
+    try:
+        return complex(data)
+    except (TypeError, ValueError):
+        raise ArgumentFormatError("复数类型需要复数，得到 %s" % type(data).__name__)
+
+
+def narrow_to_single(value):
+    """把复数收窄为实部与虚部都可被单精度表示的取值。"""
+    number = complex(value)
+    return complex(floating.narrow_to_single(number.real),
+                   floating.narrow_to_single(number.imag))
+
+
 def data_to_api_string(data):
     """把复数编码为 API String。
 
@@ -40,7 +55,7 @@ def data_to_api_string(data):
     str
         `a+bi` 或 `a-bi` 形式，实部与虚部各按浮点默认精度输出。
     """
-    number = complex(data)
+    number = as_complex(data)
     sign = "-" if math.copysign(1.0, number.imag) < 0 else "+"
     return "%s%s%si" % (floating.data_to_api_string(number.real), sign, floating.data_to_api_string(abs(number.imag)))
 
@@ -84,4 +99,4 @@ def api_string_to_data(string, prototype=0j):
     return complex(real, imag)
 
 
-__all__ = ["data_to_api_string", "api_string_to_data"]
+__all__ = ["as_complex", "narrow_to_single", "data_to_api_string", "api_string_to_data"]

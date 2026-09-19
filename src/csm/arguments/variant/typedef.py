@@ -38,7 +38,7 @@ def pstring(text):
     """编码 pstring：`u8` 长度 + UTF-8 字节。"""
     raw = text.encode("utf-8")
     if len(raw) > 0xFF:
-        raise ValueError("pstring too long: %d bytes" % len(raw))
+        raise ArgumentFormatError("文本过长：%d 字节（上限 255）" % len(raw))
     return bytes([len(raw)]) + raw
 
 

@@ -58,7 +58,7 @@ def _to_datetime(data):
         return data.to_datetime()
     if isinstance(data, (int, float)):
         return datatypes.timestamp_of(data).to_datetime()
-    raise TypeError("无法把 %s 转换为时间戳" % type(data).__name__)
+    raise ArgumentFormatError("无法把 %s 转换为时间戳" % type(data).__name__)
 
 
 def data_to_api_string(data, format_string=None):

@@ -133,7 +133,7 @@ def data_to_api_string(data, element_type):
         或元素无法按其类型编码。
     """
     _lv.checked_array_shape(data, _declared_ndims(element_type))
-    items = list(data) if data is not None else []
+    items = _lv.flatten_for_ndims(data, 1)
     if _is_array_type(element_type):
         inner = _row_type(element_type)
         return "[" + ";".join(_encode_row(row, inner) for row in items) + "]"

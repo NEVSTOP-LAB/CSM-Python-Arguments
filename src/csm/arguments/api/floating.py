@@ -6,6 +6,7 @@
 
 import math
 import re
+import struct
 
 from ..errors import ArgumentFormatError
 
@@ -47,6 +48,15 @@ def _strip_tag(string):
     return body
 
 
+def narrow_to_single(value):
+    """把值收窄为单精度可表示的取值；超出单精度范围时取 ±inf。"""
+    number = float(value)
+    try:
+        return struct.unpack(">f", struct.pack(">f", number))[0]
+    except OverflowError:
+        return math.inf if number > 0 else -math.inf
+
+
 def _scientific(number):
     """超出 SI 后缀范围时改用科学计数法。
 
@@ -65,6 +75,13 @@ def _trim_trailing_zeros(string):
         return string
     trimmed = string.rstrip("0").rstrip(".")
     return trimmed or "0"
+
+
+def as_real(data):
+    """把值规整为浮点数；不合法时抛 `ArgumentFormatError`。"""
+    if isinstance(data, bool) or not isinstance(data, (int, float)):
+        raise ArgumentFormatError("浮点类型需要实数，得到 %s" % type(data).__name__)
+    return float(data)
 
 
 def data_to_api_string(data, precision=6):
@@ -95,7 +112,7 @@ def data_to_api_string(data, precision=6):
     digits = int(precision)
     if digits < 0:
         raise ArgumentFormatError("浮点精度不能为负数：%r" % (precision,))
-    number = float(data)
+    number = as_real(data)
     if math.isnan(number):
         return "NaN"
     if math.isinf(number):
@@ -182,4 +199,5 @@ def api_string_to_data(string, prototype=0.0):
     return parse(body)[0]
 
 
-__all__ = ["MAGNITUDE_EXPONENTS", "SPECIAL_VALUES", "data_to_api_string", "api_string_to_data", "parse"]
+__all__ = ["MAGNITUDE_EXPONENTS", "SPECIAL_VALUES", "as_real", "narrow_to_single",
+           "data_to_api_string", "api_string_to_data", "parse"]
