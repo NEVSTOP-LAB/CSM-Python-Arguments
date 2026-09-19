@@ -179,4 +179,21 @@
 
 解码结果的完整 blob 记录在 `tests/labview_api_samples.py` 的 `DECODE_BLOBS`。
 
+### 整数越界（探针 `probe_integer_range.vi`）
+
+`Convert API String Arguments to Data(variant).vi` 的输出变体固定为 U64，数据区 8 字节大端；
+`Type` 端子不参与范围校验。
+
+| String | Type | 输出数据 | error |
+| --- | --- | --- | --- |
+| `256` | uint8 | `00 00 00 00 00 00 01 00` | 无 |
+| `-1` | uint8 | `FF FF FF FF FF FF FF FF` | 无 |
+| `128` | int8 | `00 00 00 00 00 00 00 80` | 无 |
+| `-129` | int8 | `FF FF FF FF FF FF FF 7F` | 无 |
+| `65536` | uint16 | `00 00 00 00 00 00 01 00` | 无 |
+| `255` | uint8 | `00 00 00 00 00 00 00 FF` | 无 |
+| `abc` | uint8 | `00 00 00 00 00 00 00 00` | 无 |
+
+结论：该 VI **不校验取值范围**，文本被解析成数值后原样放进 U64；非法文本解析为 0 且不报错。
+
 

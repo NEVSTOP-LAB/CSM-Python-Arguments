@@ -19,8 +19,9 @@ LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM �
 Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTuple）、Waveform、Error，
 以及经 `HEXSTR` 承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示。
 
-不在支持范围：扩展精度浮点 `EXT`（类型码 `0x0B`）与扩展精度复数 `CXT`（`0x0E`）。CSM API String
-的 Float / Complex 只定义 SGL / DBL；这两个类型码可被类型表识别，但编码与解码时给出明确错误。
+不在支持范围：扩展精度浮点 `EXT`（`0x0B`）、扩展精度复数 `CXT`（`0x0E`）与带物理单位的数值
+（`0x19..0x1E`）。CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB；这些类型码可被
+类型表识别，但编码与解码时都给出明确错误——variant 层同样不实现它们，两个方向保持一致。
 
 ## 解析边界
 

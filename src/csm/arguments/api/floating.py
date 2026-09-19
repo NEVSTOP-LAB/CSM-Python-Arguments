@@ -47,9 +47,16 @@ def _strip_tag(string):
     return body
 
 
-def _scientific(number, digits):
-    """超出 SI 后缀范围时改用科学计数法，保证往返不丢值。"""
-    return "%.*E" % (digits, number)
+def _scientific(number):
+    """超出 SI 后缀范围时改用科学计数法。
+
+    取 `repr` 的最短往返表示：DBL 需要 17 位有效数字才能唯一还原，Python 的 `repr`
+    给出的就是能唯一还原的最短串，因此这里不再按 `precision` 截断。
+    """
+    text = repr(float(number))
+    if "e" not in text and "E" not in text:
+        text = "%.17E" % number
+    return text.replace("e", "E")
 
 
 def _trim_trailing_zeros(string):
@@ -76,8 +83,9 @@ def data_to_api_string(data, precision=6):
     Returns
     -------
     str
-        工程计数法文本；数量级超出 SI 后缀范围时改用科学计数法；
-        `NaN`、`inf`、`-inf` 为特殊值文本。
+        工程计数法文本，尾数按 `precision` 保留小数；数量级超出 SI 后缀范围时改用
+        科学计数法（最短往返表示，不按 `precision` 截断）；`NaN`、`inf`、`-inf`
+        为特殊值文本。
 
     Raises
     ------
@@ -97,7 +105,7 @@ def data_to_api_string(data, precision=6):
 
     exponent = int(math.floor(math.log10(abs(number)) / 3.0)) * 3
     if exponent < min(ENGINEERING_SUFFIXES) or exponent > max(ENGINEERING_SUFFIXES):
-        return _scientific(number, digits)
+        return _scientific(number)
     mantissa = number / (10.0 ** exponent)
     string = _trim_trailing_zeros("%.*f" % (digits, mantissa))
     return string + ENGINEERING_SUFFIXES[exponent]

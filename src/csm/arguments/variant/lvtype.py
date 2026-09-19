@@ -93,7 +93,7 @@ NUMERIC_FORMAT = {
     TYPE_ENUM_U64: ">Q",
 }
 
-#: 带物理单位的类型码（19..1E）到基础类型码
+#: 带物理单位的类型码（19..1E）到基础类型码；该族未实现，仅作类型表参考
 PHYSICAL_UNIT_BASE = {
     0x19: TYPE_SGL,
     0x1A: TYPE_DBL,

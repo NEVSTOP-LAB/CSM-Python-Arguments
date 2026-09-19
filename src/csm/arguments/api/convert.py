@@ -33,21 +33,54 @@ INTEGER_CODES = (_lv.TYPE_I8, _lv.TYPE_I16, _lv.TYPE_I32, _lv.TYPE_I64,
 FLOAT_CODES = (_lv.TYPE_SGL, _lv.TYPE_DBL)
 #: 复数族类型码
 COMPLEX_CODES = (_lv.TYPE_CSG, _lv.TYPE_CDB)
-#: 类型表可识别但不在支持范围内的类型码
-UNSUPPORTED_CODES = (_lv.TYPE_EXT, _lv.TYPE_CXT)
+#: 类型表可识别但不在支持范围内的类型码：扩展精度与带物理单位的数值
+UNSUPPORTED_CODES = (_lv.TYPE_EXT, _lv.TYPE_CXT,
+                     0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E)
+
+#: 整数类型码 -> `(最小值, 最大值)`
+INTEGER_RANGES = {
+    _lv.TYPE_I8: (-128, 127),
+    _lv.TYPE_I16: (-32768, 32767),
+    _lv.TYPE_I32: (-2147483648, 2147483647),
+    _lv.TYPE_I64: (-(2 ** 63), 2 ** 63 - 1),
+    _lv.TYPE_U8: (0, 255),
+    _lv.TYPE_U16: (0, 65535),
+    _lv.TYPE_U32: (0, 4294967295),
+    _lv.TYPE_U64: (0, 2 ** 64 - 1),
+}
 #: 安全字符串类型码
 STRING_CODES = (_lv.TYPE_STRING, _lv.TYPE_PATH, _lv.TYPE_PICTURE, _lv.TYPE_REFNUM)
 
 
 def _base_code(lvtype):
-    """带物理单位的数值类型映射到其基础类型码，并拒绝支持范围外的类型。"""
+    """拒绝支持范围外的类型码，返回用于分派的类型码。
+
+    Raises
+    ------
+    ArgumentFormatError
+        类型码属于扩展精度（`0x0B` / `0x0E`）或带物理单位的数值（`0x19..0x1E`）。
+    """
     code = lvtype.type_code
-    code = _lv.PHYSICAL_UNIT_BASE.get(code, code)
     if code in UNSUPPORTED_CODES:
         raise ArgumentFormatError(
-            "类型码 0x%02X 不在支持范围：CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB"
-            % code)
+            "类型码 0x%02X 不在支持范围：CSM API String 的 Float / Complex 只定义 "
+            "SGL / DBL 与 CSG / CDB；带物理单位的数值与扩展精度均未实现" % code)
     return code
+
+
+def _check_integer_range(data, code):
+    """编码前校验整数落在声明类型的取值范围内。
+
+    Raises
+    ------
+    ArgumentFormatError
+        值超出该类型码的取值范围。
+    """
+    low, high = INTEGER_RANGES[code]
+    value = int(data)
+    if value < low or value > high:
+        raise ArgumentFormatError(
+            "值 %d 超出类型码 0x%02X 的取值范围 [%d, %d]" % (value, code, low, high))
 
 
 def data_to_api_string(data, lvtype):
@@ -74,6 +107,7 @@ def data_to_api_string(data, lvtype):
     if code == _lv.TYPE_BOOLEAN:
         return boolean.data_to_api_string(data)
     if code in INTEGER_CODES:
+        _check_integer_range(data, code)
         return integer.data_to_api_string(data)
     if code in FLOAT_CODES:
         return floating.data_to_api_string(data)
@@ -201,7 +235,7 @@ def convert_data_to_api_string_arguments(data, lvtype=None):
     Raises
     ------
     ArgumentFormatError
-        类型没有 API String 形式，或数据无法按其类型编码。
+        类型没有 API String 形式、整数超出声明类型的取值范围，或数据无法按其类型编码。
     TypeError
         省略 `lvtype` 且无法从数据推导类型。
 
@@ -263,6 +297,10 @@ def convert_api_string_arguments_to_data(string, lvtype=None, prototype=None):
 
     Notes
     -----
+    解码**不校验**结果是否落在声明类型的取值范围内：实测 `Convert API String Arguments to
+    Data(variant).vi` 对 `256` 配 U8、`-1` 配 U8 都原样解析且不报错，返回值可能超出声明
+    类型。需要按声明类型把关时由调用方判断，或改用 HEXSTR。
+
     VI 的 `error in (no error)` / `error` 在 Python 侧由异常承载；
     `Strict Label Check?(T)` 尚未提供，簇解码按标签能否解析到字段自动选择模式。
     """
@@ -271,7 +309,8 @@ def convert_api_string_arguments_to_data(string, lvtype=None, prototype=None):
 
 
 __all__ = [
-    "INTEGER_CODES", "FLOAT_CODES", "COMPLEX_CODES", "STRING_CODES", "UNSUPPORTED_CODES",
+    "INTEGER_CODES", "FLOAT_CODES", "COMPLEX_CODES", "STRING_CODES",
+    "UNSUPPORTED_CODES", "INTEGER_RANGES",
     "data_to_api_string", "api_string_to_data",
     "convert_data_to_api_string_arguments", "convert_api_string_arguments_to_data",
 ]

@@ -92,15 +92,14 @@ def emit(vi_name, cases, description):
                 out.node("To Variant", "anything:%s" % net, "Variant:%s" % variant)
                 net = variant
             inputs.append("%s:%s" % (_escape_term(item["name"]), net))
-        raw = "%s.raw" % key
         outputs = []
-        for item in case.get("outputs", ()):
-            net = raw if item.get("raw") else "%s.out%d" % (key, len(outputs))
+        for index, item in enumerate(case.get("outputs", ())):
+            net = "%s.raw%d" % (key, index) if item.get("raw") else "%s.out%d" % (key, index)
             outputs.append("%s:%s" % (_escape_term(item["name"]), net))
         out.call(case["target"], ",".join(inputs), ",".join(outputs))
 
         for index, item in enumerate(case.get("outputs", ())):
-            source = raw if item.get("raw") else "%s.out%d" % (key, index)
+            source = "%s.raw%d" % (key, index) if item.get("raw") else "%s.out%d" % (key, index)
             if item.get("flatten"):
                 flat = "%s.flat%d" % (key, index)
                 out.node("Flatten To String",

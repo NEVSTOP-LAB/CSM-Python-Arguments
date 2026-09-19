@@ -45,6 +45,37 @@ def _strip_brackets(body):
     return body
 
 
+def _nested_shape(value):
+    """取嵌套列表的形状：标量返回 `[]`，非矩形返回 None。"""
+    if not isinstance(value, list):
+        return []
+    if not value:
+        return [0]
+    inner = _nested_shape(value[0])
+    if inner is None:
+        return None
+    for item in value[1:]:
+        if _nested_shape(item) != inner:
+            return None
+    return [len(value)] + inner
+
+
+def _check_decoded_shape(value, ndims):
+    """校验解码出的数组是矩形且层数等于声明维数。
+
+    Raises
+    ------
+    ArgumentFormatError
+        解码结果非矩形，或其嵌套层数与声明的维数不符。
+    """
+    shape = _nested_shape(value)
+    if shape is None:
+        raise ArgumentFormatError("数组文本不是矩形，无法表示 %d 维数组" % ndims)
+    if len(shape) != ndims:
+        raise ArgumentFormatError("数组文本的嵌套层数为 %d，与声明的 %d 维不符"
+                                  % (len(shape), ndims))
+
+
 def _prototype_at(prototype, index):
     """取原型数组中第 index 个元素；原型不可用时返回 None。"""
     if isinstance(prototype, (list, tuple)) and index < len(prototype):
@@ -158,7 +189,8 @@ def api_string_to_data(string, element_type, prototype=None):
     Raises
     ------
     ArgumentFormatError
-        元素无法按其类型解码。
+        一维目标出现行分隔符、解码结果非矩形或层数与声明维数不符，
+        或元素无法按其类型解码。
     """
     body = "" if string is None else str(string).strip()
     if not body:
@@ -170,10 +202,14 @@ def api_string_to_data(string, element_type, prototype=None):
     if _is_array_type(element_type):
         rows = _split_top(body, ";")
         row_type = _row_type(element_type)
-        return [api_string_to_data(row, row_type, _prototype_at(prototype, index))
-                for index, row in enumerate(rows)]
+        decoded = [api_string_to_data(row, row_type, _prototype_at(prototype, index))
+                   for index, row in enumerate(rows)]
+        _check_decoded_shape(decoded, element_type.ndims + 1)
+        return decoded
 
-    parts = [part for part in _split_top(body, ",;") if part.strip()]
+    if len(_split_top(body, ";")) > 1:
+        raise ArgumentFormatError("一维数组不接受行分隔符 ';'：%r" % (body,))
+    parts = [part for part in _split_top(body, ",") if part.strip()]
     return [_convert().api_string_to_data(part, element_type, _prototype_at(prototype, index))
             for index, part in enumerate(parts)]
 

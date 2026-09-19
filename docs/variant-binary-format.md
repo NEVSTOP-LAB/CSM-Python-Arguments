@@ -36,7 +36,7 @@ Attribute := u32 name_length | name_bytes | FlattenedVariant
 | `09` / `0A` / `0B` | SGL / DBL / EXT | 4 / 8 / 16 |
 | `0C` / `0D` / `0E` | CSG / CDB / CXT | 8 / 16 / 32 |
 | `15` / `16` / `17` / `18` | 枚举 U8 / U16 / U32 / U64 | 1 / 2 / 4 / 8 |
-| `19`–`1E` | 带物理单位的 SGL / DBL / EXT / CSG / CDB / CXT | 同基础类型 |
+| `19`–`1E` | 带物理单位的 SGL / DBL / EXT / CSG / CDB / CXT（未实现，编码解码都拒绝） | — |
 | `21` | Boolean | 1 |
 | `30` / `32` / `33` | String / Path / Pict | 变长 |
 | `40` | Array | 变长 |
