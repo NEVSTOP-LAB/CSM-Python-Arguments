@@ -118,13 +118,32 @@ def test_wrong_cookie_is_rejected():
         V.parse_blob(bytes.fromhex("00000000" + "00000001"))
 
 
-def test_deeply_nested_variant_is_rejected():
-    """超过深度上限的嵌套 variant 被拒绝，不会递归到栈溢出。"""
+def test_deeply_nested_variant_is_rejected(monkeypatch):
+    """超过深度上限的嵌套 variant 被拒绝，不会递归到栈溢出。
+
+    编码侧与解码侧共用同一上限，因此构造超限字节前先把上限临时放宽。
+    """
+    limit = V.bounds.MAX_NESTING
+    monkeypatch.setattr(V.bounds, "MAX_NESTING", limit + 64)
     inner = V.build_blob(1, V.I32)
-    for _ in range(V.bounds.MAX_NESTING + 8):
+    for _ in range(limit + 32):
         inner = V.build_blob(inner, V.Variant)
+    monkeypatch.setattr(V.bounds, "MAX_NESTING", limit)
     with pytest.raises(ArgumentFormatError):
         V.decode_blob(inner)
+
+
+def test_encoder_refuses_depth_the_decoder_would_reject():
+    """编码侧的嵌套上限与解码侧一致，不产出读不回来的数据区。"""
+    node = V.I32
+    value = 1
+    for _ in range(V.bounds.MAX_NESTING + 2):
+        node = V.cluster_of([("inner", node)], "Level")
+        value = (value,)
+    with pytest.raises(ArgumentFormatError):
+        V.encode_data(node, value)
+    with pytest.raises(ArgumentFormatError):
+        V.build_blob(value, node)
 
 
 def test_nesting_within_limit_is_accepted():

@@ -214,3 +214,44 @@ def test_timestamp_out_of_range_is_reported():
     for value in (1e300, -1e300, float("nan"), float("inf")):
         with pytest.raises(ArgumentFormatError):
             dt.timestamp_of(value)
+
+
+@pytest.mark.parametrize("value", [
+    b"\x00", b"\xde\xad\xbe\xef", b"\x26\x00\x80\x00", b"\x26\x00\x80\x00" + b"\x00" * 8,
+])
+def test_malformed_variant_bytes_are_rejected(value):
+    """变体值只接受完整合法的 variant blob，不产出读不回来的数据区。"""
+    with pytest.raises(ArgumentFormatError):
+        lv.variant_blob_bytes(value)
+
+
+def test_empty_variant_bytes_mean_no_value():
+    """空字节与空 blob 常量等价。"""
+    assert lv.variant_blob_bytes(b"") == dt.EMPTY_VARIANT_BLOB
+    assert lv.variant_blob_bytes(None) == dt.EMPTY_VARIANT_BLOB
+    assert lv.variant_blob_bytes(dt.EMPTY_VARIANT_BLOB) == dt.EMPTY_VARIANT_BLOB
+
+
+def test_waveform_with_malformed_attributes_is_rejected():
+    """波形 attributes 不是合法 variant blob 时被拒绝。"""
+    node = lv.waveform_of(lv.numeric_of(0x0A))
+    value = dt.Waveform(t0=dt.Timestamp(0, 0), dt=0.1, Y=[1.0], attributes=b"\xde\xad\xbe\xef")
+    with pytest.raises(ArgumentFormatError):
+        data_codec.encode_data(node, value)
+
+
+def test_waveform_round_trip_keeps_attributes():
+    """合法的 attributes 可以完整回读。"""
+    node = lv.waveform_of(lv.numeric_of(0x0A))
+    value = dt.Waveform(t0=dt.Timestamp(0, 0), dt=0.1, Y=[1.0, 2.0],
+                        attributes=dt.EMPTY_VARIANT_BLOB)
+    decoded, _offset = data_codec.decode_data(node, data_codec.encode_data(node, value), 0)
+    assert decoded.attributes == dt.EMPTY_VARIANT_BLOB
+
+
+def test_encoder_never_produces_a_blob_the_decoder_refuses():
+    """24 个 LabVIEW 实测样本的数据区都能按原类型还原为同样的字节。"""
+    for sample in SAMPLES:
+        assert data_codec.encode_data(sample["lvtype"], sample["value"]) == bytes(sample["data"])
+        decoded, _offset = data_codec.decode_data(sample["lvtype"], bytes(sample["data"]), 0)
+        assert data_codec.encode_data(sample["lvtype"], decoded) == bytes(sample["data"])

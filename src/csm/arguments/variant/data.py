@@ -61,8 +61,17 @@ def _as_real(code, value):
     return float(value)
 
 
-def encode_data(lvtype, value):
-    """按类型编码一个值的数据区字节。"""
+def encode_data(lvtype, value, depth=0):
+    """按类型编码一个值的数据区字节。
+
+    与 `decode_data` 使用同一嵌套上限：编码器不产出解码器读不回来的数据区。
+
+    Raises
+    ------
+    ArgumentFormatError
+        值不合适，或嵌套深度超过上限。
+    """
+    _bounds.check_depth(depth)
     code = lvtype.type_code
 
     if code == _t.TYPE_NULL:
@@ -98,12 +107,12 @@ def encode_data(lvtype, value):
         return _encode_path(value)
 
     if code == _t.TYPE_ARRAY:
-        return _encode_array(lvtype, value)
+        return _encode_array(lvtype, value, depth)
 
     if code == _t.TYPE_CLUSTER:
         out = bytearray()
         for (fname, ftype), item in zip(lvtype.fields, _t.cluster_values(lvtype, value)):
-            out += encode_data(ftype, item)
+            out += encode_data(ftype, item, depth + 1)
         return bytes(out)
 
     if code == _t.TYPE_VARIANT:
@@ -112,7 +121,7 @@ def encode_data(lvtype, value):
     if code == _t.TYPE_WAVEFORM:
         if lvtype.sub_type == _t.SUBTYPE_TIMESTAMP:
             return _encode_timestamp(value)
-        return _encode_waveform(lvtype, value)
+        return _encode_waveform(lvtype, value, depth)
 
     if code == _t.TYPE_REFNUM:
         return struct.pack(">I", _as_integer(code, value, "引用号"))
@@ -292,13 +301,13 @@ def _decode_timestamp(data, offset):
     return datatypes.Timestamp(seconds, fraction)
 
 
-def _encode_waveform(lvtype, value):
+def _encode_waveform(lvtype, value, depth=0):
     t0, dt, samples, error, attributes = _t.waveform_parts(value)
     out = bytearray(_encode_timestamp(t0))
     out += struct.pack(">d", float(dt))
     out += struct.pack(">i", len(samples))
     for item in samples:
-        out += encode_data(lvtype.element, item)
+        out += encode_data(lvtype.element, item, depth + 1)
     out += b"\x01" if error.status else b"\x00"
     out += struct.pack(">i", error.code)
     source = error.source.encode("utf-8", "surrogateescape")
@@ -352,14 +361,14 @@ def _decode_waveform(lvtype, data, offset, depth):
 # ---------------------------------------------------------------------------
 
 
-def _encode_array(lvtype, value):
+def _encode_array(lvtype, value, depth=0):
     """编码数组数据区；先校验矩形性，避免写出长度与声明维数不符的 blob。"""
     shape = _t.checked_array_shape(value, lvtype.ndims)
     out = bytearray()
     for dimension in shape:
         out += struct.pack(">i", dimension)
     for item in _t.flatten_for_ndims(value, lvtype.ndims):
-        out += encode_data(lvtype.element, item)
+        out += encode_data(lvtype.element, item, depth + 1)
     return bytes(out)
 
 

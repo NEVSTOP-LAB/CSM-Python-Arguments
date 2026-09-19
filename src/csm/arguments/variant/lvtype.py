@@ -582,11 +582,25 @@ def cluster_field(value, index, name):
 
 
 def variant_blob_bytes(value):
-    """取变体值的内层 blob 字节；空值按空 variant blob 处理。"""
+    """取变体值的内层 blob 字节；空值按空 variant blob 处理。
+
+    Raises
+    ------
+    ArgumentFormatError
+        值不是字节串，或字节串不是一个完整合法的 variant blob。
+    """
+    from . import blob as _blob
+
     if value is None:
         return datatypes.EMPTY_VARIANT_BLOB
     if isinstance(value, (bytes, bytearray)):
-        return bytes(value) or datatypes.EMPTY_VARIANT_BLOB
+        raw = bytes(value)
+        if not raw:
+            return datatypes.EMPTY_VARIANT_BLOB
+        if _blob.blob_size(raw, 0) != len(raw):
+            raise ArgumentFormatError(
+                "变体值的 %d 字节不是一个完整 variant blob" % len(raw))
+        return raw
     raise ArgumentFormatError("变体值必须是 bytes，得到 %s" % type(value).__name__)
 
 

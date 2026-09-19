@@ -144,6 +144,18 @@ Path 的 `rest_size` 覆盖“段数 + 各段”，不含 `"PTH0"` 与自身。W
 variant attributes 都经过它。`ArgumentFormatError` 继承 `ValueError`，调用方按 `ValueError`
 捕获即可覆盖全部拒绝路径。合法数据的解析结果不受这些检查影响。
 
+## 编码边界
+
+编码侧复用同一套上限，不产出解码器读不回来的字节：
+
+| 检查 | 触发条件 | 结果 |
+| --- | --- | --- |
+| 嵌套深度 | `encode_data` 与 `build_blob` 的递归深度超过 64 层 | `ArgumentFormatError` |
+| variant 值 | 波形 `attributes`、变体类型值与变体属性收到的字节不是一个完整合法的 blob | `ArgumentFormatError` |
+| 取值 | 与声明类型不符的值（标量、簇字段个数、序列、整数范围等） | `ArgumentFormatError` |
+
+因此「编码成功」隐含「同一类型可以解码」；24 个 LabVIEW 实测样本的数据区都按原类型逐字节还原。
+
 ## 参考样本
 
 ```text
