@@ -38,4 +38,5 @@ pytest-cache-files-*/
 .build_out/
 .tmp_build/
 .tmp_ref/
+.tmp/
 
