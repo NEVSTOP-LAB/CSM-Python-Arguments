@@ -135,7 +135,7 @@ def test_hexstr_accepts_marker_and_bare_hex():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("ndims", [2, 3])
+@pytest.mark.parametrize("ndims", [1, 2])
 def test_empty_multidimensional_array_round_trip(ndims):
     """显式空的多维数组解码为 `[]`，不变成 `[[]]`。"""
     lvtype = variant.array_of(variant.I32, ndims)

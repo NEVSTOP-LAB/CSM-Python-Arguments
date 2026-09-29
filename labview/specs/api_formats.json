@@ -1,0 +1,4345 @@
+{
+  "description": "LabVIEW 产 → Python 解：上游演示的文本形式交给 Convert API String Arguments to Data",
+  "cases": [
+    {
+      "key": "fmt_bool_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "T"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "F"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "True"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "False"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "On"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Off"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_06",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Enable"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_07",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Disable"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_08",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Active"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_09",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Inactive"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_10",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "valid"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_11",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Invalid"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_12",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_13",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_14",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Open"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_15",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Close"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_16",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Non-null"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_17",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "null"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_18",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "TRUE"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_19",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "off"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_bool_20",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "ON"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "12345"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0d12345"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0x1234"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0b10101010"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0o777"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1234H"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_06",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "10101010B"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_07",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "7777O"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_08",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "10k"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_09",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1M"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_10",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "+5"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_11",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "-5"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_12",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_13",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "255"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_14",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0xFFFFFFFF"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_15",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "FFH"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_16",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "7O"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_17",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "101B"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_int_18",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "D"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.2345"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23E+2"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23E-2"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23Y"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23Z"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23E"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_06",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23P"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_07",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23T"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_08",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23G"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_09",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23M"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_10",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23k"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_11",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23m"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_12",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23u"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_13",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23n"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_14",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23p"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_15",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23f"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_16",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23a"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_17",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23z"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_18",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23y"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_19",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "e"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_20",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "-e"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_21",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "pi"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_22",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "-pi"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_23",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "inf"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_24",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "+inf"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_25",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "-inf"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_26",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "NaN"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_27",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23mA"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_28",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23 mA"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_29",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23E+5mA"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_30",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.23E+5 mA"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_31",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_32",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "-2.5"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_33",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ".5"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_dbl_34",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "5."
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_ts_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "2023-10-31T14:49:39.597Z"
+        },
+        {
+          "name": "Type",
+          "type": "timestamp",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_ts_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "2023-10-31T22:49:39.597+08:00"
+        },
+        {
+          "name": "Type",
+          "type": "timestamp",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_ts_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)"
+        },
+        {
+          "name": "Type",
+          "type": "timestamp",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "Spring"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "summer"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "aut"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0x02"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1 == Summer"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0b0011 __ winter"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_06",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "2 == Autumn"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_07",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0x03 -- Winter"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_enum_08",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "3"
+        },
+        {
+          "name": "Type",
+          "type": "uint8{Spring,Summer,Autumn,Winter}",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1,2,3"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1,2,3"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[1,2,3]"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[1,2,3]"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[1;2;3]"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[1;2;3]"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1,2;3,4"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1,2;3,4"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[1,2;3,4]"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[1,2;3,4]"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_06",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "a,b"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_06",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "a,b"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_07",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[a,b]"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_07",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[a,b]"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_i32_08",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[a;b]"
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[0]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_str_08",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[a;b]"
+        },
+        {
+          "name": "Type",
+          "type": "array{string}",
+          "value": "[x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_2d_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1,2;3,4"
+        },
+        {
+          "name": "Type",
+          "type": "array.2{int32}",
+          "value": "[[0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_2d_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "[1,2;3,4]"
+        },
+        {
+          "name": "Type",
+          "type": "array.2{int32}",
+          "value": "[[0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_arr_cluster_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1;2"
+        },
+        {
+          "name": "Type",
+          "type": "array{cluster{int32.a}}",
+          "value": "[[0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "b:On"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "{b:On}"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "b:On;str:abcdef"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "{b:On;str:abcdef}"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "sub.b2:On"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_06",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "b2:On"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_07",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "{sub.k:3}"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_08",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "k:3"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_09",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "n:7"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_10",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_11",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1;abc"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_12",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1;abc;7"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_13",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1;abc;7;false;9"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_14",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1;abc;7;false;9;extra"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_15",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "{n:2;b:On}"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_16",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "str:x"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_17",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0;z;0"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_18",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "{sub:{b2:On}}"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_cluster_2d_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "m:1,2;3,4"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{array.2{double}.m}",
+          "value": "[[[0]]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_error_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "status:TRUE;code:-1;source:boom"
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "value": "[false,0,x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_tag_int",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "n:0x10"
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_tag_dbl",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "n:1.5"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_tag_bool",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "b:On"
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_tag_string",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "s:a%2Cb"
+        },
+        {
+          "name": "Type",
+          "type": "string",
+          "value": "",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_empty_bool",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_empty_int",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "int32",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_empty_dbl",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_empty_string",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "string",
+          "value": "proto",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_empty_array",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "array{int32}",
+          "value": "[9]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_empty_cluster",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "cluster{bool.b,string.str,int32.n,cluster{bool.b2,int32.k}.sub}",
+          "value": "[false,x,0,[false,0]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "fmt_empty_timestamp",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Type",
+          "type": "timestamp",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    }
+  ]
+}

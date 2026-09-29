@@ -1,13 +1,63 @@
 """CSM API String 文本编解码与 LabVIEW 实测样本的一致性测试。"""
 
 import datetime
+import math
 
 import pytest
 
+import labview_api_cases as api_cases
+import labview_api_full_samples as full_samples
 import labview_api_samples as samples
-from csm.arguments import api, variant
+import labview_variant_cases as type_cases
+from csm.arguments import HexStr, api, variant
+from csm.arguments import datatypes as dt
 from csm.arguments.datatypes import Error, Timestamp, Waveform
 from csm.arguments.errors import ArgumentFormatError
+
+#: 编码方向：LabVIEW 的 `Data To API String Arguments.vi` 与 Python 有差异的用例
+ENCODE_DIVERGENCES = {
+    "enum_u64": "LabVIEW 的 variant 不表达 uint64 枚举，常量被当作数值",
+    "timestamp": "LabVIEW 对任何时间戳都输出当前时间，疑似 VI 缺陷；Python 输出实际值",
+    "array_u8_3d": "三维数组：LabVIEW 报错 Array Dim > 2，Python 直接拒绝",
+    "array_empty": "空数组：LabVIEW 输出空串，Python 输出 `[]`（LabVIEW 能正确解码 `[]`）",
+}
+
+#: 解码方向：LabVIEW 与 Python 有差异的用例及原因
+FORMAT_DIVERGENCES = {
+    "bool_14": "未识别的布尔词：LabVIEW 返回原型值，Python 按上游字符串对匹配",
+    "int_18": "数字部分为空的文本：LabVIEW 返回 0 不报错，Python 报错",
+    "enum_04": "序号写法：Python 额外接受 `[序号][分隔符][枚举文本]`",
+    "enum_05": "序号写法：Python 额外接受 `[序号][分隔符][枚举文本]`",
+    "enum_06": "序号写法：Python 额外接受 `[序号][分隔符][枚举文本]`",
+    "enum_07": "序号写法：Python 额外接受 `[序号][分隔符][枚举文本]`",
+    "arr_i32_02": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_i32_03": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_i32_04": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_i32_05": "空串数组：LabVIEW 返回单元素默认数组，Python 按上游文档返回原型",
+    "arr_i32_06": "非数字元素：LabVIEW 返回 0，Python 报错",
+    "arr_i32_07": "非数字元素：LabVIEW 返回 0，Python 报错",
+    "arr_i32_08": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_str_02": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_str_03": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_str_04": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_str_08": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "arr_cluster_00": "上游标注为不正确写法：LabVIEW 静默给出错误结果，Python 报错",
+    "cluster_13": "无 Tag 模式下的嵌套簇：LabVIEW 按展开后的叶子顺序赋值",
+    "cluster_14": "无 Tag 模式下的嵌套簇：LabVIEW 按展开后的叶子顺序赋值",
+    "cluster_18": "嵌套花括号写法：LabVIEW 报原型里没有该标签",
+    "cluster_2d_00": "Tag 值里含 `;`：Python 要求花括号，LabVIEW 丢掉后面的行",
+    "empty_bool": "空串：LabVIEW 返回类型默认值，Python 按上游文档返回原型值",
+    "empty_int": "空串：LabVIEW 返回类型默认值，Python 按上游文档返回原型值",
+    "empty_dbl": "空串：LabVIEW 返回类型默认值，Python 按上游文档返回原型值",
+    "empty_array": "空串：LabVIEW 返回单元素默认数组，Python 按上游文档返回原型",
+}
+
+#: 往返方向：LabVIEW 与 Python 有差异的用例及原因
+ROUNDTRIP_DIVERGENCES = {
+    "enum_u64": "LabVIEW 的类型原型不是 uint64 枚举，解不出枚举文本",
+    "timestamp": "LabVIEW 解出的时间戳与 Python 写出的 RFC3339 文本对不上（见上表）",
+    "array_u8_3d": "三维数组：LabVIEW 的 API String 解码报 DataType is not supported.",
+}
 
 _TYPES = {
     "bool": lambda: variant.Boolean,
@@ -25,6 +75,9 @@ _TYPES = {
                                                        variant.TYPE_ENUM_U8),
 }
 
+_EXPRESSIBLE = dict((item[0], (item[1], item[2])) for item in type_cases.CASES
+                    if item[3] is not None)
+
 
 def _lvtype(type_key):
     return _TYPES[type_key]()
@@ -32,6 +85,48 @@ def _lvtype(type_key):
 
 def _case_id(item):
     return "%s=%s" % (item[0], item[1])
+
+
+def _decode_labview(blob):
+    """把 LabVIEW 解出的字节还原为可比对的值。
+
+    `Convert API String Arguments to Data(variant).vi` 会重建自己的变体类型
+    （整数一律 U64、数组元素是变体），因此这里把内层变体展开、时间戳转成 `datetime`。
+    """
+    value = HexStr.convert_hexstr_to_data(blob)
+    return _unwrap(value)
+
+
+def _unwrap(value):
+    if isinstance(value, Timestamp):
+        return value.to_datetime()
+    if isinstance(value, (bytes, bytearray)):
+        return _unwrap(HexStr.convert_hexstr_to_data(bytes(value).hex().upper()))
+    if isinstance(value, list):
+        return [_unwrap(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_unwrap(item) for item in value)
+    return value
+
+
+def _same(labview_value, python_value):
+    """比较 LabVIEW 解出的值与 Python 解出的值。
+
+    整数按 64 位回绕（LabVIEW 一律用 U64）、浮点按相对误差、时间戳按同一时刻，
+    嵌套序列逐项比较。
+    """
+    if isinstance(labview_value, bool) or isinstance(python_value, bool):
+        return labview_value is python_value
+    if isinstance(labview_value, int) and isinstance(python_value, int):
+        return (labview_value & (2 ** 64 - 1)) == (python_value & (2 ** 64 - 1))
+    if isinstance(labview_value, float) and isinstance(python_value, float):
+        if math.isnan(labview_value) and math.isnan(python_value):
+            return True
+        return math.isclose(labview_value, python_value, rel_tol=1e-9, abs_tol=0.0)
+    if isinstance(labview_value, (list, tuple)) and isinstance(python_value, (list, tuple)):
+        return len(labview_value) == len(python_value) and all(
+            _same(left, right) for left, right in zip(labview_value, python_value))
+    return labview_value == python_value
 
 
 @pytest.mark.parametrize("type_key,value,expected", samples.ENCODE_CASES)
@@ -135,10 +230,34 @@ def test_timestamp_rfc3339_and_format_string():
     assert text == "2023-10-31T14:49:39.597Z"
     assert api.convert_api_string_arguments_to_data(text, variant.TimestampType) == moment
 
+
+@pytest.mark.parametrize("text,expected_utc", [
+    ("2023-10-31T14:49:39.597Z", datetime.datetime(2023, 10, 31, 14, 49, 39, 597000,
+                                                   tzinfo=datetime.timezone.utc)),
+    ("2023-10-31T22:49:39.597+08:00", datetime.datetime(2023, 10, 31, 14, 49, 39, 597000,
+                                                         tzinfo=datetime.timezone.utc)),
+])
+def test_timestamp_rfc3339_offsets(text, expected_utc):
+    """RFC3339 文本按自带时区偏移解释（LabVIEW 实测样本）。"""
+    assert api.convert_api_string_arguments_to_data(text, variant.TimestampType) == expected_utc
+
+
+def test_timestamp_format_string_uses_local_time():
+    """带格式串的时间文本按本机时区解释，与 `Text to Timestamp` 一致。"""
+    text = "2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)"
+    decoded = api.convert_api_string_arguments_to_data(text, variant.TimestampType)
+    local = datetime.datetime(2023, 10, 11, 22, 54, 33).astimezone(datetime.timezone.utc)
+    assert decoded == local
+
+
+def test_timestamp_format_string_round_trip():
+    """用格式串写出的文本可再读回同一时刻。"""
     from csm.arguments.api import timestamp
+
     labview_format = "%<%Y-%m-%d %H:%M:%S>T"
-    custom = timestamp.data_to_api_string(moment, labview_format)
-    assert timestamp.api_string_to_data(custom, labview_format) == moment.replace(microsecond=0)
+    moment = datetime.datetime(2023, 10, 11, 22, 54, 33, tzinfo=datetime.timezone.utc)
+    text = timestamp.data_to_api_string(moment, labview_format)
+    assert timestamp.api_string_to_data(text, labview_format) == moment
 
 
 def test_cluster_tag_and_positional_mode():
@@ -160,15 +279,21 @@ def test_nested_cluster_dotted_tag():
     assert decoded.sub.b2 is True
 
 
-def test_2d_and_3d_arrays():
-    """多维数组往返。"""
+def test_2d_arrays():
+    """二维数组往返。"""
     two = variant.array_of(variant.I32, 2)
     assert api.convert_data_to_api_string_arguments([[1, 2], [3, 4]], two) == "[1,2;3,4]"
     assert api.convert_api_string_arguments_to_data("[1,2;3,4]", two) == [[1, 2], [3, 4]]
 
+
+def test_three_dimensional_arrays_are_rejected():
+    """三维及以上数组在 API String 里被拒绝，与 LabVIEW 一致。"""
     three = variant.array_of(variant.I32, 3)
     value = [[[1], [2]], [[3], [4]]]
-    assert api.convert_api_string_arguments_to_data(api.convert_data_to_api_string_arguments(value, three), three, prototype=value) == value
+    with pytest.raises(ArgumentFormatError):
+        api.convert_data_to_api_string_arguments(value, three)
+    with pytest.raises(ArgumentFormatError):
+        api.convert_api_string_arguments_to_data("[[1,2];[3,4]]", three)
 
 
 def test_waveform_round_trip():
@@ -204,3 +329,83 @@ def test_infer_target_from_prototype():
     assert api.convert_api_string_arguments_to_data("5", 0) == 5
     assert api.convert_api_string_arguments_to_data("On", False) is True
     assert api.convert_api_string_arguments_to_data("abc", "") == "abc"
+
+
+# ---------------------------------------------------------------------------
+# 全类型双向实测（labview/probe_api_*.vi）
+# ---------------------------------------------------------------------------
+
+
+def test_samples_cover_every_type_in_the_table():
+    """两个方向的实测样本与类型表一一对应。"""
+    assert set(full_samples.ENCODE) == set(_EXPRESSIBLE)
+    assert set(full_samples.ROUNDTRIP) == set(_EXPRESSIBLE)
+    assert set(full_samples.FORMATS) == set(item.key for item in api_cases.CASES
+                                            if item.lv_type is not None)
+
+
+@pytest.mark.parametrize("key", sorted(_EXPRESSIBLE))
+def test_encode_every_type_matches_labview(key):
+    """LabVIEW 产出的 API String 与 Python 编码器一致。"""
+    lvtype, value = _EXPRESSIBLE[key]
+    text, error = full_samples.ENCODE[key]
+    if key in ENCODE_DIVERGENCES:
+        return
+    assert error == (False, 0, "")
+    assert api.convert_data_to_api_string_arguments(value, lvtype) == text
+
+
+@pytest.mark.parametrize("key", sorted(_EXPRESSIBLE))
+def test_labview_accepts_python_output(key):
+    """Python 写出的 API String 被 LabVIEW 解回同一个值。"""
+    lvtype, value = _EXPRESSIBLE[key]
+    blob, error = full_samples.ROUNDTRIP[key]
+    if key in ROUNDTRIP_DIVERGENCES:
+        return
+    assert error == (False, 0, "")
+    text = api.convert_data_to_api_string_arguments(value, lvtype)
+    expected = api.convert_api_string_arguments_to_data(text, lvtype, prototype=value)
+    assert _same(_decode_labview(blob), expected)
+
+
+@pytest.mark.parametrize("key", [item.key for item in api_cases.CASES])
+def test_documented_formats_match_labview(key):
+    """上游演示的文本形式解码结果与 LabVIEW 一致（差异见 `FORMAT_DIVERGENCES`）。"""
+    item = api_cases.BY_KEY[key]
+    if item.lv_type is None:
+        pytest.skip("该类型没有 LabVIEW 侧的常量写法")
+    if key in api_cases.TIMING_CASES or key in FORMAT_DIVERGENCES:
+        return
+    blob, error = full_samples.FORMATS[key]
+    assert error == (False, 0, "")
+    decoded = api.convert_api_string_arguments_to_data(item.text, item.lvtype,
+                                                        prototype=item.proto)
+    assert _same(_decode_labview(blob), decoded)
+
+
+def test_divergences_are_documented_and_known():
+    """差异清单里的键都必须有实测样本，且都写了原因。"""
+    assert set(FORMAT_DIVERGENCES) <= set(full_samples.FORMATS)
+    assert set(ENCODE_DIVERGENCES) <= set(full_samples.ENCODE)
+    assert set(ROUNDTRIP_DIVERGENCES) <= set(full_samples.ROUNDTRIP)
+    assert all(reason for reason in FORMAT_DIVERGENCES.values())
+    assert all(reason for reason in ENCODE_DIVERGENCES.values())
+    assert all(reason for reason in ROUNDTRIP_DIVERGENCES.values())
+    assert "timestamp" in full_samples.ENCODE
+
+
+def test_empty_string_cases_follow_the_upstream_document():
+    """空串按上游文档取原型值（LabVIEW 实测返回类型默认值，见 FORMAT_DIVERGENCES）。"""
+    assert api.convert_api_string_arguments_to_data("", variant.I32, prototype=7) == 7
+    assert api.convert_api_string_arguments_to_data("", variant.Boolean, prototype=True) is True
+    assert api.convert_api_string_arguments_to_data("", variant.DBL, prototype=2.5) == 2.5
+    assert api.convert_api_string_arguments_to_data("", variant.array_of(variant.I32),
+                                                    prototype=[9]) == [9]
+
+
+def test_unparsable_text_is_rejected():
+    """无法解析的标量文本抛错（LabVIEW 实测返回 0 且不报错，见 FORMAT_DIVERGENCES）。"""
+    with pytest.raises(ArgumentFormatError):
+        api.convert_api_string_arguments_to_data("D", variant.I32)
+    with pytest.raises(ArgumentFormatError):
+        api.convert_api_string_arguments_to_data("nope", variant.Boolean)

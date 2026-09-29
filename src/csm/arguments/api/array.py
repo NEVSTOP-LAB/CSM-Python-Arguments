@@ -111,6 +111,24 @@ def _declared_ndims(element_type):
     return 1
 
 
+#: API String 支持的数组维数上限；LabVIEW 的编解码都对更高维报错（实测）
+MAX_DIMS = 2
+
+
+def _check_dims(element_type):
+    """检查数组维数在支持范围内。
+
+    Raises
+    ------
+    ArgumentFormatError
+        维数超过 `MAX_DIMS`。
+    """
+    ndims = _declared_ndims(element_type)
+    if ndims > MAX_DIMS:
+        raise ArgumentFormatError(
+            "API String 只支持最多 %d 维数组，收到 %d 维" % (MAX_DIMS, ndims))
+
+
 def data_to_api_string(data, element_type):
     """把数组编码为 API String。
 
@@ -132,6 +150,7 @@ def data_to_api_string(data, element_type):
         值的嵌套层数与数组维数不符、各分支维度尺寸不一致（非矩形），
         或元素无法按其类型编码。
     """
+    _check_dims(element_type)
     _lv.checked_array_shape(data, _declared_ndims(element_type))
     items = _lv.flatten_for_ndims(data, 1)
     if _is_array_type(element_type):
@@ -195,6 +214,7 @@ def api_string_to_data(string, element_type, prototype=None):
     body = "" if string is None else str(string).strip()
     if not body:
         return prototype if prototype is not None else []
+    _check_dims(element_type)
     body = _strip_brackets(body)
     if not body:
         return []

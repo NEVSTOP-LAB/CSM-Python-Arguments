@@ -25,8 +25,9 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "src"))
 sys.path.insert(0, os.path.join(_ROOT, "tests"))
 
-from csm.arguments import ErrorStr, HexStr, SafeStr                  # noqa: E402
+from csm.arguments import ErrorStr, HexStr, SafeStr, api                   # noqa: E402
 from csm.arguments.datatypes import Error                            # noqa: E402
+import labview_api_cases as api_cases                                # noqa: E402
 import labview_variant_cases as variant_cases                        # noqa: E402
 
 SPECS = os.path.join(_ROOT, "labview", "specs")
@@ -34,6 +35,9 @@ REVERT_TARGET = "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe St
 ERROR_TARGET = "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi"
 TO_HEXSTR_TARGET = "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi"
 FROM_HEXSTR_TARGET = "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi"
+TO_API_TARGET = "API String Arguments Support.lvlib:Data To API String Arguments.vi"
+FROM_API_TARGET = ("API String Arguments Support.lvlib:"
+                   "Convert API String Arguments to Data(variant).vi")
 
 _ESCAPE = re.compile(r"\\([0-9A-Fa-f]{2}|.)")
 
@@ -138,6 +142,72 @@ def hexstr_decode_cases():
     return cases
 
 
+def api_encode_cases():
+    """LabVIEW 产：各类型的常量交给 `Data To API String Arguments.vi`。"""
+    cases = []
+    for key, _lvtype, _value, lv_type, lv_value in variant_cases.CASES:
+        if lv_type is None:
+            continue
+        cases.append({
+            "key": "api_%s" % key,
+            "target": TO_API_TARGET,
+            "constants": [{"name": "data", "type": lv_type, "value": lv_value,
+                           "toVariant": True}],
+            "outputs": [
+                {"name": "String", "type": "string"},
+                {"name": "error", "type": "cluster{bool.status,int32.code,string.source}",
+                 "raw": True, "flatten": True},
+            ],
+        })
+    return cases
+
+
+def api_format_cases():
+    """LabVIEW 产：上游演示的文本形式交给 `Convert API String Arguments to Data(variant).vi`。"""
+    cases = []
+    for item in api_cases.CASES:
+        if item.lv_type is None:
+            continue
+        cases.append({
+            "key": "fmt_%s" % item.key,
+            "target": FROM_API_TARGET,
+            "constants": [
+                {"name": "String", "type": "string", "value": item.text},
+                {"name": "Type", "type": item.lv_type, "value": item.lv_value,
+                 "toVariant": True},
+            ],
+            "outputs": [
+                {"name": "Data", "type": "variant", "raw": True, "flatten": True},
+                {"name": "error", "type": "cluster{bool.status,int32.code,string.source}",
+                 "raw": True, "flatten": True},
+            ],
+        })
+    return cases
+
+
+def api_roundtrip_cases():
+    """Python 产：`api.convert_data_to_api_string_arguments` 的结果交给 LabVIEW 解析。"""
+    cases = []
+    for key, lvtype, value, lv_type, lv_value in variant_cases.CASES:
+        if lv_type is None:
+            continue
+        cases.append({
+            "key": "py_api_%s" % key,
+            "target": FROM_API_TARGET,
+            "constants": [
+                {"name": "String", "type": "string",
+                 "value": api.convert_data_to_api_string_arguments(value, lvtype)},
+                {"name": "Type", "type": lv_type, "value": lv_value, "toVariant": True},
+            ],
+            "outputs": [
+                {"name": "Data", "type": "variant", "raw": True, "flatten": True},
+                {"name": "error", "type": "cluster{bool.status,int32.code,string.source}",
+                 "raw": True, "flatten": True},
+            ],
+        })
+    return cases
+
+
 SPEC_FILES = (
     ("roundtrip_safestr_errstr.json",
      "Python 产 → LabVIEW 解：Python 编码器的输出交给 CSM VI 解析",
@@ -148,6 +218,15 @@ SPEC_FILES = (
     ("hexstr_decode.json",
      "Python 产 → LabVIEW 解：Python 写出的 HEXSTR 交给 Convert HexStr to Data 解析",
      hexstr_decode_cases),
+    ("api_encode.json",
+     "LabVIEW 产 → Python 解：各类型的常量经 Data To API String Arguments 输出文本",
+     api_encode_cases),
+    ("api_formats.json",
+     "LabVIEW 产 → Python 解：上游演示的文本形式交给 Convert API String Arguments to Data",
+     api_format_cases),
+    ("api_roundtrip.json",
+     "Python 产 → LabVIEW 解：Python 写出的 API String 交给 Convert API String Arguments to Data",
+     api_roundtrip_cases),
 )
 
 

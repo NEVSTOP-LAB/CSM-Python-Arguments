@@ -70,12 +70,11 @@ def test_one_dimensional_target_ignores_nested_separator():
     assert [tuple(item) for item in decoded] == [(1, 2), (3, 4)]
 
 
-def test_three_dimensional_target_shape_is_checked():
-    """三维目标同样校验重建后的形状。"""
+def test_three_dimensional_target_is_rejected():
+    """API String 只支持到二维数组，更高维的目标被拒绝。"""
     three = variant.array_of(variant.I32, 3)
-    assert api.convert_api_string_arguments_to_data("[1,2;3,4]", three) == [[[1, 2]], [[3, 4]]]
     with pytest.raises(ArgumentFormatError):
-        api.convert_api_string_arguments_to_data("[1,2;3]", three)
+        api.convert_api_string_arguments_to_data("[1,2;3,4]", three)
 
 
 # ---------------------------------------------------------------------------

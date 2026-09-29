@@ -75,22 +75,29 @@ def data_to_api_string(data, format_string=None):
     -------
     str
         省略格式串时为 RFC3339（毫秒精度）文本；给出格式串时为
-        `TimeStamp_String(Format_String)`。
+        `TimeStamp_String(Format_String)`，墙钟时间取本机时区，与
+        `CSM - Timestamp to API String Arguments.vi` 的解码方向一致。
     """
     moment = _to_datetime(data)
     if format_string is None:
         return "%s.%03dZ" % (moment.strftime("%Y-%m-%dT%H:%M:%S"), moment.microsecond // 1000)
-    return "%s(%s)" % (moment.strftime(labview_format_to_strftime(format_string)), format_string)
+    local = moment.astimezone()
+    return "%s(%s)" % (local.strftime(labview_format_to_strftime(format_string)), format_string)
 
 
 def _parse_with_format(time_text, format_string):
-    """按 `strftime` 格式串解析时间文本，返回带 UTC 时区的 `datetime`。"""
+    """按 `strftime` 格式串解析时间文本，返回带 UTC 时区的 `datetime`。
+
+    无时区信息的文本按本机时区解释：LabVIEW 的 `Text to Timestamp` 用本地时区解析
+    自定义格式的时间文本（实测 `2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)` 在 UTC+8 上
+    等于 `2023-10-11T14:54:33.000Z`）。
+    """
     try:
         moment = datetime.datetime.strptime(time_text, format_string)
     except ValueError as error:
         raise ArgumentFormatError("时间文本 %r 与格式串 %r 不匹配：%s"
                                  % (time_text, format_string, error))
-    return moment.replace(tzinfo=datetime.timezone.utc)
+    return moment.astimezone(datetime.timezone.utc)
 
 
 def _parse_rfc3339(body):

@@ -1,0 +1,128 @@
+{
+  "description": "API String 细节探针：时间戳编码、布尔字符串匹配、枚举序号写法、空数组原型",
+  "cases": [
+    {
+      "key": "q_ts_zero",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [{"name": "data", "type": "timestamp", "value": "0", "toVariant": true}],
+      "outputs": [{"name": "String", "type": "string"}]
+    },
+    {
+      "key": "q_bool_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "Non-null"},
+        {"name": "Type", "type": "bool", "value": "false", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_bool_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "Nonnull"},
+        {"name": "Type", "type": "bool", "value": "false", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_bool_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "nullx"},
+        {"name": "Type", "type": "bool", "value": "true", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_bool_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "invalid"},
+        {"name": "Type", "type": "bool", "value": "true", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_bool_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "Inact"},
+        {"name": "Type", "type": "bool", "value": "true", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_bool_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "On"},
+        {"name": "Type", "type": "bool", "value": "false", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_enum_00",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "AAA"},
+        {"name": "Type", "type": "uint8{1- AAA,5 - BBBB,9 - CCCC}", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_enum_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "5"},
+        {"name": "Type", "type": "uint8{1- AAA,5 - BBBB,9 - CCCC}", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_enum_02",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "9 - CCCC"},
+        {"name": "Type", "type": "uint8{1- AAA,5 - BBBB,9 - CCCC}", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_enum_03",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "1 == Summer"},
+        {"name": "Type", "type": "uint8{Spring,Summer,Autumn,Winter}", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_enum_04",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "2"},
+        {"name": "Type", "type": "uint8{Spring,Summer,Autumn,Winter}", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_enum_05",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": "0x02 -- Autumn"},
+        {"name": "Type", "type": "uint8{Spring,Summer,Autumn,Winter}", "value": "0", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "q_arr_proto",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {"name": "String", "type": "string", "value": ""},
+        {"name": "Type", "type": "array{int32}", "value": "[7,8,9]", "toVariant": true}
+      ],
+      "outputs": [{"name": "Data", "type": "variant", "raw": true, "flatten": true}]
+    }
+  ]
+}

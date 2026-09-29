@@ -95,9 +95,11 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 | Complex（范围） | 仅 CSG / CDB；扩展精度 `CXT` 与带物理单位的复数不在支持范围 |
 | Complex（单精度） | CSG 的实部与虚部同样收窄到单精度 |
 | Timestamp | `TimeStamp_String(Format_String)`，缺省格式为 RFC3339 |
+| Timestamp（时区） | RFC3339 按自带的偏移解释；带格式串的文本按**本机时区**的墙钟时间解释与写出（与 `Text to Timestamp` 一致） |
 | Timestamp（精度） | 缺省 RFC3339 只输出毫秒，往返丢失亚毫秒精度；HEXSTR 保留完整的 2^-64 秒 |
 | Enum | 枚举项文本，或 `[number][--\|__\|==][enum string]` |
 | Array | `,` 分隔元素、`;` 分隔行，`[]` 为可选边界；编码时校验矩形性与嵌套层数，与二进制编码一致 |
+| Array（维数） | 只支持到二维；更高维 LabVIEW 的编解码都报错，Python 同样拒绝 |
 | Cluster | `Tag:Value` 模式（`:` 分隔标签与值、`;` 分隔元素、`{}` 可选边界、嵌套用 `ParentTag.ChildTag`）或无标签模式（按 `;` 顺序映射元素） |
 
 约定：
@@ -108,6 +110,13 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 - Enum 匹配不区分大小写，顺序为：完整匹配 → 正则匹配 → 子串匹配（模式非法时）。因此
   `aut` 命中 `Autumn`，而枚举项文本自身含正则元字符（`A[B]`、`Run(1)`、`C++`）时仍按字面命中。
 - Cluster 的 Tag:Value 模式只写需要修改的元素，顺序无关；无标签模式按顺序映射，元素不足时其余保留原型、多余时忽略。
+
+与 LabVIEW 实测不一致的地方（Python 取上游文档化的行为或更严格的校验，详见
+`labview/MEASUREMENTS.md`）：非零原型配空串时 LabVIEW 返回类型默认值；无法解析的标量文本
+LabVIEW 返回 0 不报错；一维目标配行分隔符、非数字元素等上游标为“不正确写法”的输入
+LabVIEW 静默给出错误结果；未识别的布尔词 LabVIEW 返回原型值；枚举的
+`[序号][分隔符][枚举文本]` 写法 LabVIEW 不接受；无标签模式的嵌套簇 LabVIEW 按展开后的
+叶子顺序赋值；空数组 LabVIEW 编码为空串；时间戳的 `Data To API String` LabVIEW 一律输出当前时间。
 
 ## 类型标记提取
 

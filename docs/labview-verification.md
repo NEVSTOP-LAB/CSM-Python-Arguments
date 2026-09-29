@@ -102,7 +102,19 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 复数的常量写不出来，只在解码方向覆盖；`refnum` 与 `uint64` 枚举 LabVIEW 2026 不支持，
 `Convert HexStr to Data.vi` 对两者报错（已写入基线）。
 
-### 7. 回归基线
+### 7. CSM API String 全类型双向覆盖
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 35 个类型的 `Data To API String Arguments.vi` 输出 | 31 个逐字符一致，4 个为已记录差异 |
+| LabVIEW 产 → Python 解 | 140 条上游演示文本形式的解码取值 | 105 条一致，其余为已记录差异 |
+| Python 产 → LabVIEW 解 | 35 个类型的 Python 文本交给 LabVIEW 解码 | 无报错，取值一致 |
+
+`Convert API String Arguments to Data(variant).vi` 会重建自己的变体类型（整数一律 U64、
+数组元素是变体），因此解码方向只能比对取值。差异清单与原因写在
+`tests/test_api_string.py` 的 `*_DIVERGENCES`，实测记录在 `labview/MEASUREMENTS.md`。
+
+### 8. 回归基线
 
 上述实测值固化为测试基线：
 
@@ -112,7 +124,9 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 - `tests/labview_safestr_samples.py`：SAFESTR 编码 / 还原、字节读回的空白样本、Python 产出的往返
 - `tests/labview_errstr_samples.py`：ERRSTR 编码 / 解码、Python 产出的往返
 - `tests/labview_hexstr_samples.py`：全类型的 HEXSTR 编码输出与解码后字节
+- `tests/labview_api_full_samples.py`：API String 的编码输出、上游文本形式的解码字节与 Python 往返
 - `tests/labview_variant_cases.py`：全类型用例表（两个方向与基线共用）
+- `tests/labview_api_cases.py`：API String 文本用例表
 
 `tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
 

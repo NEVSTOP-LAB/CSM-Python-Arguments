@@ -322,6 +322,49 @@ Timestamp、数组（I32、U8、Boolean、String、空、2D、3D、簇、簇 2D 
   `Constant` 写 `uint64{alpha,beta}` 得到的也不是该类型（与 Python 的 blob 不同字节）。
   Python 侧仍能编解码这两个类型，但它们无法经 HEXSTR 与 LabVIEW 互操作。
 - 枚举 U8 / U16 / U32 两个方向都字节一致，说明这三种枚举在 LabVIEW 的 variant 里可用。
+
+## CSM API String 全类型双向实测
+
+探针 `probe_api_encode.vi`、`probe_api_formats.vi`、`probe_api_roundtrip.vi` 由
+`gen_roundtrip_specs.py` 生成规格，类型表在 `tests/labview_variant_cases.py`，
+文本用例表在 `tests/labview_api_cases.py`（覆盖上游 `CSM-API-String-Arguments-Support`
+测试用例演示的文本形式），实测值固化为 `tests/labview_api_full_samples.py`。
+
+`Convert API String Arguments to Data(variant).vi` **会重建自己的变体类型**：整数一律
+U64、浮点一律 DBL、字符串叫 `Origin Argument String`、数组元素是变体，因此解码方向的
+字节无法与 Python 声明的类型逐字节比对，只能比对取值。
+
+### 触达范围
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 35 个类型的 `Data To API String Arguments.vi` 输出 | 31 个逐字符一致，4 个差异见下 |
+| LabVIEW 产 → Python 解 | 140 条上游文本形式的解码取值 | 105 条一致，其余为差异或已知取值形态 |
+| Python 产 → LabVIEW 解 | 35 个类型的 Python 文本交给 LabVIEW 解码 | 无报错（`array_u8_3d` 见下），取值一致 |
+
+### 已修正的差异
+
+| 项 | 实测 | 处理 |
+| --- | --- | --- |
+| 自定义格式串的时间戳 | `2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)` 在 UTC+8 上等于 `2023-10-11T14:54:33.000Z`，即按**本机时区**解释 | Python 解码改用本机时区，编码写出本机墙钟时间 |
+| 三维及以上数组 | 编码报 `Array Dim > 2`，解码报 `DataType is not supported.` | Python 两个方向都拒绝，`MAX_DIMS = 2` |
+
+### 保留的差异（Python 更严格或按上游文档）
+
+| 用例 | LabVIEW | Python |
+| --- | --- | --- |
+| 空串配非零原型（`empty_bool/int/dbl/array`） | 返回类型的默认值（`False` / `0` / `[0]`） | 按上游文档返回原型值 |
+| 无法解析的标量文本（`D`、`a`） | 返回 `0` 且不报错 | 抛 `ArgumentFormatError` |
+| 一维目标配行分隔符、非数字元素（`arr_*_02..08`） | 静默给出错误结果（上游把这类输入标为不正确写法） | 抛 `ArgumentFormatError` |
+| 未识别的布尔词（`Open`、`Non-null`、`Nonnull`、`nullx`） | 返回原型值 | 按上游字符串对匹配（`Open` → True、`Non-null` → True） |
+| 枚举的 `[序号][分隔符][枚举文本]` 写法 | 只把整段当枚举文本匹配，匹配不到就报 `Unknown Enum Value` | 额外接受这种写法并取序号 |
+| 无 Tag 模式的嵌套簇 | 按展开后的叶子顺序赋值（第 5 个值写进子簇的第二个字段） | 按顶层字段顺序赋值 |
+| 空数组的编码 | 输出空串 | 输出 `[]`（LabVIEW 能正确解码 `[]`） |
+| 时间戳的编码 | 对任何输入都输出当前时间（疑似 VI 缺陷） | 输出实际时刻 |
+
+枚举的其他实测结论：`Kind` 之外还支持裸序号（`"3"` → 下标 3）；枚举项自带序号时按
+**枚举文本匹配优先**（枚举项 `1- AAA,5 - BBBB,9 - CCCC`：`"AAA"` → 0、`"5"` → 1、`"9 - CCCC"` → 2）；
+匹配不区分大小写、支持正则、从第一项起找首个命中。
 | `-1` | uint8 | `FF FF FF FF FF FF FF FF` | 无 |
 | `128` | int8 | `00 00 00 00 00 00 00 80` | 无 |
 | `-129` | int8 | `FF FF FF FF FF FF FF 7F` | 无 |
