@@ -177,7 +177,7 @@
 | `[1,2,3]` | array{int32} | [1,2,3] |
 | `beta` | uint8{alpha,beta,gamma} | 索引 1 |
 
-解码结果的完整 blob 记录在 `tests/labview_api_samples.py` 的 `DECODE_BLOBS`。
+解码结果的完整 blob 记录在 `tests/labview_api_string_samples.py` 的 `DECODE_BLOBS`。
 
 ### 整数越界（探针 `probe_integer_range.vi`）
 
@@ -190,10 +190,11 @@
 
 ## SAFESTR / ERRSTR 全样本实测
 
-探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_errstr_detail.vi`、
-`probe_errstr.vi`、`probe_errstr_detail.vi`、`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、
-`probe_errstr_ws2.vi` 由 `gen_call_probe.py` 生成，`probe_roundtrip_safestr_errstr.vi` 由
-`gen_roundtrip_specs.py` 生成规格。实测值固化为 `tests/labview_safestr_samples.py` 与
+探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_bytes.vi`、
+`probe_safestr_roundtrip.vi`（SAFESTR）与 `probe_errstr.vi`、`probe_errstr_detail.vi`、
+`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、`probe_errstr_ws2.vi`、
+`probe_errstr_bytes.vi`、`probe_errstr_roundtrip.vi`（ERRSTR）由 `gen_call_probe.py`
+与 `gen_roundtrip_specs.py` 生成。实测值固化为 `tests/labview_safestr_samples.py` 与
 `tests/labview_errstr_samples.py`。
 
 换行、制表符样本用 `Flatten To String` 读回字节，避免 XML 传输把 CR 归一为 LF。
@@ -227,7 +228,7 @@
 
 ### SAFESTR 往返（Python 写 → LabVIEW 还原）
 
-`probe_roundtrip_safestr_errstr.vi` 把 Python 编码器的输出交给
+`probe_safestr_roundtrip.vi` 把 Python 编码器的输出交给
 `CSM - Revert Arguments-Safe String.vi`（`Force Convert` 取 True），26 个样本全部还原回原文本。
 
 例外：输入文本本身以 `<SafeStr>` 开头时（`<SafeStr>a%2Cb` → `<SafeStr>a%252Cb`），
@@ -299,7 +300,7 @@ Python 编码器写出的 22 个错误参数交给 `CSM - Convert Argument to Er
 
 探针 `probe_hexstr_encode.vi`（LabVIEW 产）、`probe_hexstr_decode.vi`（Python 产）由
 `gen_roundtrip_specs.py` 与 `gen_call_probe.py` 生成，类型表见
-`tests/labview_variant_cases.py`（两个方向用同一批样本，键一一对应），
+`tests/labview_type_cases.py`（两个方向用同一批样本，键一一对应），
 实测值固化为 `tests/labview_hexstr_samples.py`。
 
 覆盖的类型：I8 / I16 / I32 / I64、U8 / U16 / U32 / U64、SGL / DBL、CSG / CDB、
@@ -326,9 +327,9 @@ Timestamp、数组（I32、U8、Boolean、String、空、2D、3D、簇、簇 2D 
 ## CSM API String 全类型双向实测
 
 探针 `probe_api_encode.vi`、`probe_api_formats.vi`、`probe_api_roundtrip.vi` 由
-`gen_roundtrip_specs.py` 生成规格，类型表在 `tests/labview_variant_cases.py`，
-文本用例表在 `tests/labview_api_cases.py`（覆盖上游 `CSM-API-String-Arguments-Support`
-测试用例演示的文本形式），实测值固化为 `tests/labview_api_full_samples.py`。
+`gen_roundtrip_specs.py` 生成规格，类型表在 `tests/labview_type_cases.py`，
+文本用例表在 `tests/labview_api_string_cases.py`（覆盖上游 `CSM-API-String-Arguments-Support`
+测试用例演示的文本形式），实测值固化为 `tests/labview_api_string_samples.py`。
 
 `Convert API String Arguments to Data(variant).vi` **会重建自己的变体类型**：整数一律
 U64、浮点一律 DBL、字符串叫 `Origin Argument String`、数组元素是变体，因此解码方向的
@@ -418,4 +419,4 @@ AIXML 的类型语法没有复数类型，`complex single` / `complex double` / 
 未匹配时该 VI 置 error status=1、code=1，数据区取 0。Python 侧改为抛
 `ArgumentFormatError`，与解析侧其他拒绝路径一致。
 
-完整 blob 记录在 `tests/labview_api_samples.py` 的 `ENUM_MATCH_BLOBS`。
+完整 blob 记录在 `tests/labview_api_string_samples.py` 的 `ENUM_MATCH_BLOBS`。

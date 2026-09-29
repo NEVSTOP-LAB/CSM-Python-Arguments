@@ -1,5 +1,5 @@
 {
-  "description": "Python 产 → LabVIEW 解：Python 写出的 API String 交给 Convert API String Arguments to Data",
+  "description": "CSM API String / Python 产 → LabVIEW 解：Python 写出的文本交给 Convert API String Arguments to Data",
   "cases": [
     {
       "key": "py_api_i8",
@@ -789,37 +789,6 @@
           "name": "Type",
           "type": "array.2{double}",
           "value": "[[1,2],[3,4]]",
-          "toVariant": true
-        }
-      ],
-      "outputs": [
-        {
-          "name": "Data",
-          "type": "variant",
-          "raw": true,
-          "flatten": true
-        },
-        {
-          "name": "error",
-          "type": "cluster{bool.status,int32.code,string.source}",
-          "raw": true,
-          "flatten": true
-        }
-      ]
-    },
-    {
-      "key": "py_api_array_u8_3d",
-      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
-      "constants": [
-        {
-          "name": "String",
-          "type": "string",
-          "value": "[[1,2];[3,4]]"
-        },
-        {
-          "name": "Type",
-          "type": "array.3{uint8}",
-          "value": "[[[1,2]],[[3,4]]]",
           "toVariant": true
         }
       ],

@@ -1,5 +1,5 @@
 {
-  "description": "LabVIEW 产 → Python 解：各类型的常量经 Data To API String Arguments 输出文本",
+  "description": "CSM API String / LabVIEW 产 → Python 解：各类型的常量经 Data To API String Arguments 输出文本",
   "cases": [
     {
       "key": "api_i8",

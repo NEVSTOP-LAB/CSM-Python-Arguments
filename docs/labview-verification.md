@@ -73,10 +73,11 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 ### 5. SAFESTR / ERRSTR 全样本双向覆盖
 
-探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_errstr_detail.vi`、
-`probe_errstr.vi`、`probe_errstr_detail.vi`、`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、
-`probe_errstr_ws2.vi` 覆盖 SAFESTR 的编码与还原、ERRSTR 的编码与解码；
-`probe_roundtrip_safestr_errstr.vi` 把 Python 编码器的输出交给 LabVIEW 解析。
+探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_bytes.vi`、
+`probe_safestr_roundtrip.vi` 覆盖 SAFESTR；`probe_errstr.vi`、`probe_errstr_detail.vi`、
+`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、`probe_errstr_ws2.vi`、`probe_errstr_bytes.vi`、
+`probe_errstr_roundtrip.vi` 覆盖 ERRSTR。两个打包方式各有自己的规格与探针，
+`*_roundtrip.json` 由 `gen_roundtrip_specs.py` 生成。
 
 | 方向 | 覆盖 | 结果 |
 | --- | --- | --- |
@@ -91,7 +92,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 ### 6. HEXSTR 全类型双向覆盖
 
-类型表 `tests/labview_variant_cases.py` 列出 44 个样本，两个方向的规格由
+类型表 `tests/labview_type_cases.py` 列出 44 个样本，两个方向的规格由
 `gen_roundtrip_specs.py` 从同一张表生成。
 
 | 方向 | 覆盖 | 结果 |
@@ -116,17 +117,16 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 ### 8. 回归基线
 
-上述实测值固化为测试基线：
+实测值按数据打包方式成套固化，一个打包方式一个样本模块；用例表与基线共用 `key`：
 
-- `tests/labview_samples.py`：24 个数据类型的 blob / 数据区 / TD
-- `tests/labview_codec_samples.py`：CSM 编解码 VI 的输入输出对
-- `tests/labview_api_samples.py`：API String 的编码结果、浮点格式与解码后的 variant blob
-- `tests/labview_safestr_samples.py`：SAFESTR 编码 / 还原、字节读回的空白样本、Python 产出的往返
-- `tests/labview_errstr_samples.py`：ERRSTR 编码 / 解码、Python 产出的往返
-- `tests/labview_hexstr_samples.py`：全类型的 HEXSTR 编码输出与解码后字节
-- `tests/labview_api_full_samples.py`：API String 的编码输出、上游文本形式的解码字节与 Python 往返
-- `tests/labview_variant_cases.py`：全类型用例表（两个方向与基线共用）
-- `tests/labview_api_cases.py`：API String 文本用例表
+| 打包方式 | 样本模块 | 用例表 |
+| --- | --- | --- |
+| SAFESTR | `tests/labview_safestr_samples.py` | 输入清单在 `labview/specs/safestr_*.json` |
+| ERRSTR | `tests/labview_errstr_samples.py` | 输入清单在 `labview/specs/errstr_*.json` |
+| HEXSTR | `tests/labview_hexstr_samples.py` | `tests/labview_type_cases.py` |
+| CSM API String | `tests/labview_api_string_samples.py` | `tests/labview_type_cases.py` + `tests/labview_api_string_cases.py` |
+| variant 二进制格式 | `tests/labview_samples.py` | `labview/specs/core.json`、`wf2.json` |
+| CSM 参数编解码 VI | `tests/labview_codec_samples.py` | `labview/specs/csm_codec*.json` |
 
 `tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
 

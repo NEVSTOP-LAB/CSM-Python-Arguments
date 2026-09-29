@@ -11,6 +11,12 @@ from csm.arguments.protocol import (
     _with_argument_type,
 )
 
+# 分组：SAFESTR（安全字符串参数）
+#   1. LabVIEW 产 → Python 解：probe_safestr.vi / probe_safestr_detail.vi /
+#      probe_safestr_bytes.vi，基线 labview_safestr_samples.py
+#   2. Python 产 → LabVIEW 解：probe_safestr_roundtrip.vi，基线同上
+# 两个方向都按数据类型的文本形态（String / Path / Tag / Refnum）参数化。
+
 
 def test_keywords_match_labview():
     """关键字表与 `CSM - Keywords.vi` 的输出一致。"""

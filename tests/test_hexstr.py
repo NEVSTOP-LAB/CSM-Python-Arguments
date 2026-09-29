@@ -5,11 +5,16 @@ import pytest
 import labview_codec_samples as codec_samples
 import labview_hexstr_samples as hexstr_samples
 import labview_samples as samples
-import labview_variant_cases as type_cases
+import labview_type_cases as type_cases
 from csm.arguments import HexStr, protocol
 from csm.arguments import datatypes as dt
 from csm.arguments import variant as V
 from csm.arguments.errors import ArgumentFormatError
+
+# 分组：HEXSTR（variant 内存映像的十六进制参数）
+#   1. LabVIEW 产 → Python 解：probe_hexstr_encode.vi，基线 labview_hexstr_samples.py 的 ENCODE
+#   2. Python 产 → LabVIEW 解：probe_hexstr_decode.vi，基线同上 的 DECODE
+# 两个方向都按 types/labview_type_cases.py 里的 44 个数据类型参数化。
 
 #: LabVIEW 2026 的 variant 不支持、因而无法经 HEXSTR 互操作的类型；
 #: `DECODE` 里对应样本的 `error out` 记录了 VI 的报错，见 labview/MEASUREMENTS.md

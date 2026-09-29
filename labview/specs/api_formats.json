@@ -1,5 +1,5 @@
 {
-  "description": "LabVIEW 产 → Python 解：上游演示的文本形式交给 Convert API String Arguments to Data",
+  "description": "CSM API String / LabVIEW 产 → Python 解：上游演示的文本形式交给 Convert API String Arguments to Data",
   "cases": [
     {
       "key": "fmt_bool_00",
@@ -2710,7 +2710,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -2772,7 +2772,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -2834,7 +2834,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -2896,7 +2896,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -2958,7 +2958,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -3020,7 +3020,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -3082,7 +3082,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -3144,7 +3144,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -3206,7 +3206,7 @@
         {
           "name": "Type",
           "type": "array{int32}",
-          "value": "[0]",
+          "value": "[9]",
           "toVariant": true
         }
       ],
@@ -3268,7 +3268,7 @@
         {
           "name": "Type",
           "type": "array.2{int32}",
-          "value": "[[0]]",
+          "value": "[[9]]",
           "toVariant": true
         }
       ],
@@ -3299,7 +3299,7 @@
         {
           "name": "Type",
           "type": "array.2{int32}",
-          "value": "[[0]]",
+          "value": "[[9]]",
           "toVariant": true
         }
       ],
@@ -3330,7 +3330,7 @@
         {
           "name": "Type",
           "type": "array{cluster{int32.a}}",
-          "value": "[[0]]",
+          "value": "[[9]]",
           "toVariant": true
         }
       ],
@@ -4105,7 +4105,7 @@
         {
           "name": "Type",
           "type": "string",
-          "value": "",
+          "value": "x",
           "toVariant": true
         }
       ],
@@ -4136,7 +4136,7 @@
         {
           "name": "Type",
           "type": "bool",
-          "value": "false",
+          "value": "true",
           "toVariant": true
         }
       ],
@@ -4167,7 +4167,7 @@
         {
           "name": "Type",
           "type": "int32",
-          "value": "0",
+          "value": "7",
           "toVariant": true
         }
       ],
@@ -4198,7 +4198,7 @@
         {
           "name": "Type",
           "type": "double",
-          "value": "0",
+          "value": "2.5",
           "toVariant": true
         }
       ],

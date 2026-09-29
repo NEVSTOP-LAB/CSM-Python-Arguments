@@ -1,15 +1,19 @@
-"""LabVIEW 实测样本：CSM API String 文本。
+"""LabVIEW 实测样本：CSM API String。
 
-探针 `labview/probe_api_encode.vi`、`labview/probe_api_formats.vi`、
-`labview/probe_api_roundtrip.vi` 由 `labview/gen_roundtrip_specs.py` 生成规格、
-`labview/gen_call_probe.py` 生成 AIXML。类型表见 `tests/labview_variant_cases.py`，
-文本用例表见 `tests/labview_api_cases.py`，键一一对应。
+按打包方式成套：本模块是 API String 的全部实测基线，四种打包方式各有一个同名模块
+（`labview_safestr_samples.py` / `labview_errstr_samples.py` / `labview_hexstr_samples.py`）。
 
-解码方向（`FORMATS`、`ROUNDTRIP`）的字节是 LabVIEW 解出的 variant 展平结果：该 VI 会
-重建自己的变体类型（整数一律 U64、浮点一律 DBL、数组元素是变体），与 Python 侧声明的
-类型不同字节，因此只比对取值。`error` 是该 VI 自己的 error 输出。
+- `ENCODE`：`Data To API String Arguments.vi` 对各类型的输出（探针 `probe_api_encode.vi`）
+- `FORMATS`：上游演示的文本形式交给 `Convert API String Arguments to Data(variant).vi` 得到的变体字节
+  （探针 `probe_api_formats.vi`）
+- `ROUNDTRIP`：Python 写出的文本交给同一个 VI 得到的字节（探针 `probe_api_roundtrip.vi`）
+- `FLOAT_ENCODE_CASES`：浮点工程计数法（探针 `probe_float_format.vi`）
+- `ENUM_MATCH_*`：枚举的部分匹配与正则匹配（探针 `probe_enum_match.vi`）
+
+`FORMATS` / `ROUNDTRIP` 的字节是 LabVIEW 解出的 variant 展平结果：该 VI 会重建自己的变体类型
+（整数一律 U64、数组元素是变体），与 Python 侧声明的类型不同字节，因此只比对取值。
+每个用例的 `error` 是该 VI 自己的 error 输出。逐条实测记录见 `labview/MEASUREMENTS.md`。
 """
-
 #: LabVIEW 产 → Python 解：`Data To API String Arguments.vi` 的输出与该 VI 的 error out
 ENCODE = {
     "i8": ("-1", (False, 0, "")),
@@ -222,7 +226,6 @@ ROUNDTRIP = {
     "array_bool": ("2600800000000002000A4053044461746100000C00400001FFFFFFFF000000010001000000022600800000000001000C402107426F6F6C65616E0001000001000000002600800000000001000C402107426F6F6C65616E00010000000000000000000000", (False, 0, "")),
     "array_string": ("2600800000000002000A4053044461746100000C00400001FFFFFFFF00000001000100000002260080000000000100204030FFFFFFFF164F726967696E20417267756D656E7420537472696E670000010000000000016100000000260080000000000100204030FFFFFFFF164F726967696E20417267756D656E7420537472696E67000001000000000001620000000000000000", (False, 0, "")),
     "array_dbl_2d": ("2600800000000002001C405317617272617920656C656D656E7420646174612074797065001000400002FFFFFFFFFFFFFFFF00000001000100000002000000022600800000000001000B400A0005466C6F6174000100003FF0000000000000000000002600800000000001000B400A0005466C6F6174000100004000000000000000000000002600800000000001000B400A0005466C6F6174000100004008000000000000000000002600800000000001000B400A0005466C6F61740001000040100000000000000000000000000000", (False, 0, "")),
-    "array_u8_3d": ("26008000000000020005000500001400400003FFFFFFFFFFFFFFFFFFFFFFFF0000000100010000000200000001000000020102030400000000", (True, -1, "DataType is not supported.")),
     "array_empty": ("2600800000000002000A4053044461746100000C00400001FFFFFFFF0000000100010000000000000000", (False, 0, "")),
     "array_cluster": ("2600800000000002000A4053044461746100000C00400001FFFFFFFF000000010001000000022600800000000002000D400800074E756D657269630008005000010000000100010000000000000001000000002600800000000002000D400800074E756D6572696300080050000100000001000100000000000000020000000000000000", (False, 0, "")),
     "array_cluster_2d": ("2600800000000002001C405317617272617920656C656D656E7420646174612074797065001000400002FFFFFFFFFFFFFFFF00000001000100000001000000022600800000000002000D400800074E756D657269630008005000010000000100010000000000000001000000002600800000000002000D400800074E756D6572696300080050000100000001000100000000000000020000000000000000", (False, 0, "")),
@@ -232,3 +235,106 @@ ROUNDTRIP = {
     "error": ("2600800000000004000C402107426F6F6C65616E000D400800074E756D6572696300204030FFFFFFFF164F726967696E20417267756D656E7420537472696E6700000C005000030000000100020001000301FFFFFFFFFFFFFFFF00000004626F6F6D00000000", (False, 0, "")),
     "error_ok": ("2600800000000004000C402107426F6F6C65616E000D400800074E756D6572696300204030FFFFFFFF164F726967696E20417267756D656E7420537472696E6700000C00500003000000010002000100030000000000000000000000000000000000", (False, 0, "")),
 }
+
+
+#: `(类型键, 值, LabVIEW 输出的 API String)`
+ENCODE_CASES = [
+    ("bool", True, "TRUE"),
+    ("bool", False, "FALSE"),
+    ("int32", 42, "42"),
+    ("uint8", 200, "200"),
+    ("double", 1.5, "1.5"),
+    ("string", "a,b;c", "a%2Cb%3Bc"),
+    ("path", "C:\\temp\\a.txt", "C:\\temp\\a.txt"),
+    ("array{int32}", [1, 2, 3], "[1,2,3]"),
+    ("array.2{int32}", [[1, 2], [3, 4]], "[1,2;3,4]"),
+    ("cluster{uint8.a,int32.b}", (1, 2), "{a:1;b:2}"),
+    ("cluster{bool.status,int32.code,string.source}", (True, -1, "boom"),
+     "{status:TRUE;code:-1;source:boom}"),
+    ("uint8{alpha,beta,gamma}", 1, "beta"),
+]
+
+#: double 值的工程计数法输出
+FLOAT_ENCODE_CASES = [
+    (1.5, "1.5"),
+    (0.1, "100m"),
+    (0.3333333333333333, "333.333333m"),
+    (100.0, "100"),
+    (0.000001, "1u"),
+    (0.0000001, "100n"),
+    (1e20, "100E"),
+    (1234567.89, "1.234568M"),
+    (-2.5, "-2.5"),
+    (1.0000005, "1.000001"),
+]
+
+#: `(输入文本, 类型键, LabVIEW 解码出的值)`
+DECODE_CASES = [
+    ("Off", "bool", False),
+    ("0x1234", "int32", 4660),
+    ("1.23k", "double", 1230.0),
+    ("a%2Cb%3Bc", "string", "a,b;c"),
+    ("[1,2,3]", "array{int32}", [1, 2, 3]),
+    ("beta", "uint8{alpha,beta,gamma}", 1),
+]
+
+#: `Convert API String Arguments to Data` 输出的 variant blob：
+#: `(输入文本, 类型键, blob 十六进制)`
+DECODE_BLOBS = [
+    ("Off", "bool",
+     "26 00 80 00 00 00 00 01"
+     "00 0C 40 21 07 42 6F 6F 6C 65 61 6E"
+     "00 01 00 00 00 00 00 00 00"),
+    ("0x1234", "int32",
+     "26 00 80 00 00 00 00 01"
+     "00 0D 40 08 00 07 4E 75 6D 65 72 69 63"
+     "00 01 00 00 00 00 00 00 00 00 12 34 00 00 00 00"),
+    ("1.23k", "double",
+     "26 00 80 00 00 00 00 01"
+     "00 0B 40 0A 00 05 46 6C 6F 61 74"
+     "00 01 00 00 40 93 38 00 00 00 00 00 00 00 00 00"),
+    ("a%2Cb%3Bc", "string",
+     "26 00 80 00 00 00 00 01"
+     "00 20 40 30 FF FF FF FF"
+     "16 4F 72 69 67 69 6E 20 41 72 67 75 6D 65 6E 74 20 53 74 72 69 6E 67"
+     "00"
+     "00 01 00 00 00 00 00 05 61 2C 62 3B 63 00 00 00 00"),
+]
+
+#: 上表中各 blob 解码后期望的值
+DECODE_BLOB_VALUES = {
+    "bool": False,
+    "int32": 4660,
+    "double": 1230.0,
+    "string": "a,b;c",
+}
+
+#: Enum 匹配顺序探针 `labview/probe_enum_match.vi` 使用的枚举项
+ENUM_MATCH_ITEMS = ["A[B]", "Autumn", "Run(1)", "C++", "Plan Z"]
+
+#: `(输入文本, LabVIEW 解码出的下标)`：完整匹配先于正则匹配
+ENUM_MATCH_CASES = [
+    ("Autumn", 1),
+    ("aut", 1),
+    ("A[B]", 0),
+    ("Run(1)", 2),
+    ("C++", 3),
+    ("[CP]lan Z", 4),
+    ("2", 2),
+]
+
+#: 上表各 blob 共用的部分：cookie、单条枚举记录、roots/links
+_ENUM_BLOB_PREFIX = (
+    "26 00 80 00 00 00 00 01"
+    "00 25 00 15 00 05"
+    "04 41 5B 42 5D 06 41 75 74 75 6D 6E 06 52 75 6E 28 31 29 03 43 2B 2B"
+    "06 50 6C 61 6E 20 5A"
+    "00 00 01 00"
+)
+
+#: `(输入文本, blob 十六进制)`：上表各用例的完整 variant blob
+ENUM_MATCH_BLOBS = [
+    (text, _ENUM_BLOB_PREFIX + " 00 %02X 00 00 00 00" % index)
+    for text, index in ENUM_MATCH_CASES
+]
+

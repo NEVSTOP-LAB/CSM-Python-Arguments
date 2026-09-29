@@ -1,11 +1,12 @@
-"""CSM API String 的文本用例表。
+"""CSM API String 的文本用例表（打包方式：API String）。
 
-覆盖上游 `CSM-API-String-Arguments-Support` 测试用例演示的文本形式：
+上游 `CSM-API-String-Arguments-Support` 测试用例演示的文本形式：
 布尔字符串对、整数的各种进制与后缀、浮点的工程计数法与单位、时间戳、
 枚举的序号写法与部分匹配、数组的括号与分行、簇的 Tag / No-Tag 模式。
 
 每一项是 `Case`：`lvtype` 与 `proto` 是 Python 侧的目标类型与原型值，
 `lv_type` / `lv_value` 是 AIXML 里 `Type` 端子（variant 原型）的写法，`text` 是待解码文本。
+实测值固化在 `tests/labview_api_string_samples.py` 的 `FORMATS`。
 """
 
 import typing

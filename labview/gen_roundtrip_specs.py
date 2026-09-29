@@ -7,7 +7,7 @@
   `CSM - Revert Arguments-Safe String.vi`（`Force Convert` 取 True）。
 - ERRSTR：`ErrorStr.convert_error_to_argument` 的结果交给
   `CSM - Convert Argument to Error.vi`。
-- HEXSTR：两个方向共用 `tests/labview_variant_cases.py` 的类型表，解码方向把
+- HEXSTR：两个方向共用 `tests/labview_type_cases.py` 的类型表，解码方向把
   `HexStr.convert_data_to_hexstr` 的结果交给 `CSM - Convert HexStr to Data.vi`。
 
 SAFESTR / ERRSTR 的输入清单读 `labview/specs/` 下手工维护的编码侧规格，
@@ -27,8 +27,9 @@ sys.path.insert(0, os.path.join(_ROOT, "tests"))
 
 from csm.arguments import ErrorStr, HexStr, SafeStr, api                   # noqa: E402
 from csm.arguments.datatypes import Error                            # noqa: E402
-import labview_api_cases as api_cases                                # noqa: E402
-import labview_variant_cases as variant_cases                        # noqa: E402
+from csm.arguments.errors import ArgumentFormatError                 # noqa: E402
+import labview_api_string_cases as api_cases                                # noqa: E402
+import labview_type_cases as variant_cases                        # noqa: E402
 
 SPECS = os.path.join(_ROOT, "labview", "specs")
 REVERT_TARGET = "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi"
@@ -186,17 +187,24 @@ def api_format_cases():
 
 
 def api_roundtrip_cases():
-    """Python 产：`api.convert_data_to_api_string_arguments` 的结果交给 LabVIEW 解析。"""
+    """Python 产：`api.convert_data_to_api_string_arguments` 的结果交给 LabVIEW 解析。
+
+    Python 侧拒绝的类型（如三维以上的数组）没有可送出的文本，不计入本规格，
+    改在 `api_encode.json` 里以「LabVIEW 自己报错」的形式取证。
+    """
     cases = []
     for key, lvtype, value, lv_type, lv_value in variant_cases.CASES:
         if lv_type is None:
+            continue
+        try:
+            text = api.convert_data_to_api_string_arguments(value, lvtype)
+        except ArgumentFormatError:
             continue
         cases.append({
             "key": "py_api_%s" % key,
             "target": FROM_API_TARGET,
             "constants": [
-                {"name": "String", "type": "string",
-                 "value": api.convert_data_to_api_string_arguments(value, lvtype)},
+                {"name": "String", "type": "string", "value": text},
                 {"name": "Type", "type": lv_type, "value": lv_value, "toVariant": True},
             ],
             "outputs": [
@@ -209,23 +217,28 @@ def api_roundtrip_cases():
 
 
 SPEC_FILES = (
-    ("roundtrip_safestr_errstr.json",
-     "Python 产 → LabVIEW 解：Python 编码器的输出交给 CSM VI 解析",
-     lambda: safestr_cases() + errstr_cases()),
+    ("safestr_roundtrip.json",
+     "SAFESTR / Python 产 → LabVIEW 解：Python 写出的安全串交给 Revert Arguments-Safe String",
+     safestr_cases),
+    ("errstr_roundtrip.json",
+     "ERRSTR / Python 产 → LabVIEW 解：Python 写出的错误参数交给 Convert Argument to Error",
+     errstr_cases),
     ("hexstr_encode.json",
-     "LabVIEW 产 → Python 解：各类型的常量经 Convert Data to HexStr 输出 HEXSTR",
+     "HEXSTR / LabVIEW 产 → Python 解：各类型的常量经 Convert Data to HexStr 输出 HEXSTR",
      hexstr_encode_cases),
     ("hexstr_decode.json",
-     "Python 产 → LabVIEW 解：Python 写出的 HEXSTR 交给 Convert HexStr to Data 解析",
+     "HEXSTR / Python 产 → LabVIEW 解：Python 写出的 HEXSTR 交给 Convert HexStr to Data 解析",
      hexstr_decode_cases),
     ("api_encode.json",
-     "LabVIEW 产 → Python 解：各类型的常量经 Data To API String Arguments 输出文本",
+     "CSM API String / LabVIEW 产 → Python 解：各类型的常量经 Data To API String Arguments 输出文本",
      api_encode_cases),
     ("api_formats.json",
-     "LabVIEW 产 → Python 解：上游演示的文本形式交给 Convert API String Arguments to Data",
+     "CSM API String / LabVIEW 产 → Python 解：上游演示的文本形式交给 "
+     "Convert API String Arguments to Data",
      api_format_cases),
     ("api_roundtrip.json",
-     "Python 产 → LabVIEW 解：Python 写出的 API String 交给 Convert API String Arguments to Data",
+     "CSM API String / Python 产 → LabVIEW 解：Python 写出的文本交给 "
+     "Convert API String Arguments to Data",
      api_roundtrip_cases),
 )
 

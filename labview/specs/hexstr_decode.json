@@ -1,5 +1,5 @@
 {
-  "description": "Python 产 → LabVIEW 解：Python 写出的 HEXSTR 交给 Convert HexStr to Data 解析",
+  "description": "HEXSTR / Python 产 → LabVIEW 解：Python 写出的 HEXSTR 交给 Convert HexStr to Data 解析",
   "cases": [
     {
       "key": "py_hex_i8",

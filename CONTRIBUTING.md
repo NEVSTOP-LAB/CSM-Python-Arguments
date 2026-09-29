@@ -18,12 +18,13 @@ pip install -e .[dev]
 python -m pytest
 ```
 
-测试分两类：
+测试按两类文件组织：
 
 | 文件 | 内容 |
 | --- | --- |
-| `tests/labview_samples.py`、`tests/labview_codec_samples.py`、`tests/labview_api_samples.py`、`tests/labview_safestr_samples.py`、`tests/labview_errstr_samples.py` | LabVIEW 实测样本基线，改动前先确认基线本身是否需要更新 |
-| `tests/test_*.py` | 以基线为断言的回归测试，按数据打包方式分文件 |
+| `tests/test_safestr.py`、`test_errorstr.py`、`test_hexstr.py`、`test_api_string.py` | 按**数据打包方式**分组的回归测试，每个文件里再按数据类型参数化 |
+| `tests/labview_*_samples.py` | 按数据打包方式成套的 LabVIEW 实测基线，改动前先确认基线本身是否需要更新 |
+| `tests/labview_type_cases.py`、`labview_api_string_cases.py` | 用例表：前者是 HEXSTR 与 API String 共用的类型矩阵，后者是 API String 的文本形式 |
 
 新增数据类型或编码方案时，先在 `labview/` 加规格、跑出实测值，再更新基线与测试。
 
@@ -40,9 +41,9 @@ python labview/gen_roundtrip_specs.py <out.json>
 生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
 把读回的值与 Python 输出比对。方法与结论见 `docs/labview-verification.md`。
 
-`labview/specs/` 下的 SAFESTR / ERRSTR 输入手工维护；`hexstr_*.json`、`api_*.json`、
-`roundtrip_safestr_errstr.json` 由 `gen_roundtrip_specs.py` 生成，类型表在
-`tests/labview_variant_cases.py`，API String 文本用例表在 `tests/labview_api_cases.py`。
+`labview/specs/` 下的 SAFESTR / ERRSTR 输入手工维护；`safestr_roundtrip.json`、
+`errstr_roundtrip.json`、`hexstr_*.json`、`api_*.json` 由 `gen_roundtrip_specs.py` 生成，
+类型表在 `tests/labview_type_cases.py`，API String 文本用例表在 `tests/labview_api_string_cases.py`。
 
 ## 代码约定
 

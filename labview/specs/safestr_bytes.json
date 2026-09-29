@@ -1,0 +1,143 @@
+{
+  "description": "SAFESTR 还原结果字节：换行、制表符与各类 %%XX",
+  "cases": [
+    {
+      "key": "d2_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SAFESTR>x%0D%0Ay"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "d2_cr",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SAFESTR>x%0Dy"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "d2_tab",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SAFESTR>x%09y"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "d2_41",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SAFESTR>x%41y"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "d2_25",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SAFESTR>x%25y"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "d2_c3a9",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SAFESTR>x%C3%A9y"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "false"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    }
+  ]
+}

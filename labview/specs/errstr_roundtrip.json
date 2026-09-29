@@ -1,0 +1,423 @@
+{
+  "description": "ERRSTR / Python 产 → LabVIEW 解：Python 写出的错误参数交给 Convert Argument to Error",
+  "cases": [
+    {
+      "key": "py_err_plain",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: -1]plain"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_comma",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 42]a%2Cb%3Bc"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_percent",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 42]100%25"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_warn",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Warning: 1]warning text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 7]line1%0D%0Aline2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_code0_warn",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_code0_err",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_code0_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_neg_code",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Warning: -2]neg warning"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_min_code",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: -2147483648]min"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_max_code",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 2147483647]max"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_empty_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_angle_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]<>"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_arrow_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]a%2D%3Eb"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_tab_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]a%09b"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_unicode_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]中文"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_bracket_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1][Error: 5]text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_semicolon_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]a%3Bb"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_path_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]C:\\path\\x"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_quoted_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]\"quoted text\""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_gt_src",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 1]%3E%3E%3E%3E"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_err_empty_src_code3",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {
+          "name": "Argument",
+          "type": "string",
+          "value": "<ErrStr>[Error: 3]"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    }
+  ]
+}

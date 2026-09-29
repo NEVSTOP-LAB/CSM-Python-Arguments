@@ -8,6 +8,13 @@ from csm.arguments import ErrorStr
 from csm.arguments import datatypes as dt
 from csm.arguments.errors import ArgumentFormatError
 
+# 分组：ERRSTR（错误参数）
+#   1. LabVIEW 产 → Python 解：probe_errstr.vi / probe_errstr_detail.vi /
+#      probe_errstr_marker.vi / probe_errstr_ws*.vi / probe_errstr_bytes.vi，
+#      基线 labview_errstr_samples.py
+#   2. Python 产 → LabVIEW 解：probe_errstr_roundtrip.vi，基线同上
+# 两个方向都按错误簇的字段（status / code / source 及其文本形态）参数化。
+
 
 def _case_id(item):
     return "%s-%s" % (item[0][0], item[0][1])

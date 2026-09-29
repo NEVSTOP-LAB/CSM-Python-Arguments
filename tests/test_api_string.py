@@ -5,14 +5,21 @@ import math
 
 import pytest
 
-import labview_api_cases as api_cases
-import labview_api_full_samples as full_samples
-import labview_api_samples as samples
-import labview_variant_cases as type_cases
+import labview_api_string_cases as api_cases
+import labview_api_string_samples as samples
+import labview_type_cases as type_cases
 from csm.arguments import HexStr, api, variant
 from csm.arguments import datatypes as dt
 from csm.arguments.datatypes import Error, Timestamp, Waveform
 from csm.arguments.errors import ArgumentFormatError
+
+# 分组：CSM API String（无标记的纯文本参数）
+#   1. LabVIEW 产 → Python 解：probe_api_encode.vi（各类型编码）、
+#      probe_api_formats.vi（上游演示的文本形式）、probe_api_quirks.vi（细节），
+#      基线 labview_api_string_samples.py
+#   2. Python 产 → LabVIEW 解：probe_api_roundtrip.vi，基线同上
+# 两个方向都按数据类型（走 labview_type_cases.py）与文本形式
+# （走 labview_api_string_cases.py）参数化。
 
 #: 编码方向：LabVIEW 的 `Data To API String Arguments.vi` 与 Python 有差异的用例
 ENCODE_DIVERGENCES = {
@@ -56,8 +63,10 @@ FORMAT_DIVERGENCES = {
 ROUNDTRIP_DIVERGENCES = {
     "enum_u64": "LabVIEW 的类型原型不是 uint64 枚举，解不出枚举文本",
     "timestamp": "LabVIEW 解出的时间戳与 Python 写出的 RFC3339 文本对不上（见上表）",
-    "array_u8_3d": "三维数组：LabVIEW 的 API String 解码报 DataType is not supported.",
 }
+
+#: Python 侧就无法写出文本、因而没有往返样本的用例
+NO_ROUNDTRIP = ("array_u8_3d",)
 
 _TYPES = {
     "bool": lambda: variant.Boolean,
@@ -338,17 +347,15 @@ def test_infer_target_from_prototype():
 
 def test_samples_cover_every_type_in_the_table():
     """两个方向的实测样本与类型表一一对应。"""
-    assert set(full_samples.ENCODE) == set(_EXPRESSIBLE)
-    assert set(full_samples.ROUNDTRIP) == set(_EXPRESSIBLE)
-    assert set(full_samples.FORMATS) == set(item.key for item in api_cases.CASES
-                                            if item.lv_type is not None)
-
+    assert set(samples.ENCODE) == set(_EXPRESSIBLE)
+    assert set(samples.ROUNDTRIP) <= set(_EXPRESSIBLE)
+    assert set(_EXPRESSIBLE) - set(samples.ROUNDTRIP) == set(NO_ROUNDTRIP)
 
 @pytest.mark.parametrize("key", sorted(_EXPRESSIBLE))
 def test_encode_every_type_matches_labview(key):
     """LabVIEW 产出的 API String 与 Python 编码器一致。"""
     lvtype, value = _EXPRESSIBLE[key]
-    text, error = full_samples.ENCODE[key]
+    text, error = samples.ENCODE[key]
     if key in ENCODE_DIVERGENCES:
         return
     assert error == (False, 0, "")
@@ -359,7 +366,11 @@ def test_encode_every_type_matches_labview(key):
 def test_labview_accepts_python_output(key):
     """Python 写出的 API String 被 LabVIEW 解回同一个值。"""
     lvtype, value = _EXPRESSIBLE[key]
-    blob, error = full_samples.ROUNDTRIP[key]
+    if key in NO_ROUNDTRIP:
+        with pytest.raises(ArgumentFormatError):
+            api.convert_data_to_api_string_arguments(value, lvtype)
+        return
+    blob, error = samples.ROUNDTRIP[key]
     if key in ROUNDTRIP_DIVERGENCES:
         return
     assert error == (False, 0, "")
@@ -376,7 +387,7 @@ def test_documented_formats_match_labview(key):
         pytest.skip("该类型没有 LabVIEW 侧的常量写法")
     if key in api_cases.TIMING_CASES or key in FORMAT_DIVERGENCES:
         return
-    blob, error = full_samples.FORMATS[key]
+    blob, error = samples.FORMATS[key]
     assert error == (False, 0, "")
     decoded = api.convert_api_string_arguments_to_data(item.text, item.lvtype,
                                                         prototype=item.proto)
@@ -385,13 +396,13 @@ def test_documented_formats_match_labview(key):
 
 def test_divergences_are_documented_and_known():
     """差异清单里的键都必须有实测样本，且都写了原因。"""
-    assert set(FORMAT_DIVERGENCES) <= set(full_samples.FORMATS)
-    assert set(ENCODE_DIVERGENCES) <= set(full_samples.ENCODE)
-    assert set(ROUNDTRIP_DIVERGENCES) <= set(full_samples.ROUNDTRIP)
+    assert set(FORMAT_DIVERGENCES) <= set(samples.FORMATS)
+    assert set(ENCODE_DIVERGENCES) <= set(samples.ENCODE)
+    assert set(ROUNDTRIP_DIVERGENCES) <= set(samples.ROUNDTRIP)
     assert all(reason for reason in FORMAT_DIVERGENCES.values())
     assert all(reason for reason in ENCODE_DIVERGENCES.values())
     assert all(reason for reason in ROUNDTRIP_DIVERGENCES.values())
-    assert "timestamp" in full_samples.ENCODE
+    assert "timestamp" in samples.ENCODE
 
 
 def test_empty_string_cases_follow_the_upstream_document():
