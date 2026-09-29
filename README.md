@@ -134,7 +134,7 @@ api_string.convert_api_string_arguments_to_data(
 | --- | --- |
 | `src/csm/arguments/` | 包实现：`SafeStr`、`ErrorStr`、`HexStr`、`protocol`、`datatypes` |
 | `src/csm/arguments/lv_variant/` | LabVIEW variant 二进制格式编解码 |
-| `src/csm/arguments/api_string/` | CSM API String 文本编解码 |
+| `src/csm/arguments/api_string.py` | CSM API String 打包方式入口（各类型实现见 `_api_string/`） |
 | `tests/` | pytest 测试，含 LabVIEW 实测样本回归基线 |
 | `docs/` | 格式说明、接口文档与验证记录 |
 | `labview/` | LabVIEW 验证探针的生成脚本、输入规格与实测记录 |

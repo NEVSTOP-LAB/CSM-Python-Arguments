@@ -12,6 +12,7 @@ import random
 
 import pytest
 
+from csm.arguments import api_string
 from csm.arguments import datatypes as dt
 from csm.arguments.api_string import convert as cv
 from csm.arguments.errors import ArgumentFormatError
@@ -67,7 +68,7 @@ def test_bad_value_never_raises_bare_exception(name):
     for value in BAD_VALUES:
         for call in (lambda: data_codec.encode_data(lvt, value),
                      lambda: cv.data_to_api_string(value, lvt),
-                     lambda: cv.convert_data_to_api_string_arguments(value, lvt)):
+                     lambda: api_string.convert_data_to_api_string_arguments(value, lvt)):
             try:
                 call()
             except ArgumentFormatError:
@@ -80,7 +81,7 @@ def test_bad_text_never_raises_bare_exception(name):
     lvt = _types()[name]
     for text in BAD_TEXTS:
         for call in (lambda: cv.api_string_to_data(text, lvt),
-                     lambda: cv.convert_api_string_arguments_to_data(text, lvt)):
+                     lambda: api_string.convert_api_string_arguments_to_data(text, lvt)):
             try:
                 call()
             except ArgumentFormatError:

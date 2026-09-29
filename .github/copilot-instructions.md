@@ -15,7 +15,8 @@
 - 编解码方案各有一个命名空间，名字即方案名：
   `SafeStr`（SAFESTR）、`ErrorStr`（ERRSTR）、`HexStr`（HEXSTR）、`api_string`（CSM API String）、`lv_variant`（LabVIEW variant 二进制格式）。
 - 包与模块名小写加下划线：`api_string`、`lv_variant`、`datatypes`、`protocol`、`errors`、`lv_variant/lvtype.py`。
-- 一个方案一个目录，目录内按数据类型分模块：`boolean`、`integer`、`floating`、`complex`、`string`、`timestamp`、`enum`、`array`、`cluster`、`waveform`、`convert`。
+- 打包方式的入口是 `src/csm/arguments/<方案>.py`（`SafeStr.py`、`ErrorStr.py`、`HexStr.py`、`api_string.py`），pack 级函数定义在入口文件里。
+- API String 的类型多，类型模块放在私有包 `_api_string/`，按数据类型分模块：`boolean`、`integer`、`floating`、`complex`、`string`、`timestamp`、`enum`、`array`、`cluster`、`waveform`、`convert`；由入口文件转出，`api_string.boolean` 等路径照旧。
 - 命名空间名不与形参名重复：VI 端子 `Variant` 对应的形参名为 `variant`，方案命名空间因此叫 `lv_variant`。
 
 ### LabVIEW 侧的类型与值对象

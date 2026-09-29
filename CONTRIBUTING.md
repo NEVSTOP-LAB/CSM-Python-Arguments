@@ -68,7 +68,7 @@ python labview/gen_interop_vies.py labview/probes [<python-exe>]
 
 | 需求 | 位置 |
 | --- | --- |
-| 新增 LabVIEW 基本类型 | `src/csm/arguments/lv_variant/lvtype.py`、`lv_variant/data.py`、`api_string/convert.py` |
+| 新增 LabVIEW 基本类型 | `src/csm/arguments/lv_variant/lvtype.py`、`lv_variant/data.py`、`_api_string/convert.py` |
 | 新增编码类型标记 | `src/csm/arguments/protocol.py` 与同目录新增模块 |
-| 新增 API String 文本规则 | `src/csm/arguments/api_string/` 下对应模块 |
+| 新增 API String 文本规则 | `src/csm/arguments/_api_string/` 下对应模块（入口 `api_string.py`） |
 | 补充实测样本 | `tests/labview_*_samples.py` 与 `labview/specs/` |

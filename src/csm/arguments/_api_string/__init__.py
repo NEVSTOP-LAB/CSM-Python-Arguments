@@ -1,4 +1,6 @@
-"""CSM API String 文本编解码。
+"""CSM API String 文本编解码的实现（私有包）。
+
+打包方式入口是 `csm.arguments.api_string`，它转出本包的模块与函数。
 
 按 LabVIEW 类型分模块：
 
@@ -18,19 +20,12 @@
 
 - `data_to_api_string` — `Convert Data To API String Arguments.vim`
 - `api_string_to_data` — `Convert API String Arguments to Data.vim`
-
-包级入口按 VI 命名：
-
-- `convert_data_to_api_string_arguments` — `Data To API String Arguments.vi`
-- `convert_api_string_arguments_to_data` — `Convert API String Arguments to Data(variant).vi`
 """
 
 from . import (array, boolean, cluster, complex, convert, enum, floating, integer,
                string, timestamp, waveform)
-from .convert import convert_api_string_arguments_to_data, convert_data_to_api_string_arguments
 
 __all__ = [
     "array", "boolean", "cluster", "complex", "convert", "enum", "floating",
     "integer", "string", "timestamp", "waveform",
-    "convert_data_to_api_string_arguments", "convert_api_string_arguments_to_data",
 ]

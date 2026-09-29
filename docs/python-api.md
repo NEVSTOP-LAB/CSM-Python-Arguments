@@ -134,6 +134,9 @@ LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数�
 
 ## `csm.arguments.api_string`
 
+打包方式入口文件：pack 级两个函数定义在此；按类型分派的实现在私有包 `_api_string/`，
+下表模块与函数由入口文件转出。
+
 | 模块 | 说明 |
 | --- | --- |
 | `api_string.boolean` | `BOOLEAN_PAIRS`、`data_to_api_string`、`api_string_to_data` |

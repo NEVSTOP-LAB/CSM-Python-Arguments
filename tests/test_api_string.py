@@ -1,6 +1,7 @@
 """CSM API String 文本编解码与 LabVIEW 实测样本的一致性测试。"""
 
 import datetime
+import inspect
 import math
 
 import pytest
@@ -420,3 +421,11 @@ def test_unparsable_text_is_rejected():
         api_string.convert_api_string_arguments_to_data("D", lv_variant.I32)
     with pytest.raises(ArgumentFormatError):
         api_string.convert_api_string_arguments_to_data("nope", lv_variant.Boolean)
+
+
+def test_entry_module_is_a_file_and_exposes_the_documented_paths():
+    """打包方式入口是模块文件，并转出 `docs/python-api.md` 列出的类型模块。"""
+    assert not hasattr(api_string, "__path__")
+    for name in ("array", "boolean", "cluster", "complex", "convert", "enum",
+                 "floating", "integer", "string", "timestamp", "waveform"):
+        assert inspect.ismodule(getattr(api_string, name))
