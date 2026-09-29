@@ -1,12 +1,19 @@
 #!/usr/bin/env python
-"""生成「Python 产 → LabVIEW 解」的探针规格。
+"""生成「Python 产 → LabVIEW 解」与「LabVIEW 产 → Python 解」的探针规格。
 
-输入常量取 Python 侧编码器的输出：SAFESTR 取 `SafeStr.make_string_arguments_safe`
-的结果交给 `CSM - Revert Arguments-Safe String.vi`，ERRSTR 取
-`ErrorStr.convert_error_to_argument` 的结果交给 `CSM - Convert Argument to Error.vi`。
-输入清单直接读 `labview/specs/` 下的编码侧规格，保证两个方向用同一批样本。
+输入常量取 Python 侧编解码器的输出：
 
-用法：python labview/gen_roundtrip_specs.py <out.json>
+- SAFESTR：`SafeStr.make_string_arguments_safe` 的结果交给
+  `CSM - Revert Arguments-Safe String.vi`（`Force Convert` 取 True）。
+- ERRSTR：`ErrorStr.convert_error_to_argument` 的结果交给
+  `CSM - Convert Argument to Error.vi`。
+- HEXSTR：两个方向共用 `tests/labview_variant_cases.py` 的类型表，解码方向把
+  `HexStr.convert_data_to_hexstr` 的结果交给 `CSM - Convert HexStr to Data.vi`。
+
+SAFESTR / ERRSTR 的输入清单读 `labview/specs/` 下手工维护的编码侧规格，
+保证与「LabVIEW 产」方向的样本是同一批。
+
+用法：python labview/gen_roundtrip_specs.py <out-dir>
 """
 
 import json
@@ -16,13 +23,17 @@ import sys
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "src"))
+sys.path.insert(0, os.path.join(_ROOT, "tests"))
 
-from csm.arguments import ErrorStr, SafeStr                      # noqa: E402
-from csm.arguments.datatypes import Error                        # noqa: E402
+from csm.arguments import ErrorStr, HexStr, SafeStr                  # noqa: E402
+from csm.arguments.datatypes import Error                            # noqa: E402
+import labview_variant_cases as variant_cases                        # noqa: E402
 
 SPECS = os.path.join(_ROOT, "labview", "specs")
 REVERT_TARGET = "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi"
 ERROR_TARGET = "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi"
+TO_HEXSTR_TARGET = "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi"
+FROM_HEXSTR_TARGET = "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi"
 
 _ESCAPE = re.compile(r"\\([0-9A-Fa-f]{2}|.)")
 
@@ -93,16 +104,62 @@ def errstr_cases():
     return cases
 
 
+def hexstr_encode_cases():
+    """LabVIEW 产：常量转 variant 后交给 `Convert Data to HexStr.vi`。"""
+    cases = []
+    for key, _lvtype, _value, lv_type, lv_value in variant_cases.CASES:
+        if lv_type is None:
+            continue
+        cases.append({
+            "key": "hex_%s" % key,
+            "target": TO_HEXSTR_TARGET,
+            "constants": [{"name": "Variant", "type": lv_type, "value": lv_value,
+                           "toVariant": True}],
+            "outputs": [{"name": "HEX String (0-9,A-F)", "type": "string"}],
+        })
+    return cases
+
+
+def hexstr_decode_cases():
+    """Python 产：`HexStr.convert_data_to_hexstr` 的结果交给 `Convert HexStr to Data.vi`。"""
+    cases = []
+    for key, lvtype, value, _lv_type, _lv_value in variant_cases.CASES:
+        cases.append({
+            "key": "py_hex_%s" % key,
+            "target": FROM_HEXSTR_TARGET,
+            "constants": [{"name": "HEX String", "type": "string",
+                           "value": HexStr.convert_data_to_hexstr(value, lvtype)}],
+            "outputs": [
+                {"name": "Variant", "type": "variant", "raw": True, "flatten": True},
+                {"name": "error out", "type": "cluster{bool.status,int32.code,string.source}",
+                 "raw": True, "flatten": True},
+            ],
+        })
+    return cases
+
+
+SPEC_FILES = (
+    ("roundtrip_safestr_errstr.json",
+     "Python 产 → LabVIEW 解：Python 编码器的输出交给 CSM VI 解析",
+     lambda: safestr_cases() + errstr_cases()),
+    ("hexstr_encode.json",
+     "LabVIEW 产 → Python 解：各类型的常量经 Convert Data to HexStr 输出 HEXSTR",
+     hexstr_encode_cases),
+    ("hexstr_decode.json",
+     "Python 产 → LabVIEW 解：Python 写出的 HEXSTR 交给 Convert HexStr to Data 解析",
+     hexstr_decode_cases),
+)
+
+
 def main(argv):
-    out = argv[1] if len(argv) > 1 else os.path.join(SPECS, "roundtrip_safestr_errstr.json")
-    spec = {
-        "description": "Python 产 → LabVIEW 解：Python 编码器的输出交给 CSM VI 解析",
-        "cases": safestr_cases() + errstr_cases(),
-    }
-    with open(out, "w", encoding="utf-8") as handle:
-        json.dump(spec, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
-    print("wrote %s (%d cases)" % (out, len(spec["cases"])))
+    out_dir = argv[1] if len(argv) > 1 else SPECS
+    for name, description, build in SPEC_FILES:
+        spec = {"description": description, "cases": build()}
+        path = os.path.join(out_dir, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(spec, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+        print("wrote %s (%d cases)" % (path, len(spec["cases"])))
 
 
 if __name__ == "__main__":

@@ -89,7 +89,20 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 换行、制表符样本用 `Flatten To String` 读回字节，避免 XML 传输把 CR 归一为 LF。
 
-### 6. 回归基线
+### 6. HEXSTR 全类型双向覆盖
+
+类型表 `tests/labview_variant_cases.py` 列出 44 个样本，两个方向的规格由
+`gen_roundtrip_specs.py` 从同一张表生成。
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 34 个可用 AIXML 常量表达的类型经 `Convert Data to HexStr.vi` | 逐字节一致（`uint64` 枚举除外） |
+| Python 产 → LabVIEW 解 | 43 个类型的 Python HEXSTR 经 `Convert HexStr to Data.vi` 解出后展平 | 逐字节一致（`refnum`、`uint64` 枚举除外） |
+
+复数的常量写不出来，只在解码方向覆盖；`refnum` 与 `uint64` 枚举 LabVIEW 2026 不支持，
+`Convert HexStr to Data.vi` 对两者报错（已写入基线）。
+
+### 7. 回归基线
 
 上述实测值固化为测试基线：
 
@@ -98,6 +111,8 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 - `tests/labview_api_samples.py`：API String 的编码结果、浮点格式与解码后的 variant blob
 - `tests/labview_safestr_samples.py`：SAFESTR 编码 / 还原、字节读回的空白样本、Python 产出的往返
 - `tests/labview_errstr_samples.py`：ERRSTR 编码 / 解码、Python 产出的往返
+- `tests/labview_hexstr_samples.py`：全类型的 HEXSTR 编码输出与解码后字节
+- `tests/labview_variant_cases.py`：全类型用例表（两个方向与基线共用）
 
 `tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
 

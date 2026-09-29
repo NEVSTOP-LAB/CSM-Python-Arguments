@@ -40,6 +40,10 @@ python labview/gen_roundtrip_specs.py <out.json>
 生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
 把读回的值与 Python 输出比对。方法与结论见 `docs/labview-verification.md`。
 
+`labview/specs/` 下的 SAFESTR / ERRSTR 输入手工维护；`hexstr_encode.json`、
+`hexstr_decode.json`、`roundtrip_safestr_errstr.json` 由 `gen_roundtrip_specs.py` 生成，
+类型表在 `tests/labview_variant_cases.py`。
+
 ## 代码约定
 
 - Python 3.9 兼容：不使用 `X | Y` 注解、`match` 语句与内置泛型注解。

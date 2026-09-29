@@ -1,0 +1,635 @@
+{
+  "description": "LabVIEW 产 → Python 解：各类型的常量经 Convert Data to HexStr 输出 HEXSTR",
+  "cases": [
+    {
+      "key": "hex_i8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "int8",
+          "value": "-1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_i16",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "int16",
+          "value": "258",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_i32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "int32",
+          "value": "1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_i64",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "int64",
+          "value": "-1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_u8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint8",
+          "value": "7",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_u16",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint16",
+          "value": "258",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_u32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint32",
+          "value": "1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_u64",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint64",
+          "value": "1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_sgl",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "single",
+          "value": "1.5",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_dbl",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "double",
+          "value": "-2.25",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_bool",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "bool",
+          "value": "true",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_bool_false",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "bool",
+          "value": "false",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_string",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "string",
+          "value": "AB",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_string_empty",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "string",
+          "value": "",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_string_keyword",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "string",
+          "value": "a,b;c",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_path",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "path",
+          "value": "C:\\temp\\a.txt",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_enum_u8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint8{alpha,beta,gamma}",
+          "value": "1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_enum_u16",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint16{alpha,beta}",
+          "value": "1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_enum_u32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint32{alpha,beta}",
+          "value": "1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_enum_u64",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "uint64{alpha,beta}",
+          "value": "1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_timestamp",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "timestamp",
+          "value": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_i32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array{int32}",
+          "value": "[1,2,3]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_u8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array{uint8}",
+          "value": "[1,2,3]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_bool",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array{bool}",
+          "value": "[true,false]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_string",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array{string}",
+          "value": "[a,b]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_dbl_2d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array.2{double}",
+          "value": "[[1,2],[3,4]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_u8_3d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array.3{uint8}",
+          "value": "[[[1,2]],[[3,4]]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_empty",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array{int32}",
+          "value": "[]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_cluster",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array{cluster{int32.a}}",
+          "value": "[[1],[2]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_array_cluster_2d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "array.2{cluster{int32.a}}",
+          "value": "[[[1],[2]]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_cluster",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "cluster{uint8.a,string.b}",
+          "value": "[1,x]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_cluster_nested",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "cluster{cluster{bool.b}.sub}",
+          "value": "[[true]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_cluster_array2d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "cluster{array.2{double}.m}",
+          "value": "[[[1,2]]]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_error",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "value": "[true,-1,boom]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "hex_error_ok",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Data to HexStr.vi",
+      "constants": [
+        {
+          "name": "Variant",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "value": "[false,0,]",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "HEX String (0-9,A-F)",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}

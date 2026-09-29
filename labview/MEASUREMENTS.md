@@ -294,6 +294,34 @@ Python 编码器写出的 22 个错误参数交给 `CSM - Convert Argument to Er
 `Convert Argument to Error` 返回的描述按 LabVIEW 本地代码页存放（本机中文为 GBK：
 `中文` → `D6 D0 CE C4`）。非 ASCII 样本只在编码方向（经 XML 读回）纳入基线，
 字节级往返不写进基线。
+
+## HEXSTR 全类型双向实测
+
+探针 `probe_hexstr_encode.vi`（LabVIEW 产）、`probe_hexstr_decode.vi`（Python 产）由
+`gen_roundtrip_specs.py` 与 `gen_call_probe.py` 生成，类型表见
+`tests/labview_variant_cases.py`（两个方向用同一批样本，键一一对应），
+实测值固化为 `tests/labview_hexstr_samples.py`。
+
+覆盖的类型：I8 / I16 / I32 / I64、U8 / U16 / U32 / U64、SGL / DBL、CSG / CDB、
+Boolean、String（含空串与含关键字）、Path、Picture、Refnum、枚举（U8 / U16 / U32 / U64）、
+Timestamp、数组（I32、U8、Boolean、String、空、2D、3D、簇、簇 2D 数组）、
+簇（含嵌套簇、含 2D 数组字段）、错误簇、空变体、变体、波形。
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 34 个可用 AIXML 常量表达的类型经 `Convert Data to HexStr.vi` | 逐字节一致（`uint64` 枚举除外） |
+| Python 产 → LabVIEW 解 | 43 个类型的 Python HEXSTR 经 `Convert HexStr to Data.vi` 解出后再展平 | 逐字节一致（`refnum`、`uint64` 枚举除外） |
+
+实测结论：
+
+- 复数 AIXML 常量写不出来（类型语法里没有复数），只在「Python 产 → LabVIEW 解」方向覆盖；
+  LabVIEW 能正确还原 CSG / CDB 的 variant 内存映像。
+- 波形与变体（含内层变体）两个方向都字节一致。
+- `refnum`（类型码 `0x70`）与 `uint64` 枚举（`0x18`）LabVIEW 2026 不支持：
+  `Convert HexStr to Data.vi` 对两者返回 error out（source 为 `SubVI in ...`），
+  `Constant` 写 `uint64{alpha,beta}` 得到的也不是该类型（与 Python 的 blob 不同字节）。
+  Python 侧仍能编解码这两个类型，但它们无法经 HEXSTR 与 LabVIEW 互操作。
+- 枚举 U8 / U16 / U32 两个方向都字节一致，说明这三种枚举在 LabVIEW 的 variant 里可用。
 | `-1` | uint8 | `FF FF FF FF FF FF FF FF` | 无 |
 | `128` | int8 | `00 00 00 00 00 00 00 80` | 无 |
 | `-129` | int8 | `FF FF FF FF FF FF FF 7F` | 无 |
