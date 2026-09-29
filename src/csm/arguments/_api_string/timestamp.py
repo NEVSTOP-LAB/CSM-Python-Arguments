@@ -54,7 +54,7 @@ def _to_datetime(data):
         if data.tzinfo is None:
             return data.replace(tzinfo=datetime.timezone.utc)
         return data.astimezone(datetime.timezone.utc)
-    if isinstance(data, datatypes.Timestamp):
+    if isinstance(data, datatypes.LVTimestamp):
         return data.to_datetime()
     if isinstance(data, (int, float)):
         return datatypes.timestamp_of(data).to_datetime()
@@ -66,7 +66,7 @@ def data_to_api_string(data, format_string=None):
 
     Parameters
     ----------
-    data : datetime.datetime or datatypes.Timestamp or int or float
+    data : datetime.datetime or datatypes.LVTimestamp or int or float
         待编码的时刻；naive `datetime` 按 UTC 处理。
     format_string : str, optional
         LabVIEW 时间格式串，例如 `%<%Y-%m-%d %H:%M:%S>T`；省略时输出 RFC3339 文本。

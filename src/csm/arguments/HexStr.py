@@ -1,7 +1,7 @@
 """CSM 十六进制 variant 参数（HEXSTR）编解码。
 
 把 LabVIEW 任意数据先转为变体、再把变体的内存映像序列化为十六进制字符串，得到
-`<HEXSTR>十六进制字符串` 形式的参数。二进制格式见 `csm.arguments.variant`。
+`<HEXSTR>十六进制字符串` 形式的参数。二进制格式见 `csm.arguments.lv_variant`。
 
 函数与 LabVIEW VI 的对应关系：
 
@@ -15,7 +15,7 @@
 
 from .errors import ArgumentFormatError
 from .protocol import HEXSTR, _split_argument_type, _with_argument_type
-from .variant import blob
+from .lv_variant import blob
 
 
 def convert_data_to_hexstr(variant, lvtype=None, attributes=None):

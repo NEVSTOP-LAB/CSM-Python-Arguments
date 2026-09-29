@@ -12,13 +12,14 @@ import random
 
 import pytest
 
+from csm.arguments import api_string
 from csm.arguments import datatypes as dt
 from csm.arguments.api_string import convert as cv
 from csm.arguments.errors import ArgumentFormatError
-from csm.arguments.variant import blob as blob_codec
-from csm.arguments.variant import data as data_codec
-from csm.arguments.variant import lvtype as lv
-from csm.arguments.variant import typedef as td_codec
+from csm.arguments.lv_variant import blob as blob_codec
+from csm.arguments.lv_variant import data as data_codec
+from csm.arguments.lv_variant import lvtype as lv
+from csm.arguments.lv_variant import typedef as td_codec
 
 from labview_samples import SAMPLES
 
@@ -67,7 +68,7 @@ def test_bad_value_never_raises_bare_exception(name):
     for value in BAD_VALUES:
         for call in (lambda: data_codec.encode_data(lvt, value),
                      lambda: cv.data_to_api_string(value, lvt),
-                     lambda: cv.convert_data_to_api_string_arguments(value, lvt)):
+                     lambda: api_string.convert_data_to_api_string_arguments(value, lvt)):
             try:
                 call()
             except ArgumentFormatError:
@@ -80,7 +81,7 @@ def test_bad_text_never_raises_bare_exception(name):
     lvt = _types()[name]
     for text in BAD_TEXTS:
         for call in (lambda: cv.api_string_to_data(text, lvt),
-                     lambda: cv.convert_api_string_arguments_to_data(text, lvt)):
+                     lambda: api_string.convert_api_string_arguments_to_data(text, lvt)):
             try:
                 call()
             except ArgumentFormatError:
@@ -235,7 +236,7 @@ def test_empty_variant_bytes_mean_no_value():
 def test_waveform_with_malformed_attributes_is_rejected():
     """波形 attributes 不是合法 variant blob 时被拒绝。"""
     node = lv.waveform_of(lv.numeric_of(0x0A))
-    value = dt.Waveform(t0=dt.Timestamp(0, 0), dt=0.1, Y=[1.0], attributes=b"\xde\xad\xbe\xef")
+    value = dt.LVWaveform(t0=dt.LVTimestamp(0, 0), dt=0.1, Y=[1.0], attributes=b"\xde\xad\xbe\xef")
     with pytest.raises(ArgumentFormatError):
         data_codec.encode_data(node, value)
 
@@ -243,8 +244,8 @@ def test_waveform_with_malformed_attributes_is_rejected():
 def test_waveform_round_trip_keeps_attributes():
     """合法的 attributes 可以完整回读。"""
     node = lv.waveform_of(lv.numeric_of(0x0A))
-    value = dt.Waveform(t0=dt.Timestamp(0, 0), dt=0.1, Y=[1.0, 2.0],
-                        attributes=dt.EMPTY_VARIANT_BLOB)
+    value = dt.LVWaveform(t0=dt.LVTimestamp(0, 0), dt=0.1, Y=[1.0, 2.0],
+                          attributes=dt.EMPTY_VARIANT_BLOB)
     decoded, _offset = data_codec.decode_data(node, data_codec.encode_data(node, value), 0)
     assert decoded.attributes == dt.EMPTY_VARIANT_BLOB
 

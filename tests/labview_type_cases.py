@@ -12,7 +12,7 @@ AIXML 常量表达不了该类型（复数没有类型语法、Picture / Refnum 
 `key` 是两个方向、两处规格与实测基线的对齐键。
 """
 
-from csm.arguments import variant as v
+from csm.arguments import lv_variant as v
 from csm.arguments import datatypes as dt
 
 #: `(key, lvtype, value, lv_type, lv_value)`
@@ -47,8 +47,8 @@ CASES = [
      "uint32{alpha,beta}", "1"),
     ("enum_u64", v.enum_of(["alpha", "beta"], v.TYPE_ENUM_U64), 1,
      "uint64{alpha,beta}", "1"),
-    ("timestamp", v.TimestampType, dt.Timestamp(0, 0), "timestamp", "0"),
-    ("timestamp_frac", v.TimestampType, dt.Timestamp(1, 1 << 63), None, None),
+    ("timestamp", v.TimestampType, dt.LVTimestamp(0, 0), "timestamp", "0"),
+    ("timestamp_frac", v.TimestampType, dt.LVTimestamp(1, 1 << 63), None, None),
     # 数组
     ("array_i32", v.array_of(v.I32), [1, 2, 3], "array{int32}", "[1,2,3]"),
     ("array_u8", v.array_of(v.U8), [1, 2, 3], "array{uint8}", "[1,2,3]"),
@@ -71,15 +71,15 @@ CASES = [
     ("cluster_array2d", v.cluster_of([("m", v.array_of(v.DBL, 2))]), ([[1.0, 2.0]],),
      "cluster{array.2{double}.m}", "[[[1,2]]]"),
     ("error", v.cluster_of([("status", v.Boolean), ("code", v.I32), ("source", v.String)]),
-     dt.Error(True, -1, "boom"),
+     dt.LVError(True, -1, "boom"),
      "cluster{bool.status,int32.code,string.source}", "[true,-1,boom]"),
     ("error_ok", v.cluster_of([("status", v.Boolean), ("code", v.I32), ("source", v.String)]),
-     dt.Error(False, 0, ""),
+     dt.LVError(False, 0, ""),
      "cluster{bool.status,int32.code,string.source}", "[false,0,]"),
     # 其余
     ("null", v.Null, None, None, None),
     ("variant", v.Variant, dt.EMPTY_VARIANT_BLOB, None, None),
-    ("waveform", v.waveform_of(), dt.Waveform(t0=dt.Timestamp(1, 0), dt=0.5, Y=[1.0, 2.0]),
+    ("waveform", v.waveform_of(), dt.LVWaveform(t0=dt.LVTimestamp(1, 0), dt=0.5, Y=[1.0, 2.0]),
      None, None),
 ]
 

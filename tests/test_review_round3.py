@@ -6,7 +6,7 @@
 import pytest
 
 import labview_samples as samples
-from csm.arguments import api_string, variant
+from csm.arguments import api_string, lv_variant
 from csm.arguments.api_string import floating
 from csm.arguments.errors import ArgumentFormatError
 
@@ -45,34 +45,34 @@ def test_engineering_path_keeps_precision_contract():
 
 def test_two_dimensional_target_rejects_ragged_text():
     """二维目标不接受行长度不一致的文本。"""
-    two = variant.array_of(variant.I32, 2)
+    two = lv_variant.array_of(lv_variant.I32, 2)
     with pytest.raises(ArgumentFormatError):
         api_string.convert_api_string_arguments_to_data("[1,2;3]", two)
 
 
 def test_two_dimensional_target_accepts_single_column():
     """每行一个元素是合法的二维形状。"""
-    two = variant.array_of(variant.I32, 2)
+    two = lv_variant.array_of(lv_variant.I32, 2)
     assert api_string.convert_api_string_arguments_to_data("[1;2;3]", two) == [[1], [2], [3]]
 
 
 def test_one_dimensional_target_rejects_row_separator():
     """一维目标不接受行分隔符，避免静默降维。"""
-    one = variant.array_of(variant.I32)
+    one = lv_variant.array_of(lv_variant.I32)
     with pytest.raises(ArgumentFormatError):
         api_string.convert_api_string_arguments_to_data("[1,2;3,4]", one)
 
 
 def test_one_dimensional_target_ignores_nested_separator():
     """簇元素内部的分号不属于行分隔符。"""
-    one = variant.array_of(variant.cluster_of([("a", variant.U8), ("b", variant.I32)]))
+    one = lv_variant.array_of(lv_variant.cluster_of([("a", lv_variant.U8), ("b", lv_variant.I32)]))
     decoded = api_string.convert_api_string_arguments_to_data("{a:1;b:2},{a:3;b:4}", one)
     assert [tuple(item) for item in decoded] == [(1, 2), (3, 4)]
 
 
 def test_three_dimensional_target_is_rejected():
     """API String 只支持到二维数组，更高维的目标被拒绝。"""
-    three = variant.array_of(variant.I32, 3)
+    three = lv_variant.array_of(lv_variant.I32, 3)
     with pytest.raises(ArgumentFormatError):
         api_string.convert_api_string_arguments_to_data("[1,2;3,4]", three)
 
@@ -89,27 +89,27 @@ _PHYSICAL_UNIT_CODES = (0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E)
 def test_physical_unit_types_rejected_when_encoding(code):
     """带物理单位的数值在 API String 编码时被拒绝，与 HEXSTR 的行为一致。"""
     with pytest.raises(ArgumentFormatError):
-        api_string.convert_data_to_api_string_arguments(1.5, variant.LVNumeric(code))
+        api_string.convert_data_to_api_string_arguments(1.5, lv_variant.LVNumeric(code))
 
 
 @pytest.mark.parametrize("code", _PHYSICAL_UNIT_CODES, ids=lambda item: hex(item))
 def test_physical_unit_types_rejected_when_decoding(code):
     """带物理单位的数值在 API String 解码时同样被拒绝。"""
     with pytest.raises(ArgumentFormatError):
-        api_string.convert_api_string_arguments_to_data("1.5", variant.LVNumeric(code))
+        api_string.convert_api_string_arguments_to_data("1.5", lv_variant.LVNumeric(code))
 
 
 @pytest.mark.parametrize("code", _PHYSICAL_UNIT_CODES, ids=lambda item: hex(item))
 def test_physical_unit_types_rejected_by_hexstr(code):
     """variant 层对同一批类型码给出同样的拒绝。"""
     with pytest.raises(ValueError):
-        variant.build_blob(1.5, variant.LVNumeric(code))
+        lv_variant.build_blob(1.5, lv_variant.LVNumeric(code))
 
 
 def test_base_types_still_supported():
     """基础类型不受影响。"""
-    assert api_string.convert_data_to_api_string_arguments(1.5, variant.SGL) == "1.5"
-    assert api_string.convert_api_string_arguments_to_data("1.5", variant.DBL) == 1.5
+    assert api_string.convert_data_to_api_string_arguments(1.5, lv_variant.SGL) == "1.5"
+    assert api_string.convert_api_string_arguments_to_data("1.5", lv_variant.DBL) == 1.5
 
 
 # ---------------------------------------------------------------------------
@@ -118,9 +118,9 @@ def test_base_types_still_supported():
 
 
 @pytest.mark.parametrize("lvtype,value", [
-    (variant.U8, 256), (variant.U8, -1), (variant.I8, 128), (variant.I8, -129),
-    (variant.U16, 65536), (variant.I16, 32768), (variant.U32, 4294967296),
-    (variant.I32, 2147483648), (variant.U64, 2 ** 64), (variant.I64, 2 ** 63),
+    (lv_variant.U8, 256), (lv_variant.U8, -1), (lv_variant.I8, 128), (lv_variant.I8, -129),
+    (lv_variant.U16, 65536), (lv_variant.I16, 32768), (lv_variant.U32, 4294967296),
+    (lv_variant.I32, 2147483648), (lv_variant.U64, 2 ** 64), (lv_variant.I64, 2 ** 63),
 ])
 def test_integer_out_of_range_rejected_when_encoding(lvtype, value):
     """编码时拒绝超出声明类型的整数，与 HEXSTR 的宽度检查一致。"""
@@ -129,8 +129,8 @@ def test_integer_out_of_range_rejected_when_encoding(lvtype, value):
 
 
 @pytest.mark.parametrize("lvtype,value", [
-    (variant.U8, 0), (variant.U8, 255), (variant.I8, -128), (variant.I8, 127),
-    (variant.U64, 2 ** 64 - 1), (variant.I64, -(2 ** 63)),
+    (lv_variant.U8, 0), (lv_variant.U8, 255), (lv_variant.I8, -128), (lv_variant.I8, 127),
+    (lv_variant.U64, 2 ** 64 - 1), (lv_variant.I64, -(2 ** 63)),
 ])
 def test_integer_boundary_values_accepted(lvtype, value):
     """边界值正常编码。"""
@@ -139,8 +139,8 @@ def test_integer_boundary_values_accepted(lvtype, value):
 
 
 @pytest.mark.parametrize("lvtype,text,expected", [
-    (variant.U8, "256", 256), (variant.U8, "-1", -1), (variant.I8, "128", 128),
-    (variant.U16, "65536", 65536),
+    (lv_variant.U8, "256", 256), (lv_variant.U8, "-1", -1), (lv_variant.I8, "128", 128),
+    (lv_variant.U16, "65536", 65536),
 ])
 def test_integer_decode_does_not_range_check(lvtype, text, expected):
     """解码与实测的 `Convert API String Arguments to Data` 一致：不校验取值范围。"""
@@ -148,23 +148,23 @@ def test_integer_decode_does_not_range_check(lvtype, text, expected):
 
 
 # ---------------------------------------------------------------------------
-# 5. variant 的公开面
+# 5. lv_variant 的公开面
 # ---------------------------------------------------------------------------
 
 
 def test_variant_exports_namedtuple_type():
-    """`variant.namedtuple_type` 可用（`docs/python-api.md` 按其公开路径描述）。"""
-    factory = variant.namedtuple_type(["alpha", "beta"])
+    """`lv_variant.namedtuple_type` 可用（`docs/python-api.md` 按其公开路径描述）。"""
+    factory = lv_variant.namedtuple_type(["alpha", "beta"])
     assert factory(1, 2).alpha == 1
     assert factory(1, 2).beta == 2
 
 
 def test_variant_namedtuple_type_is_in_all():
     """导出的名字在 `__all__` 中登记。"""
-    assert "namedtuple_type" in variant.__all__
+    assert "namedtuple_type" in lv_variant.__all__
 
 
 def test_variant_namedtuple_type_sanitizes_names():
     """字段名不可用时做标识符化处理。"""
-    factory = variant.namedtuple_type(["a b", "1c", ""])
+    factory = lv_variant.namedtuple_type(["a b", "1c", ""])
     assert factory(1, 2, 3)._fields == ("a_b", "f1c", "field2")

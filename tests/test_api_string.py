@@ -1,6 +1,7 @@
 """CSM API String 文本编解码与 LabVIEW 实测样本的一致性测试。"""
 
 import datetime
+import inspect
 import math
 
 import pytest
@@ -8,9 +9,9 @@ import pytest
 import labview_api_string_cases as api_cases
 import labview_api_string_samples as samples
 import labview_type_cases as type_cases
-from csm.arguments import HexStr, api_string, variant
+from csm.arguments import HexStr, api_string, lv_variant
 from csm.arguments import datatypes as dt
-from csm.arguments.datatypes import Error, Timestamp, Waveform
+from csm.arguments.datatypes import LVError, LVTimestamp, LVWaveform
 from csm.arguments.errors import ArgumentFormatError
 
 # 分组：CSM API String（无标记的纯文本参数）
@@ -69,19 +70,19 @@ ROUNDTRIP_DIVERGENCES = {
 NO_ROUNDTRIP = ("array_u8_3d",)
 
 _TYPES = {
-    "bool": lambda: variant.Boolean,
-    "int32": lambda: variant.I32,
-    "uint8": lambda: variant.U8,
-    "double": lambda: variant.DBL,
-    "string": lambda: variant.String,
-    "path": lambda: variant.Path,
-    "array{int32}": lambda: variant.array_of(variant.I32),
-    "array.2{int32}": lambda: variant.array_of(variant.I32, 2),
-    "cluster{uint8.a,int32.b}": lambda: variant.cluster_of([("a", variant.U8), ("b", variant.I32)]),
-    "cluster{bool.status,int32.code,string.source}": lambda: variant.cluster_of(
-        [("status", variant.Boolean), ("code", variant.I32), ("source", variant.String)]),
-    "uint8{alpha,beta,gamma}": lambda: variant.enum_of(["alpha", "beta", "gamma"],
-                                                       variant.TYPE_ENUM_U8),
+    "bool": lambda: lv_variant.Boolean,
+    "int32": lambda: lv_variant.I32,
+    "uint8": lambda: lv_variant.U8,
+    "double": lambda: lv_variant.DBL,
+    "string": lambda: lv_variant.String,
+    "path": lambda: lv_variant.Path,
+    "array{int32}": lambda: lv_variant.array_of(lv_variant.I32),
+    "array.2{int32}": lambda: lv_variant.array_of(lv_variant.I32, 2),
+    "cluster{uint8.a,int32.b}": lambda: lv_variant.cluster_of([("a", lv_variant.U8), ("b", lv_variant.I32)]),
+    "cluster{bool.status,int32.code,string.source}": lambda: lv_variant.cluster_of(
+        [("status", lv_variant.Boolean), ("code", lv_variant.I32), ("source", lv_variant.String)]),
+    "uint8{alpha,beta,gamma}": lambda: lv_variant.enum_of(["alpha", "beta", "gamma"],
+                                                          lv_variant.TYPE_ENUM_U8),
 }
 
 _EXPRESSIBLE = dict((item[0], (item[1], item[2])) for item in type_cases.CASES
@@ -107,7 +108,7 @@ def _decode_labview(blob):
 
 
 def _unwrap(value):
-    if isinstance(value, Timestamp):
+    if isinstance(value, LVTimestamp):
         return value.to_datetime()
     if isinstance(value, (bytes, bytearray)):
         return _unwrap(HexStr.convert_hexstr_to_data(bytes(value).hex().upper()))
@@ -147,7 +148,7 @@ def test_encode_matches_labview(type_key, value, expected):
 @pytest.mark.parametrize("value,expected", samples.FLOAT_ENCODE_CASES)
 def test_float_encode_matches_labview(value, expected):
     """浮点使用工程计数法，与 LabVIEW 输出逐字符一致。"""
-    assert api_string.convert_data_to_api_string_arguments(value, variant.DBL) == expected
+    assert api_string.convert_data_to_api_string_arguments(value, lv_variant.DBL) == expected
 
 
 @pytest.mark.parametrize("text,type_key,expected", samples.DECODE_CASES)
@@ -175,19 +176,19 @@ def test_boolean_pairs_both_ways():
     """预定义真假字符串对可双向解码。"""
     from csm.arguments.api_string import boolean
     for true_text, false_text in boolean.BOOLEAN_PAIRS:
-        assert api_string.convert_api_string_arguments_to_data(true_text, variant.Boolean) is True
-        assert api_string.convert_api_string_arguments_to_data(false_text, variant.Boolean) is False
-        assert api_string.convert_api_string_arguments_to_data(true_text.upper(), variant.Boolean) is True
-    assert api_string.convert_data_to_api_string_arguments(True, variant.Boolean) == "TRUE"
-    assert api_string.convert_data_to_api_string_arguments(False, variant.Boolean) == "FALSE"
+        assert api_string.convert_api_string_arguments_to_data(true_text, lv_variant.Boolean) is True
+        assert api_string.convert_api_string_arguments_to_data(false_text, lv_variant.Boolean) is False
+        assert api_string.convert_api_string_arguments_to_data(true_text.upper(), lv_variant.Boolean) is True
+    assert api_string.convert_data_to_api_string_arguments(True, lv_variant.Boolean) == "TRUE"
+    assert api_string.convert_data_to_api_string_arguments(False, lv_variant.Boolean) == "FALSE"
 
 
 def test_empty_string_uses_prototype():
     """空串沿用原型值；时间戳为空串时取当前时间。"""
-    assert api_string.convert_api_string_arguments_to_data("", variant.Boolean, prototype=True) is True
-    assert api_string.convert_api_string_arguments_to_data("", variant.I32, prototype=7) == 7
-    assert api_string.convert_api_string_arguments_to_data("", variant.DBL, prototype=2.5) == 2.5
-    moment = api_string.convert_api_string_arguments_to_data("", variant.TimestampType)
+    assert api_string.convert_api_string_arguments_to_data("", lv_variant.Boolean, prototype=True) is True
+    assert api_string.convert_api_string_arguments_to_data("", lv_variant.I32, prototype=7) == 7
+    assert api_string.convert_api_string_arguments_to_data("", lv_variant.DBL, prototype=2.5) == 2.5
+    moment = api_string.convert_api_string_arguments_to_data("", lv_variant.TimestampType)
     assert moment.tzinfo is not None
 
 
@@ -199,7 +200,7 @@ def test_integer_formats():
         "10k": 10000, "1M": 1000000,
     }
     for text, expected in cases.items():
-        assert api_string.convert_api_string_arguments_to_data(text, variant.I32) == expected
+        assert api_string.convert_api_string_arguments_to_data(text, lv_variant.I32) == expected
 
 
 def test_float_units():
@@ -214,17 +215,17 @@ def test_float_units():
 def test_float_special_values():
     """浮点特殊值。"""
     import math
-    assert api_string.convert_api_string_arguments_to_data("pi", variant.DBL) == pytest.approx(math.pi)
-    assert api_string.convert_api_string_arguments_to_data("-pi", variant.DBL) == pytest.approx(-math.pi)
-    assert api_string.convert_api_string_arguments_to_data("e", variant.DBL) == pytest.approx(math.e)
-    assert api_string.convert_api_string_arguments_to_data("inf", variant.DBL) == math.inf
-    assert math.isnan(api_string.convert_api_string_arguments_to_data("NaN", variant.DBL))
+    assert api_string.convert_api_string_arguments_to_data("pi", lv_variant.DBL) == pytest.approx(math.pi)
+    assert api_string.convert_api_string_arguments_to_data("-pi", lv_variant.DBL) == pytest.approx(-math.pi)
+    assert api_string.convert_api_string_arguments_to_data("e", lv_variant.DBL) == pytest.approx(math.e)
+    assert api_string.convert_api_string_arguments_to_data("inf", lv_variant.DBL) == math.inf
+    assert math.isnan(api_string.convert_api_string_arguments_to_data("NaN", lv_variant.DBL))
 
 
 def test_enum_partial_and_indexed():
     """枚举部分匹配与带序号写法。"""
     items = ["Spring", "Summer", "Autumn", "Winter"]
-    lvtype = variant.enum_of(items, variant.TYPE_ENUM_U8)
+    lvtype = lv_variant.enum_of(items, lv_variant.TYPE_ENUM_U8)
     assert api_string.convert_api_string_arguments_to_data("aut", lvtype) == 2
     assert api_string.convert_api_string_arguments_to_data("0x01 -- Summer", lvtype) == 1
     assert api_string.convert_api_string_arguments_to_data("0b0010 __ summer", lvtype) == 1
@@ -235,9 +236,9 @@ def test_enum_partial_and_indexed():
 def test_timestamp_rfc3339_and_format_string():
     """时间戳的 RFC3339 与自定义格式串。"""
     moment = datetime.datetime(2023, 10, 31, 14, 49, 39, 597000, tzinfo=datetime.timezone.utc)
-    text = api_string.convert_data_to_api_string_arguments(moment, variant.TimestampType)
+    text = api_string.convert_data_to_api_string_arguments(moment, lv_variant.TimestampType)
     assert text == "2023-10-31T14:49:39.597Z"
-    assert api_string.convert_api_string_arguments_to_data(text, variant.TimestampType) == moment
+    assert api_string.convert_api_string_arguments_to_data(text, lv_variant.TimestampType) == moment
 
 
 @pytest.mark.parametrize("text,expected_utc", [
@@ -248,13 +249,13 @@ def test_timestamp_rfc3339_and_format_string():
 ])
 def test_timestamp_rfc3339_offsets(text, expected_utc):
     """RFC3339 文本按自带时区偏移解释（LabVIEW 实测样本）。"""
-    assert api_string.convert_api_string_arguments_to_data(text, variant.TimestampType) == expected_utc
+    assert api_string.convert_api_string_arguments_to_data(text, lv_variant.TimestampType) == expected_utc
 
 
 def test_timestamp_format_string_uses_local_time():
     """带格式串的时间文本按本机时区解释，与 `Text to Timestamp` 一致。"""
     text = "2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)"
-    decoded = api_string.convert_api_string_arguments_to_data(text, variant.TimestampType)
+    decoded = api_string.convert_api_string_arguments_to_data(text, lv_variant.TimestampType)
     local = datetime.datetime(2023, 10, 11, 22, 54, 33).astimezone(datetime.timezone.utc)
     assert decoded == local
 
@@ -271,7 +272,7 @@ def test_timestamp_format_string_round_trip():
 
 def test_cluster_tag_and_positional_mode():
     """簇的 Tag 模式与无标签模式。"""
-    lvtype = variant.cluster_of([("a", variant.U8), ("b", variant.I32)])
+    lvtype = lv_variant.cluster_of([("a", lv_variant.U8), ("b", lv_variant.I32)])
     assert api_string.convert_api_string_arguments_to_data("{a:1;b:2}", lvtype) == (1, 2)
     assert api_string.convert_api_string_arguments_to_data("1;2", lvtype) == (1, 2)
     assert api_string.convert_api_string_arguments_to_data("b:2", lvtype, prototype=(0, 0)) == (0, 2)
@@ -279,10 +280,10 @@ def test_cluster_tag_and_positional_mode():
 
 def test_nested_cluster_dotted_tag():
     """嵌套簇用 `ParentTag.ChildTag` 书写。"""
-    lvtype = variant.cluster_of([
-        ("b", variant.Boolean),
-        ("str", variant.String),
-        ("sub", variant.cluster_of([("b2", variant.Boolean)])),
+    lvtype = lv_variant.cluster_of([
+        ("b", lv_variant.Boolean),
+        ("str", lv_variant.String),
+        ("sub", lv_variant.cluster_of([("b2", lv_variant.Boolean)])),
     ])
     decoded = api_string.convert_api_string_arguments_to_data("{sub.b2:On}", lvtype)
     assert decoded.sub.b2 is True
@@ -290,14 +291,14 @@ def test_nested_cluster_dotted_tag():
 
 def test_2d_arrays():
     """二维数组往返。"""
-    two = variant.array_of(variant.I32, 2)
+    two = lv_variant.array_of(lv_variant.I32, 2)
     assert api_string.convert_data_to_api_string_arguments([[1, 2], [3, 4]], two) == "[1,2;3,4]"
     assert api_string.convert_api_string_arguments_to_data("[1,2;3,4]", two) == [[1, 2], [3, 4]]
 
 
 def test_three_dimensional_arrays_are_rejected():
     """三维及以上数组在 API String 里被拒绝，与 LabVIEW 一致。"""
-    three = variant.array_of(variant.I32, 3)
+    three = lv_variant.array_of(lv_variant.I32, 3)
     value = [[[1], [2]], [[3], [4]]]
     with pytest.raises(ArgumentFormatError):
         api_string.convert_data_to_api_string_arguments(value, three)
@@ -307,19 +308,19 @@ def test_three_dimensional_arrays_are_rejected():
 
 def test_waveform_round_trip():
     """波形按簇语法编解码。"""
-    lvtype = variant.waveform_of()
-    original = Waveform(t0=Timestamp(10, 0), dt=0.5, Y=[1.0, 2.0])
+    lvtype = lv_variant.waveform_of()
+    original = LVWaveform(t0=LVTimestamp(10, 0), dt=0.5, Y=[1.0, 2.0])
     text = api_string.convert_data_to_api_string_arguments(original, lvtype)
     decoded = api_string.convert_api_string_arguments_to_data(text, lvtype, prototype=original)
     assert decoded.dt == original.dt
     assert list(decoded.Y) == [1.0, 2.0]
-    assert decoded.error == Error(False, 0, "")
+    assert decoded.error == LVError(False, 0, "")
 
 
 def test_error_cluster_round_trip():
     """错误簇的簇语法往返。"""
-    lvtype = variant.infer(Error(False, 0, ""))
-    original = Error(True, -1, "boom")
+    lvtype = lv_variant.infer(LVError(False, 0, ""))
+    original = LVError(True, -1, "boom")
     text = api_string.convert_data_to_api_string_arguments(original, lvtype)
     assert text == "{status:TRUE;code:-1;source:boom}"
     assert api_string.convert_api_string_arguments_to_data(text, lvtype) == original
@@ -327,8 +328,8 @@ def test_error_cluster_round_trip():
 
 def test_malformed_text_raises():
     """非法文本抛出 `ArgumentFormatError`。"""
-    for text, lvtype in [("0xZZ", variant.I32), ("1+2", variant.I32),
-                         ("nope", variant.Boolean), ("alpha", variant.enum_of(["x", "y"]))]:
+    for text, lvtype in [("0xZZ", lv_variant.I32), ("1+2", lv_variant.I32),
+                         ("nope", lv_variant.Boolean), ("alpha", lv_variant.enum_of(["x", "y"]))]:
         with pytest.raises(ArgumentFormatError):
             api_string.convert_api_string_arguments_to_data(text, lvtype)
 
@@ -407,16 +408,24 @@ def test_divergences_are_documented_and_known():
 
 def test_empty_string_cases_follow_the_upstream_document():
     """空串按上游文档取原型值（LabVIEW 实测返回类型默认值，见 FORMAT_DIVERGENCES）。"""
-    assert api_string.convert_api_string_arguments_to_data("", variant.I32, prototype=7) == 7
-    assert api_string.convert_api_string_arguments_to_data("", variant.Boolean, prototype=True) is True
-    assert api_string.convert_api_string_arguments_to_data("", variant.DBL, prototype=2.5) == 2.5
-    assert api_string.convert_api_string_arguments_to_data("", variant.array_of(variant.I32),
+    assert api_string.convert_api_string_arguments_to_data("", lv_variant.I32, prototype=7) == 7
+    assert api_string.convert_api_string_arguments_to_data("", lv_variant.Boolean, prototype=True) is True
+    assert api_string.convert_api_string_arguments_to_data("", lv_variant.DBL, prototype=2.5) == 2.5
+    assert api_string.convert_api_string_arguments_to_data("", lv_variant.array_of(lv_variant.I32),
                                                            prototype=[9]) == [9]
 
 
 def test_unparsable_text_is_rejected():
     """无法解析的标量文本抛错（LabVIEW 实测返回 0 且不报错，见 FORMAT_DIVERGENCES）。"""
     with pytest.raises(ArgumentFormatError):
-        api_string.convert_api_string_arguments_to_data("D", variant.I32)
+        api_string.convert_api_string_arguments_to_data("D", lv_variant.I32)
     with pytest.raises(ArgumentFormatError):
-        api_string.convert_api_string_arguments_to_data("nope", variant.Boolean)
+        api_string.convert_api_string_arguments_to_data("nope", lv_variant.Boolean)
+
+
+def test_entry_module_is_a_file_and_exposes_the_documented_paths():
+    """打包方式入口是模块文件，并转出 `docs/python-api.md` 列出的类型模块。"""
+    assert not hasattr(api_string, "__path__")
+    for name in ("array", "boolean", "cluster", "complex", "convert", "enum",
+                 "floating", "integer", "string", "timestamp", "waveform"):
+        assert inspect.ismodule(getattr(api_string, name))

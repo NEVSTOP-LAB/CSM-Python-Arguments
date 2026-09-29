@@ -11,7 +11,7 @@
 
 import typing
 
-from csm.arguments import variant as v
+from csm.arguments import lv_variant as v
 from csm.arguments import datatypes as dt
 
 
@@ -86,7 +86,7 @@ def built_in_cases():
     for index, text in enumerate(_FLOAT_TEXTS):
         cases.append(_case("dbl_%02d" % index, v.DBL, 0.0, "double", "0", text))
     for index, text in enumerate(_TIMESTAMP_TEXTS):
-        cases.append(_case("ts_%02d" % index, v.TimestampType, dt.Timestamp(0, 0),
+        cases.append(_case("ts_%02d" % index, v.TimestampType, dt.LVTimestamp(0, 0),
                            "timestamp", "0", text))
     for index, text in enumerate(_ENUM_TEXTS):
         cases.append(_case("enum_%02d" % index, _ENUM_TYPE, 0, _ENUM_LV_TYPE, "0", text))
@@ -109,7 +109,7 @@ def built_in_cases():
     cases.append(_case("error_00",
                        v.cluster_of([("status", v.Boolean), ("code", v.I32),
                                      ("source", v.String)]),
-                       dt.Error(False, 0, "x"),
+                       dt.LVError(False, 0, "x"),
                        "cluster{bool.status,int32.code,string.source}", "[false,0,x]",
                        "status:TRUE;code:-1;source:boom"))
     return cases
@@ -132,7 +132,7 @@ EMPTY_CASES = [
     _case("empty_array", v.array_of(v.I32), [9], "array{int32}", "[9]", ""),
     _case("empty_cluster", v.cluster_of(_CLUSTER_FIELDS), _CLUSTER_PROTO, _CLUSTER_TYPE,
           _CLUSTER_VALUE, ""),
-    _case("empty_timestamp", v.TimestampType, dt.Timestamp(0, 0), "timestamp", "0", ""),
+    _case("empty_timestamp", v.TimestampType, dt.LVTimestamp(0, 0), "timestamp", "0", ""),
 ]
 
 #: 全部文本用例

@@ -7,64 +7,64 @@ import math
 
 import pytest
 
-from csm.arguments import HexStr, api_string, variant
+from csm.arguments import HexStr, api_string, lv_variant
 from csm.arguments import datatypes as dt
 from csm.arguments.errors import ArgumentFormatError
 
 #: 定长数值类型 -> (样例值, 边界样例值)
 NUMERIC_SAMPLES = [
-    (variant.I8, -1, 127),
-    (variant.I16, 258, -32768),
-    (variant.I32, 1, -2147483648),
-    (variant.I64, 1, -9223372036854775808),
-    (variant.U8, 7, 255),
-    (variant.U16, 258, 65535),
-    (variant.U32, 1, 4294967295),
-    (variant.U64, 1, 18446744073709551615),
-    (variant.SGL, 1.5, -2.25),
-    (variant.DBL, 1.5, -2.25),
-    (variant.CSG, complex(1.5, -2.5), complex(0.0, 1.0)),
-    (variant.CDB, complex(1.5, -2.5), complex(0.0, 1.0)),
+    (lv_variant.I8, -1, 127),
+    (lv_variant.I16, 258, -32768),
+    (lv_variant.I32, 1, -2147483648),
+    (lv_variant.I64, 1, -9223372036854775808),
+    (lv_variant.U8, 7, 255),
+    (lv_variant.U16, 258, 65535),
+    (lv_variant.U32, 1, 4294967295),
+    (lv_variant.U64, 1, 18446744073709551615),
+    (lv_variant.SGL, 1.5, -2.25),
+    (lv_variant.DBL, 1.5, -2.25),
+    (lv_variant.CSG, complex(1.5, -2.5), complex(0.0, 1.0)),
+    (lv_variant.CDB, complex(1.5, -2.5), complex(0.0, 1.0)),
 ]
 
 #: 其余受支持类型 -> (名称, 类型, 样例值)
 OTHER_SAMPLES = [
-    ("Null", variant.Null, None),
-    ("Boolean", variant.Boolean, True),
-    ("String", variant.String, "a,b;c"),
-    ("Path", variant.Path, "C:\\temp\\a.txt"),
-    ("Picture", variant.Picture, "AB"),
-    ("Refnum", variant.Refnum, 3),
-    ("EnumU8", variant.enum_of(["alpha", "beta"], variant.TYPE_ENUM_U8), 1),
-    ("EnumU16", variant.enum_of(["alpha", "beta"], variant.TYPE_ENUM_U16), 1),
-    ("EnumU32", variant.enum_of(["alpha", "beta"], variant.TYPE_ENUM_U32), 1),
-    ("EnumU64", variant.enum_of(["alpha", "beta"], variant.TYPE_ENUM_U64), 1),
-    ("Timestamp", variant.TimestampType, dt.Timestamp(1, 1 << 63)),
-    ("Array", variant.array_of(variant.I32), [1, 2, 3]),
-    ("Array2D", variant.array_of(variant.DBL, 2), [[1.0, 2.0], [3.0, 4.0]]),
-    ("Array3D", variant.array_of(variant.U8, 3), [[[1, 2]], [[3, 4]]]),
-    ("ArrayOfString", variant.array_of(variant.String), ["a", "b"]),
-    ("ArrayOfCluster", variant.array_of(variant.cluster_of([("a", variant.I32)])), [(1,), (2,)]),
-    ("Cluster", variant.cluster_of([("a", variant.U8), ("b", variant.String)]), (1, "x")),
-    ("NestedCluster", variant.cluster_of([("sub", variant.cluster_of([("b", variant.Boolean)]))]),
+    ("Null", lv_variant.Null, None),
+    ("Boolean", lv_variant.Boolean, True),
+    ("String", lv_variant.String, "a,b;c"),
+    ("Path", lv_variant.Path, "C:\\temp\\a.txt"),
+    ("Picture", lv_variant.Picture, "AB"),
+    ("Refnum", lv_variant.Refnum, 3),
+    ("EnumU8", lv_variant.enum_of(["alpha", "beta"], lv_variant.TYPE_ENUM_U8), 1),
+    ("EnumU16", lv_variant.enum_of(["alpha", "beta"], lv_variant.TYPE_ENUM_U16), 1),
+    ("EnumU32", lv_variant.enum_of(["alpha", "beta"], lv_variant.TYPE_ENUM_U32), 1),
+    ("EnumU64", lv_variant.enum_of(["alpha", "beta"], lv_variant.TYPE_ENUM_U64), 1),
+    ("Timestamp", lv_variant.TimestampType, dt.LVTimestamp(1, 1 << 63)),
+    ("Array", lv_variant.array_of(lv_variant.I32), [1, 2, 3]),
+    ("Array2D", lv_variant.array_of(lv_variant.DBL, 2), [[1.0, 2.0], [3.0, 4.0]]),
+    ("Array3D", lv_variant.array_of(lv_variant.U8, 3), [[[1, 2]], [[3, 4]]]),
+    ("ArrayOfString", lv_variant.array_of(lv_variant.String), ["a", "b"]),
+    ("ArrayOfCluster", lv_variant.array_of(lv_variant.cluster_of([("a", lv_variant.I32)])), [(1,), (2,)]),
+    ("Cluster", lv_variant.cluster_of([("a", lv_variant.U8), ("b", lv_variant.String)]), (1, "x")),
+    ("NestedCluster", lv_variant.cluster_of([("sub", lv_variant.cluster_of([("b", lv_variant.Boolean)]))]),
      ((True,),)),
-    ("Error", variant.infer(dt.Error(False, 0, "")), dt.Error(True, -1, "boom")),
-    ("Variant", variant.Variant, dt.EMPTY_VARIANT_BLOB),
-    ("Waveform", variant.waveform_of(), dt.Waveform(t0=dt.Timestamp(1, 0), dt=0.5, Y=[1.0])),
+    ("Error", lv_variant.infer(dt.LVError(False, 0, "")), dt.LVError(True, -1, "boom")),
+    ("Variant", lv_variant.Variant, dt.EMPTY_VARIANT_BLOB),
+    ("Waveform", lv_variant.waveform_of(), dt.LVWaveform(t0=dt.LVTimestamp(1, 0), dt=0.5, Y=[1.0])),
 ]
 
 #: 类型表已识别但不在支持范围内的类型码
 UNSUPPORTED_TYPES = [
-    ("EXT", variant.EXT),
-    ("CXT", variant.CXT),
+    ("EXT", lv_variant.EXT),
+    ("CXT", lv_variant.CXT),
 ]
 
 #: API String 形式与 Python 值不对应、需要专门用例的类型码
 NO_API_STRING_TYPES = (
-    variant.TYPE_VARIANT,   # 变体走 HEXSTR
-    variant.TYPE_NULL,      # 空 variant 无文本形式
-    variant.TYPE_WAVEFORM,  # 波形走专门用例
-    variant.TYPE_REFNUM,    # Refnum 的文本是设备名，与变体中的编号不对应
+    lv_variant.TYPE_VARIANT,   # 变体走 HEXSTR
+    lv_variant.TYPE_NULL,      # 空 variant 无文本形式
+    lv_variant.TYPE_WAVEFORM,  # 波形走专门用例
+    lv_variant.TYPE_REFNUM,    # Refnum 的文本是设备名，与变体中的编号不对应
 )
 
 #: 名里含这些标记的样例没有 API String 形式
@@ -115,14 +115,14 @@ def test_other_api_string_round_trip(name, lvtype, value):
 
 def test_refnum_api_string_is_text():
     """Refnum 的 API String 是设备名文本。"""
-    assert api_string.convert_data_to_api_string_arguments("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
-    assert api_string.convert_api_string_arguments_to_data("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
+    assert api_string.convert_data_to_api_string_arguments("VISA::INSTR", lv_variant.Refnum) == "VISA::INSTR"
+    assert api_string.convert_api_string_arguments_to_data("VISA::INSTR", lv_variant.Refnum) == "VISA::INSTR"
 
 
 def test_waveform_api_string_round_trip():
     """波形经 API String 往返。"""
-    lvtype = variant.waveform_of()
-    original = dt.Waveform(t0=dt.Timestamp(10, 0), dt=0.25, Y=[1.0, 2.0])
+    lvtype = lv_variant.waveform_of()
+    original = dt.LVWaveform(t0=dt.LVTimestamp(10, 0), dt=0.25, Y=[1.0, 2.0])
     decoded = api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(original, lvtype), lvtype, prototype=original)
     assert decoded.dt == original.dt
     assert list(decoded.Y) == [1.0, 2.0]
@@ -149,33 +149,33 @@ def test_unsupported_types_raise(name, lvtype):
 def test_supported_type_codes_are_explicit():
     """受支持类型码清单与样例表一一对应。"""
     assert SUPPORTED_TYPE_CODES == {
-        variant.TYPE_NULL, variant.TYPE_I8, variant.TYPE_I16, variant.TYPE_I32, variant.TYPE_I64,
-        variant.TYPE_U8, variant.TYPE_U16, variant.TYPE_U32, variant.TYPE_U64,
-        variant.TYPE_SGL, variant.TYPE_DBL, variant.TYPE_CSG, variant.TYPE_CDB,
-        variant.TYPE_ENUM_U8, variant.TYPE_ENUM_U16, variant.TYPE_ENUM_U32, variant.TYPE_ENUM_U64,
-        variant.TYPE_BOOLEAN, variant.TYPE_STRING, variant.TYPE_PATH, variant.TYPE_PICTURE,
-        variant.TYPE_ARRAY, variant.TYPE_CLUSTER, variant.TYPE_VARIANT, variant.TYPE_WAVEFORM,
-        variant.TYPE_REFNUM,
+        lv_variant.TYPE_NULL, lv_variant.TYPE_I8, lv_variant.TYPE_I16, lv_variant.TYPE_I32, lv_variant.TYPE_I64,
+        lv_variant.TYPE_U8, lv_variant.TYPE_U16, lv_variant.TYPE_U32, lv_variant.TYPE_U64,
+        lv_variant.TYPE_SGL, lv_variant.TYPE_DBL, lv_variant.TYPE_CSG, lv_variant.TYPE_CDB,
+        lv_variant.TYPE_ENUM_U8, lv_variant.TYPE_ENUM_U16, lv_variant.TYPE_ENUM_U32, lv_variant.TYPE_ENUM_U64,
+        lv_variant.TYPE_BOOLEAN, lv_variant.TYPE_STRING, lv_variant.TYPE_PATH, lv_variant.TYPE_PICTURE,
+        lv_variant.TYPE_ARRAY, lv_variant.TYPE_CLUSTER, lv_variant.TYPE_VARIANT, lv_variant.TYPE_WAVEFORM,
+        lv_variant.TYPE_REFNUM,
     }
 
 
 def test_unsupported_numeric_overflow_rejected():
     """超出类型范围的整数在编码时被拒绝。"""
     with pytest.raises(Exception):
-        HexStr.convert_data_to_hexstr(256, variant.U8)
+        HexStr.convert_data_to_hexstr(256, lv_variant.U8)
 
 
 def test_float_special_values_round_trip():
     """特殊浮点值的 API String 往返。"""
     for value in (math.inf, -math.inf):
-        assert api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(value, variant.DBL), variant.DBL) == value
-    assert math.isnan(api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(float("nan"), variant.DBL),
-                                                                     variant.DBL))
+        assert api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(value, lv_variant.DBL), lv_variant.DBL) == value
+    assert math.isnan(api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(float("nan"), lv_variant.DBL),
+                                                                     lv_variant.DBL))
 
 
 def test_api_string_rejects_bad_text():
     """非法文本一律抛出 `ArgumentFormatError`。"""
-    for text, lvtype in [("0xZZ", variant.I32), ("abc", variant.Boolean),
-                         ("x", variant.enum_of(["a", "b"]))]:
+    for text, lvtype in [("0xZZ", lv_variant.I32), ("abc", lv_variant.Boolean),
+                         ("x", lv_variant.enum_of(["a", "b"]))]:
         with pytest.raises(ArgumentFormatError):
             api_string.convert_api_string_arguments_to_data(text, lvtype)

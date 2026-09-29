@@ -23,13 +23,13 @@ def _case_id(item):
 @pytest.mark.parametrize("fields,expected", samples.ERROR_TO_ARGUMENT)
 def test_encode_matches_labview(fields, expected):
     """编码结果与 `CSM - Convert Error to Argument.vi` 一致。"""
-    assert ErrorStr.convert_error_to_argument(dt.Error(*fields)) == expected
+    assert ErrorStr.convert_error_to_argument(dt.LVError(*fields)) == expected
 
 
 @pytest.mark.parametrize("fields,expected", errstr_samples.ERROR_TO_ARGUMENT)
 def test_encode_matches_labview_detail(fields, expected):
     """编码结果与 `CSM - Convert Error to Argument.vi` 一致（含 code 边界与特殊描述）。"""
-    assert ErrorStr.convert_error_to_argument(dt.Error(*fields)) == expected
+    assert ErrorStr.convert_error_to_argument(dt.LVError(*fields)) == expected
 
 
 @pytest.mark.parametrize("argument,expected", errstr_samples.ARGUMENT_TO_ERROR)
@@ -57,7 +57,7 @@ def test_python_output_is_parsed_by_labview(fields, written, decoded):
     `written` 是 Python 编码器的输出，`decoded` 是 LabVIEW 的实测结果；
     `code` 不为 0 时该结果就是原错误簇。
     """
-    assert ErrorStr.convert_error_to_argument(dt.Error(*fields)) == written
+    assert ErrorStr.convert_error_to_argument(dt.LVError(*fields)) == written
     parsed = ErrorStr.convert_argument_to_error(written)
     assert (parsed.status, parsed.code, parsed.source) == decoded
     if fields[1] != 0:
@@ -83,33 +83,33 @@ def test_decode_round_trip(fields, argument):
 
 def test_decode_empty_is_no_error():
     """空串解码为无错误。"""
-    assert ErrorStr.convert_argument_to_error("") == dt.Error(False, 0, "")
-    assert ErrorStr.convert_argument_to_error("   ") == dt.Error(False, 0, "")
+    assert ErrorStr.convert_argument_to_error("") == dt.LVError(False, 0, "")
+    assert ErrorStr.convert_argument_to_error("   ") == dt.LVError(False, 0, "")
 
 
 def test_decode_without_marker():
     """类型标记可以省略。"""
-    assert ErrorStr.convert_argument_to_error("[Error: -1]plain") == dt.Error(True, -1, "plain")
+    assert ErrorStr.convert_argument_to_error("[Error: -1]plain") == dt.LVError(True, -1, "plain")
 
 
 def test_decode_is_case_insensitive_on_marker():
     """类型标记比较不区分大小写。"""
-    assert ErrorStr.convert_argument_to_error("<ERRSTR>[Warning: 2]w") == dt.Error(False, 2, "w")
+    assert ErrorStr.convert_argument_to_error("<ERRSTR>[Warning: 2]w") == dt.LVError(False, 2, "w")
 
 
 def test_decode_keeps_unparsable_text_as_source():
     """头部不是 `[Kind: code]` 时整段文本作为 source，不报错。"""
     assert ErrorStr.convert_argument_to_error("<HEXSTR>[Error: 1]x") == \
-        dt.Error(True, 0, "<HEXSTR>[Error: 1]x")
-    assert ErrorStr.convert_argument_to_error("plain text") == dt.Error(True, 0, "plain text")
+        dt.LVError(True, 0, "<HEXSTR>[Error: 1]x")
+    assert ErrorStr.convert_argument_to_error("plain text") == dt.LVError(True, 0, "plain text")
     assert ErrorStr.convert_argument_to_error("<ErrStr>xx[Error: 5]y") == \
-        dt.Error(True, 0, "xx[Error: 5]y")
+        dt.LVError(True, 0, "xx[Error: 5]y")
 
 
 def test_encode_decode_round_trip_special_source():
     """含关键字、`%` 与换行的描述可往返。"""
     for source in ["", "plain", "a,b;c", "100%", "line1\r\nline2", "中文描述"]:
-        original = dt.Error(True, -42, source)
+        original = dt.LVError(True, -42, source)
         assert ErrorStr.convert_argument_to_error(ErrorStr.convert_error_to_argument(original)) == original
 
 
@@ -117,11 +117,11 @@ def test_encode_decode_round_trip_special_source():
 def test_encode_rejects_code_outside_i32(code):
     """错误码超出 I32 时被拒绝，编码成功即可解码。"""
     with pytest.raises(ArgumentFormatError):
-        ErrorStr.convert_error_to_argument(dt.Error(True, code, "x"))
+        ErrorStr.convert_error_to_argument(dt.LVError(True, code, "x"))
 
 
 @pytest.mark.parametrize("code", [-2147483648, 2147483647])
 def test_encode_accepts_code_bounds(code):
     """I32 边界内的错误码可编码并解码。"""
-    encoded = ErrorStr.convert_error_to_argument(dt.Error(True, code, "x"))
-    assert ErrorStr.convert_argument_to_error(encoded) == dt.Error(True, code, "x")
+    encoded = ErrorStr.convert_error_to_argument(dt.LVError(True, code, "x"))
+    assert ErrorStr.convert_argument_to_error(encoded) == dt.LVError(True, code, "x")

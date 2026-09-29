@@ -62,17 +62,17 @@ pip install -e .
 
 ```python
 from csm.arguments import ErrorStr, HexStr, SafeStr
-from csm.arguments.datatypes import Error
+from csm.arguments.datatypes import LVError
 
 # SAFESTR：字符串含 CSM 关键字时自动转义并加标记
 SafeStr.make_string_arguments_safe("a,b;c")                  # '<SafeStr>a%2Cb%3Bc'
 SafeStr.revert_arguments_safe_string("<SafeStr>a%2Cb%3Bc")   # 'a,b;c'
 
 # ERRSTR：错误簇与可读参数互转
-ErrorStr.convert_error_to_argument(Error(True, -1, "文件未找到"))
+ErrorStr.convert_error_to_argument(LVError(True, -1, "文件未找到"))
 # '<ErrStr>[Error: -1]文件未找到'
 ErrorStr.convert_argument_to_error("<ErrStr>[Error: -1]文件未找到")
-# Error(status=True, code=-1, source='文件未找到')
+# LVError(status=True, code=-1, source='文件未找到')
 
 # HEXSTR：任意 Python 值 <-> LabVIEW variant 十六进制串
 HexStr.convert_data_to_hexstr([1, 2, 3])
@@ -84,26 +84,26 @@ HexStr.convert_hexstr_to_data(HexStr.convert_data_to_hexstr([1, 2, 3]))
 按类型精确编解码：
 
 ```python
-from csm.arguments import HexStr, variant
-from csm.arguments.datatypes import Error
+from csm.arguments import HexStr, lv_variant
+from csm.arguments.datatypes import LVError
 
-value = Error(True, -1, "src")
-blob_argument = HexStr.convert_data_to_hexstr(value, variant.infer(value))
+value = LVError(True, -1, "src")
+blob_argument = HexStr.convert_data_to_hexstr(value, lv_variant.infer(value))
 value, lvtype, attributes = HexStr.convert_hexstr_to_data(blob_argument, with_type=True)
 ```
 
 CSM API String（无类型标记的纯文本参数）：
 
 ```python
-from csm.arguments import api_string, variant
+from csm.arguments import api_string, lv_variant
 
 api_string.convert_data_to_api_string_arguments([1, 2, 3])                 # '[1,2,3]'
-api_string.convert_data_to_api_string_arguments(1.5, variant.DBL)          # '1.5'
-api_string.convert_data_to_api_string_arguments(1e20, variant.DBL)         # '100E'
-api_string.convert_api_string_arguments_to_data("0x1234", variant.I32)     # 4660
-api_string.convert_api_string_arguments_to_data("1.23k", variant.DBL)      # 1230.0
+api_string.convert_data_to_api_string_arguments(1.5, lv_variant.DBL)       # '1.5'
+api_string.convert_data_to_api_string_arguments(1e20, lv_variant.DBL)      # '100E'
+api_string.convert_api_string_arguments_to_data("0x1234", lv_variant.I32)  # 4660
+api_string.convert_api_string_arguments_to_data("1.23k", lv_variant.DBL)   # 1230.0
 api_string.convert_api_string_arguments_to_data(
-    "beta", variant.enum_of(["alpha", "beta", "gamma"], variant.TYPE_ENUM_U8))
+    "beta", lv_variant.enum_of(["alpha", "beta", "gamma"], lv_variant.TYPE_ENUM_U8))
 # 1
 ```
 
@@ -133,8 +133,8 @@ api_string.convert_api_string_arguments_to_data(
 | 路径 | 职责 |
 | --- | --- |
 | `src/csm/arguments/` | 包实现：`SafeStr`、`ErrorStr`、`HexStr`、`protocol`、`datatypes` |
-| `src/csm/arguments/variant/` | LabVIEW variant 二进制格式编解码 |
-| `src/csm/arguments/api/` | CSM API String 文本编解码 |
+| `src/csm/arguments/lv_variant/` | LabVIEW variant 二进制格式编解码 |
+| `src/csm/arguments/api_string.py` | CSM API String 打包方式入口（各类型实现见 `_api_string/`） |
 | `tests/` | pytest 测试，含 LabVIEW 实测样本回归基线 |
 | `docs/` | 格式说明、接口文档与验证记录 |
 | `labview/` | LabVIEW 验证探针的生成脚本、输入规格与实测记录 |

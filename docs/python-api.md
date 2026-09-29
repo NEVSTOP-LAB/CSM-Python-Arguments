@@ -50,7 +50,36 @@
 | `with_type`（`convert_hexstr_to_data`） | Python 侧补充：VI 的 `Variant` 端子自带类型，Python 值不自带 |
 | `attributes`（`convert_data_to_hexstr`） | Python 侧补充：variant 属性 |
 
-## 顶层模块
+## 数据类型
+
+### `csm.arguments.datatypes`
+
+LabVIEW 值的 Python 表示；簇一律以 NamedTuple 表示，字段名与 LabVIEW 簇元素名一致。
+LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`，见下文。
+
+| 名称 | 字段 |
+| --- | --- |
+| `LVError` | `status: bool`、`code: int`、`source: str` |
+| `LVTimestamp` | `seconds: int`、`fraction: int`（单位 2^-64 秒） |
+| `LVWaveform` | `t0`、`dt`、`Y`、`error`、`attributes` |
+
+辅助函数：`timestamp_of(value)`、`error_of(value)`、`LVTimestamp.to_datetime()`、
+`LVTimestamp.from_datetime(value)`、`LVTimestamp.to_seconds()`。
+
+`EMPTY_VARIANT_BLOB` 是空 variant（20 字节）的字节串。
+
+## 参数编码类型标记
+
+### `csm.arguments.protocol`
+
+| 名称 | 说明 |
+| --- | --- |
+| `SAFESTR` / `ERRSTR` / `HEXSTR` | 类型标记常量 |
+| `argument_type(arguments)` | 提取 `<...>` 中的类型标记，保留大小写 |
+
+## 编解码方式
+
+每种打包方式一节，命名空间即方案名；LabVIEW variant 二进制格式是共用的格式层，列在最后。
 
 ### `csm.arguments.SafeStr`
 
@@ -66,7 +95,7 @@
 | 名称 | 说明 |
 | --- | --- |
 | `convert_error_to_argument(error)` | 错误簇编码为 `<ErrStr>[Error\|Warning: code] source`；`code` 为 0 时返回空串 |
-| `convert_argument_to_error(argument)` | 解码为 `datatypes.Error`；空串返回无错误 |
+| `convert_argument_to_error(argument)` | 解码为 `datatypes.LVError`；空串返回无错误 |
 
 ### `csm.arguments.HexStr`
 
@@ -75,64 +104,10 @@
 | `convert_data_to_hexstr(variant, lvtype=None, attributes=None)` | 编码为 `<HEXSTR>` 加十六进制串 |
 | `convert_hexstr_to_data(hex_string, with_type=False)` | 解码为 Python 值；`with_type` 为 True 时返回 `(值, 类型, 属性)` |
 
-### `csm.arguments.protocol`
+### `csm.arguments.api_string`
 
-| 名称 | 说明 |
-| --- | --- |
-| `SAFESTR` / `ERRSTR` / `HEXSTR` | 类型标记常量 |
-| `argument_type(arguments)` | 提取 `<...>` 中的类型标记，保留大小写 |
-
-### `csm.arguments.datatypes`
-
-| 名称 | 字段 |
-| --- | --- |
-| `Error` | `status: bool`、`code: int`、`source: str` |
-| `Timestamp` | `seconds: int`、`fraction: int`（单位 2^-64 秒） |
-| `Waveform` | `t0`、`dt`、`Y`、`error`、`attributes` |
-
-辅助函数：`timestamp_of(value)`、`error_of(value)`、`Timestamp.to_datetime()`、
-`Timestamp.from_datetime(value)`、`Timestamp.to_seconds()`。
-
-`EMPTY_VARIANT_BLOB` 是空 variant（20 字节）的字节串。
-
-## `csm.arguments.variant`
-
-LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数编解码 API，命名沿用本包约定。
-
-### 类型模型
-
-| 名称 | 说明 |
-| --- | --- |
-| `LVType` 及各子类 | 类型节点；`name` 对应 TD 的名字块 |
-| `Null`、`I8`…`U64`、`SGL`、`DBL`、`CSG`、`CDB` | 定长标量类型单例 |
-| `Boolean`、`String`、`Path`、`Picture`、`Refnum`、`Variant`、`TimestampType` | 其他标量类型单例 |
-| `array_of(element, ndims=1, name=None)` | 数组类型 |
-| `cluster_of(fields, name=None, py_type=None)` | 簇类型；`fields` 为 `(字段名, 类型)` |
-| `enum_of(items, type_code=TYPE_ENUM_U16, name=None)` | 枚举类型 |
-| `waveform_of(element=None, name=None)` | 波形类型 |
-| `infer(value, name=None)` | 按 Python 值推导类型 |
-| `resolve_annotation(annotation)` | 按类型注解推导类型 |
-| `namedtuple_type(field_names)` | 按字段名构造 NamedTuple |
-
-类型码常量以 `TYPE_` 开头（`TYPE_I32`、`TYPE_ENUM_U8`、`TYPE_WAVEFORM` 等）。
-
-### 编解码
-
-| 名称 | 说明 |
-| --- | --- |
-| `build_blob(value, lvtype=None, attributes=None)` | 编码为完整 variant blob |
-| `parse_blob(data, offset=0)` | 解析为 `Variant(类型, 数据区, 偏移, 属性, 长度)` |
-| `decode_blob(data, offset=0)` | 解析并解码，返回 `(值, 类型, 属性)` |
-| `encode_variant(value, lvtype=None)` | `build_blob` 的别名 |
-| `split_blob(data)` | 取出根类型与数据区 |
-| `blob_size(data, offset)` | 量出一个 blob 的字节数 |
-| `build_td(lvtype, record=False)` / `parse_td(data, offset, record=False)` | 类型描述符编解码 |
-| `build_record_table(lvtype)` | 生成 blob 记录表 |
-| `td_words(lvtype)` / `words_to_bytes(words)` | TD 与 LabVIEW `type string`（I16 数组）互转 |
-| `encode_data(lvtype, value)` / `decode_data(lvtype, data, offset=0)` | 数据区编解码 |
-| `path_components(text)` / `components_to_path(components)` | 路径文本与 LabVIEW 路径分量互转 |
-
-## `csm.arguments.api_string`
+打包方式入口文件：pack 级两个函数定义在此；按类型分派的实现在私有包 `_api_string/`，
+下表模块与函数由入口文件转出。
 
 | 模块 | 说明 |
 | --- | --- |
@@ -154,6 +129,44 @@ LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数�
 | --- | --- |
 | `convert_data_to_api_string_arguments(data, lvtype=None)` | 按类型编码；省略类型时按 `data` 推导 |
 | `convert_api_string_arguments_to_data(string, lvtype=None, prototype=None)` | 按类型解码；`lvtype` 可以是 `LVType`、类型注解或原型值，`prototype` 提供空串与缺失元素的取值 |
+
+### `csm.arguments.lv_variant`
+
+LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数编解码 API，命名沿用本包约定；
+`HexStr` 与 `api_string` 的变体值都按它编解码。
+
+#### 类型模型
+
+| 名称 | 说明 |
+| --- | --- |
+| `LVType` 及各子类 | 类型节点；`name` 对应 TD 的名字块 |
+| `Null`、`I8`…`U64`、`SGL`、`DBL`、`CSG`、`CDB` | 定长标量类型单例 |
+| `Boolean`、`String`、`Path`、`Picture`、`Refnum`、`Variant`、`TimestampType` | 其他标量类型单例 |
+| `array_of(element, ndims=1, name=None)` | 数组类型 |
+| `cluster_of(fields, name=None, py_type=None)` | 簇类型；`fields` 为 `(字段名, 类型)` |
+| `enum_of(items, type_code=TYPE_ENUM_U16, name=None)` | 枚举类型 |
+| `waveform_of(element=None, name=None)` | 波形类型 |
+| `infer(value, name=None)` | 按 Python 值推导类型 |
+| `resolve_annotation(annotation)` | 按类型注解推导类型 |
+| `namedtuple_type(field_names)` | 按字段名构造 NamedTuple |
+
+类型码常量以 `TYPE_` 开头（`TYPE_I32`、`TYPE_ENUM_U8`、`TYPE_WAVEFORM` 等）。
+
+#### 编解码
+
+| 名称 | 说明 |
+| --- | --- |
+| `build_blob(value, lvtype=None, attributes=None)` | 编码为完整 variant blob |
+| `parse_blob(data, offset=0)` | 解析为 `Variant(类型, 数据区, 偏移, 属性, 长度)` |
+| `decode_blob(data, offset=0)` | 解析并解码，返回 `(值, 类型, 属性)` |
+| `encode_variant(value, lvtype=None)` | `build_blob` 的别名 |
+| `split_blob(data)` | 取出根类型与数据区 |
+| `blob_size(data, offset)` | 量出一个 blob 的字节数 |
+| `build_td(lvtype, record=False)` / `parse_td(data, offset, record=False)` | 类型描述符编解码 |
+| `build_record_table(lvtype)` | 生成 blob 记录表 |
+| `td_words(lvtype)` / `words_to_bytes(words)` | TD 与 LabVIEW `type string`（I16 数组）互转 |
+| `encode_data(lvtype, value)` / `decode_data(lvtype, data, offset=0)` | 数据区编解码 |
+| `path_components(text)` / `components_to_path(components)` | 路径文本与 LabVIEW 路径分量互转 |
 
 ## 异常
 

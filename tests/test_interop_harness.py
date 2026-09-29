@@ -17,15 +17,15 @@ import labview_errstr_samples as errstr_samples         # noqa: E402
 import labview_hexstr_samples as hexstr_samples         # noqa: E402
 import labview_safestr_samples as safestr_samples       # noqa: E402
 import py_harness as harness                            # noqa: E402
-from csm.arguments import variant                       # noqa: E402
+from csm.arguments import lv_variant                       # noqa: E402
 
 # 分组：打包方式 × 方向
 #   方向 A：LabVIEW 数据 + 编码函数 → Python 解码 → 与声明的 Python 侧数据比对
 #   方向 B：Python 数据 + 编码函数 → LabVIEW 解码 → 与声明的 LabVIEW 侧数据比对
 # 每个用例单独判定，判定文案由 `labview/py_harness.py` 给出。
 
-_ERRSTR_TYPE = variant.cluster_of([("status", variant.Boolean), ("code", variant.I32),
-                                   ("source", variant.String)])
+_ERRSTR_TYPE = lv_variant.cluster_of([("status", lv_variant.Boolean), ("code", lv_variant.I32),
+                                   ("source", lv_variant.String)])
 
 
 def _case_ids(packing, cases):
@@ -52,8 +52,8 @@ def _labview_blob(packing, key, case):
     if case.labview_blob is not None:
         return bytes.fromhex(case.labview_blob)
     if packing == "safestr":
-        return variant.build_blob(case.after_labview, variant.String)
-    return variant.build_blob(case.after_labview, _ERRSTR_TYPE)
+        return lv_variant.build_blob(case.after_labview, lv_variant.String)
+    return lv_variant.build_blob(case.after_labview, _ERRSTR_TYPE)
 
 
 def _expected(case, verdict, divergences):

@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(_ROOT, "src"))
 sys.path.insert(0, os.path.join(_ROOT, "tests"))
 
 from csm.arguments import ErrorStr, HexStr, SafeStr, api_string            # noqa: E402
-from csm.arguments.datatypes import Error                            # noqa: E402
+from csm.arguments.datatypes import LVError                            # noqa: E402
 from csm.arguments.errors import ArgumentFormatError                 # noqa: E402
 import labview_api_string_cases as api_cases                                # noqa: E402
 import labview_type_cases as variant_cases                        # noqa: E402
@@ -98,7 +98,7 @@ def errstr_cases():
         if not case["key"].startswith("err_"):
             continue
         status, code, source = cluster_fields(case)
-        argument = ErrorStr.convert_error_to_argument(Error(status, code, source))
+        argument = ErrorStr.convert_error_to_argument(LVError(status, code, source))
         cases.append({
             "key": "py_err_%s" % case["key"][len("err_"):],
             "target": ERROR_TARGET,

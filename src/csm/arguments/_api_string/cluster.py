@@ -11,7 +11,7 @@
 
 from .. import datatypes
 from ..errors import ArgumentFormatError
-from ..variant import lvtype as _lv
+from ..lv_variant import lvtype as _lv
 
 
 def _convert():
@@ -77,8 +77,8 @@ def _default_value(lvtype):
         return datatypes.EMPTY_VARIANT_BLOB
     if code == _lv.TYPE_WAVEFORM:
         if lvtype.sub_type == _lv.SUBTYPE_TIMESTAMP:
-            return datatypes.Timestamp()
-        return datatypes.Waveform()
+            return datatypes.LVTimestamp()
+        return datatypes.LVWaveform()
     if code in (_lv.TYPE_STRING, _lv.TYPE_PATH, _lv.TYPE_PICTURE):
         return ""
     if code in (_lv.TYPE_SGL, _lv.TYPE_DBL, _lv.TYPE_EXT):

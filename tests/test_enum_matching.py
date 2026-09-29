@@ -16,7 +16,7 @@ import pytest
 
 from csm.arguments.api_string import enum as enum_codec
 from csm.arguments.errors import ArgumentFormatError
-from csm.arguments.variant import blob as blob_codec
+from csm.arguments.lv_variant import blob as blob_codec
 
 from labview_api_string_samples import ENUM_MATCH_BLOBS, ENUM_MATCH_CASES, ENUM_MATCH_ITEMS
 

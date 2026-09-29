@@ -7,7 +7,7 @@
     csm.arguments.HexStr      variant 二进制参数（HEXSTR）
     csm.arguments.protocol    参数编码类型标记
     csm.arguments.datatypes   LabVIEW 数据类型的 Python 表示
-    csm.arguments.variant     variant 二进制格式编解码
+    csm.arguments.lv_variant  variant 二进制格式编解码
     csm.arguments.api_string  CSM API String 文本编解码
 
 编解码函数按 LabVIEW VI 命名，一一对应：
@@ -29,21 +29,21 @@
 示例::
 
     from csm.arguments import ErrorStr, HexStr, SafeStr
-    from csm.arguments.datatypes import Error
+    from csm.arguments.datatypes import LVError
 
-    ErrorStr.convert_error_to_argument(Error(True, -1, "文件未找到"))
+    ErrorStr.convert_error_to_argument(LVError(True, -1, "文件未找到"))
     HexStr.convert_data_to_hexstr([1, 2, 3])
     SafeStr.make_string_arguments_safe("a,b;c")
 """
 
-from . import ErrorStr, HexStr, SafeStr, api_string, datatypes, protocol, variant
+from . import ErrorStr, HexStr, SafeStr, api_string, datatypes, protocol, lv_variant
 from .ErrorStr import convert_argument_to_error, convert_error_to_argument
 from .HexStr import convert_data_to_hexstr, convert_hexstr_to_data
 from .SafeStr import make_string_arguments_safe, revert_arguments_safe_string
 from .errors import ArgumentFormatError
 
 __all__ = [
-    "datatypes", "protocol", "variant", "api_string",
+    "datatypes", "protocol", "lv_variant", "api_string",
     "SafeStr", "ErrorStr", "HexStr",
     "ArgumentFormatError",
     "make_string_arguments_safe", "revert_arguments_safe_string",

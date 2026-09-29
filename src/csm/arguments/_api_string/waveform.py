@@ -1,18 +1,18 @@
 """Waveform 的 API String 文本编解码。
 
 LabVIEW 波形是簇 `{t0, dt, Y, error, attributes}`。本模块在 `lvtype` 为波形类型时构造等价簇，
-复用簇编解码，并返回 `datatypes.Waveform`。`attributes` 是变体 blob，没有 API String 形式，
+复用簇编解码，并返回 `datatypes.LVWaveform`。`attributes` 是变体 blob，没有 API String 形式，
 不写入文本，解码时沿用原型值。
 """
 
 from .. import datatypes
-from ..variant import lvtype as _lv
+from ..lv_variant import lvtype as _lv
 from . import cluster
 
 #: 错误簇类型 `{status, code, source}`
 ERROR_TYPE = _lv.LVCluster(
     [("status", _lv.Boolean), ("code", _lv.I32), ("source", _lv.String)],
-    py_type=datatypes.Error,
+    py_type=datatypes.LVError,
 )
 
 
@@ -29,7 +29,7 @@ def cluster_type_for(lvtype, with_attributes=False):
     Returns
     -------
     LVCluster
-        `py_type` 为 `datatypes.Waveform` 的簇类型。
+        `py_type` 为 `datatypes.LVWaveform` 的簇类型。
     """
     element = getattr(lvtype, "element", None) or _lv.DBL
     fields = [
@@ -40,7 +40,7 @@ def cluster_type_for(lvtype, with_attributes=False):
     ]
     if with_attributes:
         fields.append(("attributes", _lv.Variant))
-    return _lv.LVCluster(fields, py_type=datatypes.Waveform)
+    return _lv.LVCluster(fields, py_type=datatypes.LVWaveform)
 
 
 def data_to_api_string(data, lvtype):
@@ -48,7 +48,7 @@ def data_to_api_string(data, lvtype):
 
     Parameters
     ----------
-    data : datatypes.Waveform or cluster data
+    data : datatypes.LVWaveform or cluster data
         待编码的波形值。
     lvtype : LVWaveform
         波形类型。
@@ -75,13 +75,13 @@ def api_string_to_data(string, lvtype, prototype=None):
         待解码的文本；空串返回 `prototype`，未给出的元素取原型值。
     lvtype : LVWaveform
         波形类型。
-    prototype : datatypes.Waveform, optional
+    prototype : datatypes.LVWaveform, optional
         原型波形值，提供 `attributes` 等未在文本中出现的元素。
 
     Returns
     -------
-    datatypes.Waveform
-        `t0` 为 `datatypes.Timestamp`；`attributes` 取自原型。
+    datatypes.LVWaveform
+        `t0` 为 `datatypes.LVTimestamp`；`attributes` 取自原型。
 
     Raises
     ------
