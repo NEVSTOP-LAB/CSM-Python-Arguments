@@ -20,7 +20,7 @@ FRACTION_PER_SECOND = 1 << 64
 SECONDS_LIMIT = 1 << 63
 
 
-class Error(typing.NamedTuple):
+class LVError(typing.NamedTuple):
     """LabVIEW 错误簇 `{status: Boolean, code: I32, source: String}`。"""
 
     status: bool = False
@@ -40,7 +40,7 @@ class Error(typing.NamedTuple):
         return cls(bool(status), int(code), source)
 
 
-class Timestamp(typing.NamedTuple):
+class LVTimestamp(typing.NamedTuple):
     """LabVIEW 时间戳。
 
     数据为 128 位定长：`seconds` 为 1904-01-01T00:00:00Z 起算的秒数，
@@ -85,13 +85,13 @@ class Timestamp(typing.NamedTuple):
 EMPTY_VARIANT_BLOB = bytes.fromhex("26008000" "00000001" "00040000" "00010000" "00000000")
 
 
-class Waveform(typing.NamedTuple):
+class LVWaveform(typing.NamedTuple):
     """LabVIEW 波形簇 `{t0, dt, Y, error, attributes}`。"""
 
-    t0: typing.Any = Timestamp()
+    t0: typing.Any = LVTimestamp()
     dt: float = 0.0
     Y: typing.Any = ()
-    error: typing.Any = Error()
+    error: typing.Any = LVError()
     attributes: typing.Any = EMPTY_VARIANT_BLOB
 
 
@@ -101,10 +101,10 @@ EMPTY_WAVEFORM_ATTRIBUTES = EMPTY_VARIANT_BLOB
 
 def timestamp_of(value):
     """接受 `Timestamp`、`datetime`、`int`/`float` 秒数，统一为 `Timestamp`。"""
-    if isinstance(value, Timestamp):
+    if isinstance(value, LVTimestamp):
         return value
     if isinstance(value, datetime.datetime):
-        return Timestamp.from_datetime(value)
+        return LVTimestamp.from_datetime(value)
     if isinstance(value, (int, float)):
         if isinstance(value, float) and not math.isfinite(value):
             raise ArgumentFormatError("时间戳秒数 %r 不是有限值" % (value,))
@@ -115,26 +115,26 @@ def timestamp_of(value):
         if fraction >= FRACTION_PER_SECOND:
             seconds += 1
             fraction -= FRACTION_PER_SECOND
-        return Timestamp(seconds, fraction)
+        return LVTimestamp(seconds, fraction)
     raise ArgumentFormatError("无法把 %s 转换为时间戳" % type(value).__name__)
 
 
 def error_of(value):
     """接受 `Error`、`dict`、序列或 `None`，统一为 `Error`。"""
-    if isinstance(value, Error):
+    if isinstance(value, LVError):
         return value
     if value is None:
-        return Error()
+        return LVError()
     if isinstance(value, dict):
-        return Error(bool(value.get("status", False)), int(value.get("code", 0)),
-                     str(value.get("source", "")))
+        return LVError(bool(value.get("status", False)), int(value.get("code", 0)),
+                       str(value.get("source", "")))
     if isinstance(value, (list, tuple)) and len(value) >= 3:
-        return Error(bool(value[0]), int(value[1]), str(value[2]))
+        return LVError(bool(value[0]), int(value[1]), str(value[2]))
     raise ArgumentFormatError("无法把 %s 转换为错误簇" % type(value).__name__)
 
 
 __all__ = [
-    "Error", "Timestamp", "Waveform", "EPOCH_1904", "FRACTION_PER_SECOND",
+    "LVError", "LVTimestamp", "LVWaveform", "EPOCH_1904", "FRACTION_PER_SECOND",
     "EMPTY_VARIANT_BLOB", "EMPTY_WAVEFORM_ATTRIBUTES", "SECONDS_LIMIT",
     "timestamp_of", "error_of",
 ]

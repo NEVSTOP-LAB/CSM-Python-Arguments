@@ -702,13 +702,13 @@ def _infer(value):
         return DEFAULT_COMPLEX
     if isinstance(value, str):
         return DEFAULT_STRING
-    if isinstance(value, datatypes.Timestamp):
+    if isinstance(value, datatypes.LVTimestamp):
         return TimestampType
     if isinstance(value, _datetime.datetime):
         return TimestampType
     if isinstance(value, (bytes, bytearray)):
         return Variant
-    if isinstance(value, datatypes.Waveform):
+    if isinstance(value, datatypes.LVWaveform):
         return LVWaveform(_infer(value.Y[0]) if value.Y else DBL)
     if hasattr(value, "_fields"):
         annotations = getattr(type(value), "__annotations__", {}) or {}

@@ -8,10 +8,10 @@ import datetime
 import pytest
 
 import labview_samples as samples
-from csm.arguments import HexStr, api_string, variant
+from csm.arguments import HexStr, api_string, lv_variant
 from csm.arguments.api_string import floating, timestamp
 from csm.arguments.errors import ArgumentFormatError
-from csm.arguments.variant import bounds
+from csm.arguments.lv_variant import bounds
 
 
 def _nested_empty_arrays(levels):
@@ -33,20 +33,20 @@ def _nested_empty_arrays(levels):
 def test_record_chain_depth_is_limited():
     """记录表链接出的类型嵌套超过上限时被拒绝，不递归到栈溢出。"""
     with pytest.raises(ArgumentFormatError):
-        variant.parse_blob(_nested_empty_arrays(bounds.MAX_NESTING + 8))
+        lv_variant.parse_blob(_nested_empty_arrays(bounds.MAX_NESTING + 8))
 
 
 def test_record_chain_within_limit_is_accepted():
     """上限以内的记录表链接正常解析。"""
-    parsed = variant.parse_blob(_nested_empty_arrays(3))
-    assert parsed.lvtype.type_code == variant.TYPE_ARRAY
+    parsed = lv_variant.parse_blob(_nested_empty_arrays(3))
+    assert parsed.lvtype.type_code == lv_variant.TYPE_ARRAY
     assert parsed.lvtype.ndims == 1
 
 
 def test_deeply_nested_variant_records_rejected_by_size():
     """`blob_size` 走同一条链接路径，同样拒绝过深的记录表。"""
     with pytest.raises(ArgumentFormatError):
-        variant.blob_size(_nested_empty_arrays(bounds.MAX_NESTING + 8), 0)
+        lv_variant.blob_size(_nested_empty_arrays(bounds.MAX_NESTING + 8), 0)
 
 
 # ---------------------------------------------------------------------------
@@ -56,30 +56,30 @@ def test_deeply_nested_variant_records_rejected_by_size():
 
 def test_api_string_rejects_ragged_array():
     """非矩形值不生成 API String，与二进制编码一致。"""
-    two = variant.array_of(variant.I32, 2)
+    two = lv_variant.array_of(lv_variant.I32, 2)
     with pytest.raises(ArgumentFormatError):
         api_string.convert_data_to_api_string_arguments([[1, 2], [3]], two)
 
 
 def test_api_string_rejects_insufficient_nesting():
     """嵌套层数不足声明维数时被拒绝。"""
-    two = variant.array_of(variant.I32, 2)
+    two = lv_variant.array_of(lv_variant.I32, 2)
     with pytest.raises(ArgumentFormatError):
         api_string.convert_data_to_api_string_arguments([1, 2, 3], two)
 
 
 def test_api_string_rejects_over_nesting():
     """嵌套层数超过声明维数时被拒绝。"""
-    one = variant.array_of(variant.I32)
+    one = lv_variant.array_of(lv_variant.I32)
     with pytest.raises(ArgumentFormatError):
         api_string.convert_data_to_api_string_arguments([[1, 2]], one)
 
 
 def test_api_string_rectangular_arrays_still_work():
     """矩形数组不受影响。"""
-    two = variant.array_of(variant.I32, 2)
+    two = lv_variant.array_of(lv_variant.I32, 2)
     assert api_string.convert_data_to_api_string_arguments([[1, 2], [3, 4]], two) == "[1,2;3,4]"
-    assert api_string.convert_data_to_api_string_arguments([1, 2, 3], variant.array_of(variant.I32)) == \
+    assert api_string.convert_data_to_api_string_arguments([1, 2, 3], lv_variant.array_of(lv_variant.I32)) == \
         "[1,2,3]"
 
 
@@ -105,7 +105,7 @@ def test_float_inside_si_range_keeps_engineering_form(value, expected):
 def test_float_small_value_survives_hexstr():
     """极小浮点经 HEXSTR 往返不变成 0。"""
     assert HexStr.convert_hexstr_to_data(
-        HexStr.convert_data_to_hexstr(1e-40, variant.DBL)) == 1e-40
+        HexStr.convert_data_to_hexstr(1e-40, lv_variant.DBL)) == 1e-40
 
 
 # ---------------------------------------------------------------------------
@@ -150,53 +150,53 @@ def test_timestamp_valid_offsets_still_work():
 
 def _roots_offset(blob):
     """返回 blob 中 `n_roots` 字段的偏移。"""
-    return variant.parse_blob(blob).data_offset - 4
+    return lv_variant.parse_blob(blob).data_offset - 4
 
 
 def test_blob_rejects_root_count():
     """`n_roots` 不为 1 时被拒绝。"""
-    blob = bytearray(variant.build_blob(1, variant.I32))
+    blob = bytearray(lv_variant.build_blob(1, lv_variant.I32))
     offset = _roots_offset(bytes(blob))
     blob[offset:offset + 2] = b"\x00\x02"
     with pytest.raises(ArgumentFormatError):
-        variant.parse_blob(bytes(blob))
+        lv_variant.parse_blob(bytes(blob))
 
 
 def test_blob_rejects_link_count():
     """`n_links` 与记录数不匹配时被拒绝。"""
-    blob = bytearray(variant.build_blob(1, variant.I32))
+    blob = bytearray(lv_variant.build_blob(1, lv_variant.I32))
     offset = _roots_offset(bytes(blob))
     blob[offset + 2:offset + 4] = b"\x00\x05"
     with pytest.raises(ArgumentFormatError):
-        variant.parse_blob(bytes(blob))
+        lv_variant.parse_blob(bytes(blob))
 
 
 def test_blob_size_validates_cookie():
     """`blob_size` 校验 cookie，嵌套 blob 的 cookie 被改写时能被发现。"""
-    inner = variant.build_blob(1, variant.I32)
-    outer = variant.build_blob(inner, variant.Variant)
-    offset = variant.parse_blob(outer).data_offset
+    inner = lv_variant.build_blob(1, lv_variant.I32)
+    outer = lv_variant.build_blob(inner, lv_variant.Variant)
+    offset = lv_variant.parse_blob(outer).data_offset
     broken = bytearray(outer)
     broken[offset:offset + 4] = b"\x00\x00\x00\x00"
     with pytest.raises(ArgumentFormatError):
-        variant.blob_size(bytes(broken), 0)
+        lv_variant.blob_size(bytes(broken), 0)
     with pytest.raises(ArgumentFormatError):
-        variant.parse_blob(bytes(broken))
+        lv_variant.parse_blob(bytes(broken))
 
 
 def test_blob_size_validates_roots_links():
     """`blob_size` 校验 `n_roots` / `n_links`。"""
-    blob = bytearray(variant.build_blob(1, variant.I32))
+    blob = bytearray(lv_variant.build_blob(1, lv_variant.I32))
     offset = _roots_offset(bytes(blob))
     blob[offset:offset + 2] = b"\x00\x03"
     with pytest.raises(ArgumentFormatError):
-        variant.blob_size(bytes(blob), 0)
+        lv_variant.blob_size(bytes(blob), 0)
 
 
 def test_valid_blob_metadata_is_accepted():
     """合法 blob 的头部不变量通过。"""
     for sample in samples.SAMPLES:
-        parsed = variant.parse_blob(sample["blob"])
+        parsed = lv_variant.parse_blob(sample["blob"])
         assert parsed.size == len(sample["blob"])
 
 
@@ -213,28 +213,28 @@ def test_valid_blob_metadata_is_accepted():
 ])
 def test_infer_nested_array_dimensions(value, ndims):
     """任意深度的嵌套都推导为对应维数的数组，元素类型是最内层标量。"""
-    lvtype = variant.infer(value)
+    lvtype = lv_variant.infer(value)
     assert lvtype.ndims == ndims
-    assert not isinstance(lvtype.element, variant.LVArray)
+    assert not isinstance(lvtype.element, lv_variant.LVArray)
 
 
 def test_infer_empty_nested_array():
     """空值仍推导为一维空数组。"""
-    assert variant.infer([]).ndims == 1
-    assert variant.infer([[], []]).ndims == 2
+    assert lv_variant.infer([]).ndims == 1
+    assert lv_variant.infer([[], []]).ndims == 2
 
 
 def test_infer_rejects_ragged_value():
     """非矩形的值在推导阶段就被拒绝。"""
     with pytest.raises(ArgumentFormatError):
-        variant.infer([[1, 2], [3]])
+        lv_variant.infer([[1, 2], [3]])
 
 
 def test_inferred_3d_array_round_trip():
     """推导出的三维数组类型可正常编解码。"""
     value = [[[1, 2]], [[3, 4]]]
-    lvtype = variant.infer(value)
-    assert variant.decode_blob(variant.build_blob(value, lvtype))[0] == value
+    lvtype = lv_variant.infer(value)
+    assert lv_variant.decode_blob(lv_variant.build_blob(value, lvtype))[0] == value
 
 
 # ---------------------------------------------------------------------------
@@ -250,7 +250,7 @@ def _patch_subtype(blob, value):
     cursor = 8
     for _ in range(count):
         size = int.from_bytes(broken[cursor:cursor + 2], "big")
-        if broken[cursor + 3] == variant.TYPE_WAVEFORM:
+        if broken[cursor + 3] == lv_variant.TYPE_WAVEFORM:
             broken[cursor + 4:cursor + 6] = value.to_bytes(2, "big")
             return bytes(broken)
         cursor += size
@@ -263,12 +263,12 @@ def test_unsupported_waveform_subtype_rejected(key, subtype):
     """0x54 的非 0x0003 / 0x0006 子类型被拒绝，而不是被当成波形接受。"""
     blob = _patch_subtype(samples.BY_KEY[key]["blob"], subtype)
     with pytest.raises(ArgumentFormatError):
-        variant.parse_blob(blob)
+        lv_variant.parse_blob(blob)
 
 
 @pytest.mark.parametrize("key", ["wf", "ts"])
 def test_supported_subtypes_still_accepted(key):
     """0x0003 与 0x0006 仍能解析。"""
     sample = samples.BY_KEY[key]
-    assert variant.parse_blob(sample["blob"]).lvtype.sub_type == \
-        (variant.SUBTYPE_WAVEFORM if key == "wf" else variant.SUBTYPE_TIMESTAMP)
+    assert lv_variant.parse_blob(sample["blob"]).lvtype.sub_type == \
+        (lv_variant.SUBTYPE_WAVEFORM if key == "wf" else lv_variant.SUBTYPE_TIMESTAMP)

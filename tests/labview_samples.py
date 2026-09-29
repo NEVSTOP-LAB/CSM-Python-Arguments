@@ -11,7 +11,7 @@
 """
 
 from csm.arguments import datatypes as dt
-from csm.arguments.variant import lvtype as lv
+from csm.arguments.lv_variant import lvtype as lv
 
 #: 探针 VI 输出的十六进制字符串
 SAMPLES = []
@@ -151,7 +151,7 @@ _add("clst", lv.cluster_of([("s", lv.String), ("n", lv.I32)], "kclst"), ('"AB"',
      "001C40500002000A4030FFFFFFFF017300064003016E056B636C7374")
 
 _ERROR_TYPE = lv.cluster_of([("status", lv.Boolean), ("code", lv.I32), ("source", lv.String)], "kerr")
-_add("err", _ERROR_TYPE, dt.Error(True, -1, '"src"'),
+_add("err", _ERROR_TYPE, dt.LVError(True, -1, '"src"'),
      "2600800000000004"
      "000C40210673746174757300"
      "000B40030004636F646500"
@@ -167,13 +167,13 @@ _add("err", _ERROR_TYPE, dt.Error(True, -1, '"src"'),
      "00104030FFFFFFFF06736F7572636500"
      "046B65727200")
 
-_add("ts", lv.TimestampType.named("kts"), dt.Timestamp(0, 0),
+_add("ts", lv.TimestampType.named("kts"), dt.LVTimestamp(0, 0),
      "26008000" "00000001" "000A40540006036B7473" "00010000"
      + "00" * 16 + "00000000",
      "00" * 16,
      "00204054000600160050000400040003000400030004000300040003036B7473")
 
-_T0 = dt.Timestamp(1, 0x8000000000000000)
+_T0 = dt.LVTimestamp(1, 0x8000000000000000)
 #: 空 variant 的 blob，作为波形的 attributes 分量
 _WF_ATTRIBUTES = bytes.fromhex("26008000" "00000001" "00040000" "00010000" "00000000")
 _WF_DATA = bytes.fromhex(
@@ -184,9 +184,9 @@ _WF_DATA = bytes.fromhex(
     "4004000000000000"                   # Y[1] = 2.5
     "000000000000000000"                 # error = {false, 0, ""}
 ) + _WF_ATTRIBUTES
-_add("wf", lv.waveform_of(), dt.Waveform(t0=_T0, dt=0.5, Y=[1.5, 2.5],
-                                        error=dt.Error(False, 0, ""),
-                                        attributes=_WF_ATTRIBUTES),
+_add("wf", lv.waveform_of(), dt.LVWaveform(t0=_T0, dt=0.5, Y=[1.5, 2.5],
+                                          error=dt.LVError(False, 0, ""),
+                                          attributes=_WF_ATTRIBUTES),
      "26008000" "00000001" "000600540003" "00010000" + _WF_DATA.hex().upper() + "00000000",
      _WF_DATA.hex().upper(),
      "008600540003008000500005"

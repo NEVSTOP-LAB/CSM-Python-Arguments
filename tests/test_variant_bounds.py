@@ -12,7 +12,7 @@ import time
 import pytest
 
 import labview_samples as samples
-from csm.arguments import variant as V
+from csm.arguments import lv_variant as V
 from csm.arguments.errors import ArgumentFormatError
 
 COOKIE = "26008000"

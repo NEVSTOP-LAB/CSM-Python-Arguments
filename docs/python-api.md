@@ -66,7 +66,7 @@
 | 名称 | 说明 |
 | --- | --- |
 | `convert_error_to_argument(error)` | 错误簇编码为 `<ErrStr>[Error\|Warning: code] source`；`code` 为 0 时返回空串 |
-| `convert_argument_to_error(argument)` | 解码为 `datatypes.Error`；空串返回无错误 |
+| `convert_argument_to_error(argument)` | 解码为 `datatypes.LVError`；空串返回无错误 |
 
 ### `csm.arguments.HexStr`
 
@@ -86,16 +86,16 @@
 
 | 名称 | 字段 |
 | --- | --- |
-| `Error` | `status: bool`、`code: int`、`source: str` |
-| `Timestamp` | `seconds: int`、`fraction: int`（单位 2^-64 秒） |
-| `Waveform` | `t0`、`dt`、`Y`、`error`、`attributes` |
+| `LVError` | `status: bool`、`code: int`、`source: str` |
+| `LVTimestamp` | `seconds: int`、`fraction: int`（单位 2^-64 秒） |
+| `LVWaveform` | `t0`、`dt`、`Y`、`error`、`attributes` |
 
-辅助函数：`timestamp_of(value)`、`error_of(value)`、`Timestamp.to_datetime()`、
-`Timestamp.from_datetime(value)`、`Timestamp.to_seconds()`。
+辅助函数：`timestamp_of(value)`、`error_of(value)`、`LVTimestamp.to_datetime()`、
+`LVTimestamp.from_datetime(value)`、`LVTimestamp.to_seconds()`。
 
 `EMPTY_VARIANT_BLOB` 是空 variant（20 字节）的字节串。
 
-## `csm.arguments.variant`
+## `csm.arguments.lv_variant`
 
 LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数编解码 API，命名沿用本包约定。
 

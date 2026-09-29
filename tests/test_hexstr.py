@@ -8,7 +8,7 @@ import labview_samples as samples
 import labview_type_cases as type_cases
 from csm.arguments import HexStr, protocol
 from csm.arguments import datatypes as dt
-from csm.arguments import variant as V
+from csm.arguments import lv_variant as V
 from csm.arguments.errors import ArgumentFormatError
 
 # 分组：HEXSTR（variant 内存映像的十六进制参数）
@@ -133,11 +133,11 @@ def test_decode_rejects_non_variant_bytes():
 
 def test_waveform_round_trip():
     """波形经 HEXSTR 往返保持各分量。"""
-    original = dt.Waveform(t0=dt.Timestamp(10, 0), dt=0.5, Y=[1.0, 2.0],
-                           error=dt.Error(True, -5, "bad"), attributes=dt.EMPTY_VARIANT_BLOB)
+    original = dt.LVWaveform(t0=dt.LVTimestamp(10, 0), dt=0.5, Y=[1.0, 2.0],
+                             error=dt.LVError(True, -5, "bad"), attributes=dt.EMPTY_VARIANT_BLOB)
     argument = HexStr.convert_data_to_hexstr(original, V.waveform_of())
     decoded = HexStr.convert_hexstr_to_data(argument)
     assert decoded.t0 == original.t0
     assert decoded.dt == original.dt
     assert list(decoded.Y) == [1.0, 2.0]
-    assert decoded.error == dt.Error(True, -5, "bad")
+    assert decoded.error == dt.LVError(True, -5, "bad")

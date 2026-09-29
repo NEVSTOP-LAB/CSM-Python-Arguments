@@ -4,7 +4,7 @@ import pytest
 
 import labview_samples as samples
 from csm.arguments import datatypes as dt
-from csm.arguments import variant as V
+from csm.arguments import lv_variant as V
 
 
 @pytest.mark.parametrize("sample", samples.SAMPLES, ids=lambda s: s["key"])
@@ -87,11 +87,11 @@ def test_path_components_round_trip():
 
 def test_timestamp_helpers():
     """时间戳与 datetime 互转。"""
-    moment = dt.Timestamp(1, 0x8000000000000000)
+    moment = dt.LVTimestamp(1, 0x8000000000000000)
     assert moment.to_seconds() == 1.5
     assert dt.timestamp_of(1.5) == moment
     assert moment.to_datetime().year == 1904
-    assert dt.Timestamp.from_datetime(moment.to_datetime()).to_seconds() == 1.5
+    assert dt.LVTimestamp.from_datetime(moment.to_datetime()).to_seconds() == 1.5
 
 
 def test_infer_types():
@@ -106,17 +106,17 @@ def test_infer_types():
 
 def test_infer_namedtuple_cluster():
     """NamedTuple 推导为带字段名与字段类型的簇。"""
-    cluster = V.infer(dt.Error(True, -1, "src"))
+    cluster = V.infer(dt.LVError(True, -1, "src"))
     assert [name for name, _ in cluster.fields] == ["status", "code", "source"]
-    assert cluster.py_type is dt.Error
-    blob = V.build_blob(dt.Error(True, -1, "src"))
+    assert cluster.py_type is dt.LVError
+    blob = V.build_blob(dt.LVError(True, -1, "src"))
     value, _lvtype, _attributes = V.decode_blob(blob)
-    assert value == dt.Error(True, -1, "src")
+    assert value == dt.LVError(True, -1, "src")
 
 
 def test_waveform_round_trip():
     """波形值可往返。"""
-    value = dt.Waveform(t0=dt.Timestamp(0, 0), dt=0.25, Y=[1.0, 2.0, 3.0])
+    value = dt.LVWaveform(t0=dt.LVTimestamp(0, 0), dt=0.25, Y=[1.0, 2.0, 3.0])
     blob = V.build_blob(value, V.waveform_of())
     decoded, _lvtype, _attributes = V.decode_blob(blob)
     assert decoded.dt == 0.25

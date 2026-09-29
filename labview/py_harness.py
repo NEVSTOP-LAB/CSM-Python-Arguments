@@ -38,7 +38,7 @@ import labview_safestr_samples as safestr_samples                           # no
 import labview_type_cases as type_cases                                     # noqa: E402
 from csm.arguments import ErrorStr, HexStr, SafeStr, api_string             # noqa: E402
 from csm.arguments import datatypes as dt                                   # noqa: E402
-from csm.arguments.datatypes import Timestamp                               # noqa: E402
+from csm.arguments.datatypes import LVTimestamp                               # noqa: E402
 
 SPECS = os.path.join(_ROOT, "labview", "specs")
 
@@ -159,7 +159,7 @@ def direction_a_cases(packing):
             if not key.startswith("err_"):
                 continue
             fields = spec_source.cluster_fields(item)
-            error = dt.Error(*fields)
+            error = dt.LVError(*fields)
             cases[key] = Case("errstr", key, error,
                               packed=ErrorStr.convert_error_to_argument(error),
                               decoded=(False, 0, "") if fields[1] == 0 else fields)
@@ -196,7 +196,7 @@ def direction_b_cases(packing):
         for item in _spec("errstr_roundtrip.json"):
             key = item["key"]
             source = key[len("py_"):]
-            error = dt.Error(*fields[source])
+            error = dt.LVError(*fields[source])
             cases[key] = Case("errstr", key, error,
                               packed=ErrorStr.convert_error_to_argument(error),
                               after_labview=expected.get(fields[source], fields[source]))
@@ -239,7 +239,7 @@ def _labview_text(value):
 
 def _unwrap(value):
     """把 LabVIEW 侧解出的值转成可比对的形态。"""
-    if isinstance(value, Timestamp):
+    if isinstance(value, LVTimestamp):
         return value.to_datetime()
     if isinstance(value, str):
         return _labview_text(value)
@@ -269,7 +269,7 @@ def _same(expected, actual):
 
 
 def _text(value):
-    if isinstance(value, dt.Error):
+    if isinstance(value, dt.LVError):
         return "(status=%s, code=%s, source=%r)" % (value.status, value.code, value.source)
     return repr(value)
 

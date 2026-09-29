@@ -298,7 +298,7 @@ def _encode_timestamp(value):
 def _decode_timestamp(data, offset):
     seconds = struct.unpack_from(">q", data, offset)[0]
     fraction = struct.unpack_from(">Q", data, offset + 8)[0]
-    return datatypes.Timestamp(seconds, fraction)
+    return datatypes.LVTimestamp(seconds, fraction)
 
 
 def _encode_waveform(lvtype, value, depth=0):
@@ -350,9 +350,9 @@ def _decode_waveform(lvtype, data, offset, depth):
     size = _blob.blob_size(data, offset, depth + 1)
     attributes = data[offset:offset + size]
     offset += size
-    value = datatypes.Waveform(t0=t0, dt=dt, Y=samples,
-                               error=datatypes.Error(status, code, source),
-                               attributes=attributes)
+    value = datatypes.LVWaveform(t0=t0, dt=dt, Y=samples,
+                                 error=datatypes.LVError(status, code, source),
+                                 attributes=attributes)
     return value, offset
 
 

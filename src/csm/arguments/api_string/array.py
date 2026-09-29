@@ -5,7 +5,7 @@
 """
 
 from ..errors import ArgumentFormatError
-from ..variant import lvtype as _lv
+from ..lv_variant import lvtype as _lv
 
 
 def _convert():

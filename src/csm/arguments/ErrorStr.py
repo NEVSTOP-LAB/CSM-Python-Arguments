@@ -48,7 +48,7 @@ def convert_error_to_argument(error):
 
     Parameters
     ----------
-    error : Error or dict or sequence
+    error : LVError or dict or sequence
         错误簇，对应 VI 的 `Error` 端子；字段为 `status`、`code`、`source`。
 
     Returns
@@ -90,19 +90,19 @@ def convert_argument_to_error(argument):
     """
     text = "" if argument is None else str(argument)
     if not text.strip():
-        return datatypes.Error(False, 0, "")
+        return datatypes.LVError(False, 0, "")
     marker, body = _split_argument_type(text)
     upper = marker.upper()
     if upper == SAFESTR.upper():
         reverted = revert_arguments_safe_string(text, force_convert=True)
-        return datatypes.Error(True, 0, reverted.rstrip())
+        return datatypes.LVError(True, 0, reverted.rstrip())
     source = body if upper == ERRSTR.upper() else text
     source = revert_arguments_safe_string(source, force_convert=True).strip()
     match = _PATTERN.match(source)
     if match is None:
-        return datatypes.Error(True, 0, source)
+        return datatypes.LVError(True, 0, source)
     kind, code, description = match.group(1), int(match.group(2)), match.group(3)
-    return datatypes.Error(kind.lower() != "warning", _to_i32(code), description.strip())
+    return datatypes.LVError(kind.lower() != "warning", _to_i32(code), description.strip())
 
 
 __all__ = ["convert_error_to_argument", "convert_argument_to_error"]

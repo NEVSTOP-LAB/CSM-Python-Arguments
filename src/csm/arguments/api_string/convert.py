@@ -22,7 +22,7 @@ import typing
 
 from ..errors import ArgumentFormatError
 from ..protocol import HEXSTR, _split_argument_type, _with_argument_type
-from ..variant import lvtype as _lv
+from ..lv_variant import lvtype as _lv
 from . import array, boolean, cluster, enum, floating, integer, timestamp, waveform
 from . import string as string_codec
 from . import complex as complex_codec
@@ -239,7 +239,7 @@ def convert_data_to_api_string_arguments(data, lvtype=None):
     data : object
         待编码的数据。
     lvtype : LVType, optional
-        数据的 LabVIEW 类型；省略时按 `variant.lvtype.infer` 从数据推导。
+        数据的 LabVIEW 类型；省略时按 `lv_variant.lvtype.infer` 从数据推导。
         该形参对应 VI 的 `data` 端子所携带的变体类型，Python 侧以类型对象显式给出。
 
     Returns
