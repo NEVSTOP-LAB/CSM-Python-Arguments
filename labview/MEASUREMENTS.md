@@ -420,3 +420,33 @@ AIXML 的类型语法没有复数类型，`complex single` / `complex double` / 
 `ArgumentFormatError`，与解析侧其他拒绝路径一致。
 
 完整 blob 记录在 `tests/labview_api_string_samples.py` 的 `ENUM_MATCH_BLOBS`。
+
+## LabVIEW ↔ Python 在线互检
+
+`labview/interop_labview_to_python.vi` 与 `labview/interop_python_to_labview.vi`
+把规格里的每个数据用例单独接成一条链路：LabVIEW 侧做本打包方式的编解码，
+再用 `System Exec.vi` 调 `labview/py_harness.py` 完成判定，判定文案落在
+`<打包方式> <用例键>` 指示器上。
+
+| 方向 | VI | 用例 | 判定 |
+| --- | --- | --- | --- |
+| A：LabVIEW 编码 → Python 解码 | `interop_labview_to_python.vi` | 118 | 113 PASS、5 DIVERGE |
+| B：Python 编码 → LabVIEW 解码 | `interop_python_to_labview.vi` | 125 | 121 PASS、4 DIVERGE |
+
+DIVERGE 与 `py_harness.py` 里登记的差异一致：方向 A 为 `hex_enum_u64`、
+`api_enum_u64`、`api_timestamp`、`api_array_u8_3d`、`api_array_empty`；
+方向 B 为 `py_hex_refnum`、`py_hex_enum_u64`、`py_api_enum_u64`、`py_api_timestamp`。
+
+链路搭通过程中在 LabVIEW 侧测到的事实：
+
+- `System Exec.vi` 不关闭子进程的标准输入。子进程读到 EOF 会一直阻塞，VI 停在
+  `System Exec` 上不再出结果；`py_harness.py` 因此只在 0.5 秒内收一次输入。
+- `Flatten To String` 只压数据区，不带 variant 头。要交给 Python 当 variant 解析，
+  需先用 `To Variant` 包一层（方向 B 的字符串与错误簇输出即如此）。
+- variant 里的字符串按 UTF-8 解字节，而 LabVIEW 写字符串用本机代码页，非 ASCII
+  内容会解成代理转义码点，需按本机代码页拨回文本再比对。
+- `Python Node` 无法用 AIXML 生成：生成器把它的动态端子建成 void，`ValidateAIXML`
+  报 `The type of the source is void. The type of the sink is string.`；NI 的
+  unsupported 列表也包含 Python / C# 互操作封装，因此这里用 `System Exec.vi` 搭桥。
+- 解释器不能用 Microsoft Store 的 `python.exe` 别名：从 `System Exec.vi` 启动的
+  子进程会挂住；互检 VI 的命令常量指向 `.venv\Scripts\python.exe`。
