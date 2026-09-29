@@ -18,12 +18,14 @@ pip install -e .[dev]
 python -m pytest
 ```
 
-测试分两类：
+测试按两类文件组织：
 
 | 文件 | 内容 |
 | --- | --- |
-| `tests/labview_samples.py`、`tests/labview_codec_samples.py`、`tests/labview_api_samples.py` | LabVIEW 实测样本基线，改动前先确认基线本身是否需要更新 |
-| `tests/test_*.py` | 以基线为断言的回归测试 |
+| `tests/test_safestr.py`、`test_errorstr.py`、`test_hexstr.py`、`test_api_string.py` | 按**数据打包方式**分组的回归测试，每个文件里再按数据类型参数化 |
+| `tests/labview_*_samples.py` | 按数据打包方式成套的 LabVIEW 实测基线，改动前先确认基线本身是否需要更新 |
+| `tests/labview_type_cases.py`、`labview_api_string_cases.py` | 用例表：前者是 HEXSTR 与 API String 共用的类型矩阵，后者是 API String 的文本形式 |
+| `tests/test_interop_harness.py` | 在线互检判定逻辑的测试：用实测基线驱动 `labview/py_harness.py`，两个方向逐用例校验 |
 
 新增数据类型或编码方案时，先在 `labview/` 加规格、跑出实测值，再更新基线与测试。
 
@@ -34,10 +36,20 @@ python -m pytest
 ```bash
 python labview/gen_probe.py <spec.json> <out.xml> <vi-name>
 python labview/gen_call_probe.py <spec.json> <out.xml> <vi-name>
+python labview/gen_roundtrip_specs.py <out.json>
+python labview/gen_interop_vies.py labview/probes [<python-exe>]
 ```
+
+最后一个脚本按同一批规格生成 `interop_a.xml` / `interop_b.xml`，对应两张互检 VI：
+每个用例一条链路，LabVIEW 侧做本打包方式的编解码，判定由 `labview/py_harness.py`
+给出。运行方式与实测结果见 `labview/MEASUREMENTS.md` 的「LabVIEW ↔ Python 在线互检」。
 
 生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
 把读回的值与 Python 输出比对。方法与结论见 `docs/labview-verification.md`。
+
+`labview/specs/` 下的 SAFESTR / ERRSTR 输入手工维护；`safestr_roundtrip.json`、
+`errstr_roundtrip.json`、`hexstr_*.json`、`api_*.json` 由 `gen_roundtrip_specs.py` 生成，
+类型表在 `tests/labview_type_cases.py`，API String 文本用例表在 `tests/labview_api_string_cases.py`。
 
 ## 代码约定
 

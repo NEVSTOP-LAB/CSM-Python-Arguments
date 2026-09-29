@@ -23,12 +23,18 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 （`0x19..0x1E`）。CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB；这些类型码可被
 类型表识别，但编码与解码时都给出明确错误——variant 层同样不实现它们，两个方向保持一致。
 
+两个类型可以编解码但无法与 LabVIEW 2026 经 `HEXSTR` 互操作：Refnum（`0x70`，LabVIEW 的
+variant 不能展平 refnum）与 `uint64` 枚举（`0x18`）。实测证据见 `labview/MEASUREMENTS.md`。
+
 ## 解析边界
 
 `HEXSTR` 的载荷来自 LabVIEW，可能是截断的或被人为构造的。解析侧对每一次读取都校验范围、
 长度与计数，越界、负长度、过大的计数、违反后序排列的记录引用、过深的嵌套一律抛
 `ArgumentFormatError`（继承 `ValueError`），不会读到界外，也不会因为声明的计数过大而长时间
 循环。详见 `docs/variant-binary-format.md` 的“解析边界”。
+
+`ERRSTR` 解码与 `CSM - Convert Argument to Error.vi` 一致，不报错：头部 `[Kind: code]`
+缺失或不合法时，整段文本作为 `source`、`code` 取 0、`status` 取 True。
 
 ## 编码边界
 

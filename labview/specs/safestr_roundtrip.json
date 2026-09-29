@@ -1,0 +1,603 @@
+{
+  "description": "SAFESTR / Python 产 → LabVIEW 解：Python 写出的安全串交给 Revert Arguments-Safe String",
+  "cases": [
+    {
+      "key": "py_safe_empty",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": ""
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_plain",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "abc"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_comma",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>a%2Cb%3Bc"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_all_keywords",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>%2D%3E%7C%2D%3E%2D%40%2D%26%3C%2D%2F%2F%3B%2C%3E%3E%3E%3E%3E%3E"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_gt_four",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>%3E%3E%3E%3E"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_gt_two",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>%3E%3E"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_gt_three",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>%3E%3E%3E"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_larrow",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>%3C%2D"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_slash",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>%2F%2F"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_cr",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>a%0Db"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_lf",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>a%0Ab"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>a%0D%0Ab"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_tab",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>a%09b"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_percent",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "100%2541"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_percent_keyword",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>50%25%2D%3E"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_path",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "C:\\temp\\a.txt"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_path_keyword",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>C:\\data%2C1\\a%3Bb.txt"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_tag",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "Tag Name"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_tag_keyword",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>Tag%2D%3EName"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_refnum_visa",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "GPIB0::1::INSTR"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_refnum_ivi",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "TCPIP0::192.168.1.1::INSTR"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_unicode",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>中文%2C测试"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_marker_input",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "<SafeStr>a%252Cb"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_ignore_plain",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "abc"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_ignore_comma",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "a%2Cb%3Bc"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_safe_ignore_percent",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {
+          "name": "Safe Argument String",
+          "type": "string",
+          "value": "100%25"
+        },
+        {
+          "name": "Force Convert (F)",
+          "type": "bool",
+          "value": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Origin Argument String",
+          "type": "string",
+          "flatten": true
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ from csm.arguments.api import enum as enum_codec
 from csm.arguments.errors import ArgumentFormatError
 from csm.arguments.variant import blob as blob_codec
 
-from labview_api_samples import ENUM_MATCH_BLOBS, ENUM_MATCH_CASES, ENUM_MATCH_ITEMS
+from labview_api_string_samples import ENUM_MATCH_BLOBS, ENUM_MATCH_CASES, ENUM_MATCH_ITEMS
 
 
 @pytest.mark.parametrize("text,index", ENUM_MATCH_CASES)

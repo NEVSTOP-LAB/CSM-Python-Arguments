@@ -1,0 +1,221 @@
+{
+  "description": "SAFESTR detail probe: which %XX sequences Revert Arguments-Safe String actually restores",
+  "cases": [
+    {
+      "key": "det_41",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%41"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_41_force",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%41"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "true"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_41_notag",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "%41"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "true"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_7e",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%7E"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_20",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>a%20b"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_80",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%80"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_c3a9",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%C3%A9"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_e4b8ad",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%E4%B8%AD"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_lower_hex",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%2c"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_double_escape",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%252C"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_percent_then_ascii",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%25%41"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_zero_byte",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%00"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%0D%0A"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_backslash",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>a%5Cb"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_mixed",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%2C%E4%B8%AD%3B"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_slash",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%2F%2F"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_gt_chain",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>%3E%3E%3E%3E"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_marker_twice",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR><SAFESTR>abc"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_marker_trailing",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SafeStr>abc<SafeStr>"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_space_marker",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": " <SAFESTR>%2C"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_safe_41",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "%41"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_safe_unicode_pct",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "中%2C文"},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_safe_cr",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "a\\0Db", "literal": true},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "true"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string"}]
+    },
+    {
+      "key": "det_roundtrip_unicode",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SafeStr>中文%2C测试"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string"}]
+    }
+  ]
+}

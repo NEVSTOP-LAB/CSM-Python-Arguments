@@ -177,7 +177,7 @@
 | `[1,2,3]` | array{int32} | [1,2,3] |
 | `beta` | uint8{alpha,beta,gamma} | 索引 1 |
 
-解码结果的完整 blob 记录在 `tests/labview_api_samples.py` 的 `DECODE_BLOBS`。
+解码结果的完整 blob 记录在 `tests/labview_api_string_samples.py` 的 `DECODE_BLOBS`。
 
 ### 整数越界（探针 `probe_integer_range.vi`）
 
@@ -187,6 +187,185 @@
 | String | Type | 输出数据 | error |
 | --- | --- | --- | --- |
 | `256` | uint8 | `00 00 00 00 00 00 01 00` | 无 |
+
+## SAFESTR / ERRSTR 全样本实测
+
+探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_bytes.vi`、
+`probe_safestr_roundtrip.vi`（SAFESTR）与 `probe_errstr.vi`、`probe_errstr_detail.vi`、
+`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、`probe_errstr_ws2.vi`、
+`probe_errstr_bytes.vi`、`probe_errstr_roundtrip.vi`（ERRSTR）由 `gen_call_probe.py`
+与 `gen_roundtrip_specs.py` 生成。实测值固化为 `tests/labview_safestr_samples.py` 与
+`tests/labview_errstr_samples.py`。
+
+换行、制表符样本用 `Flatten To String` 读回字节，避免 XML 传输把 CR 归一为 LF。
+
+### SAFESTR 编码（String / Path / Tag / Refnum 文本）
+
+覆盖关键字各形态、`%`、回车 / 换行 / 制表符、路径、Tag、VISA 与 IVI 资源名、非 ASCII、
+已是安全串的输入，以及 `Ignore Argument Type` 两个取值；结果与实现一致，未发现差异。
+非 ASCII 不被转义（`中文,测试` → `<SafeStr>中文%2C测试`）。
+
+### SAFESTR 还原：回填的是关键字表，不是百分号
+
+| 输入 | 输出 | 结论 |
+| --- | --- | --- |
+| `<SAFESTR>%41` / `%7E` / `%20` / `%80` / `%C3%A9` / `%E4%B8%AD` / `%00` / `%5C` | 原样 | 非关键字序列不还原 |
+| `<SAFESTR>%2c` | `%2c` | 十六进制必须大写 |
+| `<SAFESTR>%252C` | `%2C` | 先换关键字、再换 `%25`，结果不再二次还原 |
+| `<SAFESTR>%25%41` | `%%41` | 同上 |
+| `<SAFESTR>100%25` | `100%` | `%25` → `%` |
+| `<SAFESTR>%0D%0A`（字节读回） | `\r\n` | 回车换行是关键字，正常还原 |
+| `<SAFESTR>a%09b` / `%2F%2F` / `%3E%3E%3E%3E` | `a\tb` / `//` / `>>>>` | 关键字表的 `%Hex` 形式 |
+| `<SAFESTR>%2D%3E%7C%2D%3E…` | `->\|->…` | 长关键字先替换 |
+| `<SAFESTR><SAFESTR>abc` | `<SAFESTR>abc` | 只去开头的一个标记 |
+| `<SafeStr>abc<SafeStr>` | `abc<SafeStr>` | 结尾的标记保留 |
+| ` <SAFESTR>%2C` | 原样 | 标记必须紧邻开头 |
+| `<>abc` | 原样 | 空标记不算标记 |
+| `<HEXSTR>2600` | 原样 | 非 SAFESTR 标记不处理 |
+| `<SAFESTR>a%zzb` / `<SAFESTR>a%2` | `a%zzb` / `a%2` | 坏转义原样保留 |
+| `<SAFESTR>\20\20tail\20\20` | `  tail  ` | 还原本身不裁两端空白 |
+| `%41`（Force Convert） | `%41` | 强制转换同样不还原非关键字序列 |
+
+### SAFESTR 往返（Python 写 → LabVIEW 还原）
+
+`probe_safestr_roundtrip.vi` 把 Python 编码器的输出交给
+`CSM - Revert Arguments-Safe String.vi`（`Force Convert` 取 True），26 个样本全部还原回原文本。
+
+例外：输入文本本身以 `<SafeStr>` 开头时（`<SafeStr>a%2Cb` → `<SafeStr>a%252Cb`），
+还原结果 `a%2Cb` 又会被当成带标记的串处理，比原文本少一层标记。
+
+### ERRSTR 编码
+
+| Error `(status, code, source)` | Argument |
+| --- | --- |
+| `(True, -1, "plain")` | `<ErrStr>[Error: -1]plain` |
+| `(True, 42, "a,b;c")` / `(True, 42, "100%")` | `<ErrStr>[Error: 42]a%2Cb%3Bc` / `100%25` |
+| `(True, 7, "line1\r\nline2")` / `(True, 1, "a\tb")` | `…line1%0D%0Aline2` / `…a%09b` |
+| `(False, 1, "warning text")` / `(False, -2, "neg warning")` | `<ErrStr>[Warning: 1]…` / `<ErrStr>[Warning: -2]…` |
+| `(True, ±I32 边界, …)` | 十进制原样写出 |
+| `code = 0`（任意 status / source） | 空串 |
+| `(True, 1, "")` / `(True, 3, "")` | `<ErrStr>[Error: 1]` / `<ErrStr>[Error: 3]` |
+| `(True, 1, "<>")` / `"a;b"` / `">>>>"` / `[Error: 5]text` | 描述只转义关键字，`<>` 与 `[` `]` 原样 |
+| `(True, 1, "  pad  ")` | `<ErrStr>[Error: 1]  pad  `：编码不裁描述 |
+| `(True, 1, "C:\path\x")` | 反斜杠不是关键字，原样写出 |
+
+`error` 簇常量里的字符串不加引号（`[true,1,plain]`）；加引号时引号会成为描述的一部分
+（`[true,1,"quoted text"]` → 描述为 `"quoted text"`）。
+
+### ERRSTR 解码
+
+| Argument | 结果 `(status, code, source)` | 结论 |
+| --- | --- | --- |
+| `""` / `"   "` | `(False, 0, "")` | 空白即无错误 |
+| `<ErrStr>[Error: -1]plain` | `(True, -1, "plain")` | 头部解析 |
+| `<ErrStr>[Warning: 42]warn` | `(False, 42, "warn")` | `Warning` → status False |
+| `<ErrStr>[WARNING: 1]w` / `<ErrStr>[warning: 3]w` | status False | `Kind` 不区分大小写 |
+| `<ErrStr>[error: 5]lower` / `<ErrStr>[Notice: 3]n` / `<ErrStr>[ERROR: 3]e` | `(True, 5/3, …)` | `Kind` 可是任意字母词，非 `Warning` 即错误 |
+| `<ErrStr>[Error:5]…` | code 5 | 冒号后无空格也可 |
+| `<ErrStr>[Error:   5]y` | `(True, 5, "y")` | 冒号后可多空格 |
+| `<ErrStr>[Error: +3]p` | `(True, 3, "p")` | 允许 `+` 号 |
+| `<ErrStr>[Error: 5 ]y` / `[Error 5]y` / `[Err:or: 5]y` / `[[: 5]y]` / `[ Error : 3 ]s` / `[[Error: 5]]y` | `(True, 0, 原文)` | 头部写法不合法即整段作为 source |
+| `<ErrStr>[Error: abc]x` | `(True, 0, "[Error: abc]x")` | 数字不合法 |
+| `[Error: 5]no marker` / `  [Error: 5]y` | `(True, 5, "no marker"/"y")` | 无标记也解析，解析前跳空白 |
+| `<ErrStr>\r\n[Error: 5]y` | `(True, 5, "y")` | 标记后可跟空白 |
+| `<ErrStr>xx[Error: 5]y` | `(True, 0, "xx[Error: 5]y")` | 头部必须紧邻（跳空白后）开头 |
+| `<ErrStr>[[Error: 5]]y` | `(True, 0, 原文)` | `Kind` 不含 `[` |
+| `<HEXSTR>[Error: 1]x` / `<Anything>[Error: 1]x` | `(True, 0, 原文，含标记)` | 未知标记不剥离、不解析 |
+| `<SAFESTR>[Error: 1]x` | `(True, 0, "[Error: 1]x")` | `SAFESTR` 标记剥离后不再解析头部 |
+| `<SAFESTR>a%2Cb` | `(True, 0, "a,b")` | 该分支的文本按 SAFESTR 还原 |
+| `<HEXSTR>2600` / `<ErrStr>` | `(True, 0, "<HEXSTR>2600" / "")` | 无法解析时整段作为 source |
+| `<ErrStr>[Error: 1]a%2D%3Eb` / `a%09b` / `100%25` | `(True, 1, "a->b" / "a\tb" / "100%")` | source 按 SAFESTR 规则还原 |
+| `<ErrStr>[Error: 1]a%41b` / `a%2cb` / `a%C3%A9b` | 原样 | 非关键字序列不还原 |
+| `<ErrStr>[Error: 1]a%252Cb` | `(True, 1, "a%2Cb")` | 同上 |
+| `<ErrStr>[Error: 2147483648]overflow` | `(True, 2147483647, "overflow")` | code 越界按 I32 饱和 |
+| `<ErrStr>[Error: -2147483649]y` | `(True, -2147483648, "y")` | 同上 |
+| `<ErrStr>[Error: 0]x` | `(True, 0, "x")` | `code` 为 0 时 status 仍按 Kind |
+| `<ErrStr>  tail  ` / `<ErrStr>[Error: 5]  spaced  ` | `"tail"` / `"spaced"` | source 去两端空白 |
+| `<ErrStr>\20\20tail\20\20` | `"tail"` | 同上 |
+| `<SAFESTR>\20\20tail\20\20` | `"  tail"` | `SAFESTR` 分支只去尾部空白 |
+
+### ERRSTR 往返（Python 写 → LabVIEW 解析）
+
+Python 编码器写出的 22 个错误参数交给 `CSM - Convert Argument to Error.vi`，
+除 `code = 0`（编码为空串）外全部解析回原错误簇；`code = 0` 的样例解析结果为
+`(False, 0, "")`。
+
+### LabVIEW 字符串的字节编码
+
+`Convert Argument to Error` 返回的描述按 LabVIEW 本地代码页存放（本机中文为 GBK：
+`中文` → `D6 D0 CE C4`）。非 ASCII 样本只在编码方向（经 XML 读回）纳入基线，
+字节级往返不写进基线。
+
+## HEXSTR 全类型双向实测
+
+探针 `probe_hexstr_encode.vi`（LabVIEW 产）、`probe_hexstr_decode.vi`（Python 产）由
+`gen_roundtrip_specs.py` 与 `gen_call_probe.py` 生成，类型表见
+`tests/labview_type_cases.py`（两个方向用同一批样本，键一一对应），
+实测值固化为 `tests/labview_hexstr_samples.py`。
+
+覆盖的类型：I8 / I16 / I32 / I64、U8 / U16 / U32 / U64、SGL / DBL、CSG / CDB、
+Boolean、String（含空串与含关键字）、Path、Picture、Refnum、枚举（U8 / U16 / U32 / U64）、
+Timestamp、数组（I32、U8、Boolean、String、空、2D、3D、簇、簇 2D 数组）、
+簇（含嵌套簇、含 2D 数组字段）、错误簇、空变体、变体、波形。
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 34 个可用 AIXML 常量表达的类型经 `Convert Data to HexStr.vi` | 逐字节一致（`uint64` 枚举除外） |
+| Python 产 → LabVIEW 解 | 43 个类型的 Python HEXSTR 经 `Convert HexStr to Data.vi` 解出后再展平 | 逐字节一致（`refnum`、`uint64` 枚举除外） |
+
+实测结论：
+
+- 复数 AIXML 常量写不出来（类型语法里没有复数），只在「Python 产 → LabVIEW 解」方向覆盖；
+  LabVIEW 能正确还原 CSG / CDB 的 variant 内存映像。
+- 波形与变体（含内层变体）两个方向都字节一致。
+- `refnum`（类型码 `0x70`）与 `uint64` 枚举（`0x18`）LabVIEW 2026 不支持：
+  `Convert HexStr to Data.vi` 对两者返回 error out（source 为 `SubVI in ...`），
+  `Constant` 写 `uint64{alpha,beta}` 得到的也不是该类型（与 Python 的 blob 不同字节）。
+  Python 侧仍能编解码这两个类型，但它们无法经 HEXSTR 与 LabVIEW 互操作。
+- 枚举 U8 / U16 / U32 两个方向都字节一致，说明这三种枚举在 LabVIEW 的 variant 里可用。
+
+## CSM API String 全类型双向实测
+
+探针 `probe_api_encode.vi`、`probe_api_formats.vi`、`probe_api_roundtrip.vi` 由
+`gen_roundtrip_specs.py` 生成规格，类型表在 `tests/labview_type_cases.py`，
+文本用例表在 `tests/labview_api_string_cases.py`（覆盖上游 `CSM-API-String-Arguments-Support`
+测试用例演示的文本形式），实测值固化为 `tests/labview_api_string_samples.py`。
+
+`Convert API String Arguments to Data(variant).vi` **会重建自己的变体类型**：整数一律
+U64、浮点一律 DBL、字符串叫 `Origin Argument String`、数组元素是变体，因此解码方向的
+字节无法与 Python 声明的类型逐字节比对，只能比对取值。
+
+### 触达范围
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 35 个类型的 `Data To API String Arguments.vi` 输出 | 31 个逐字符一致，4 个差异见下 |
+| LabVIEW 产 → Python 解 | 140 条上游文本形式的解码取值 | 105 条一致，其余为差异或已知取值形态 |
+| Python 产 → LabVIEW 解 | 35 个类型的 Python 文本交给 LabVIEW 解码 | 无报错（`array_u8_3d` 见下），取值一致 |
+
+### 已修正的差异
+
+| 项 | 实测 | 处理 |
+| --- | --- | --- |
+| 自定义格式串的时间戳 | `2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)` 在 UTC+8 上等于 `2023-10-11T14:54:33.000Z`，即按**本机时区**解释 | Python 解码改用本机时区，编码写出本机墙钟时间 |
+| 三维及以上数组 | 编码报 `Array Dim > 2`，解码报 `DataType is not supported.` | Python 两个方向都拒绝，`MAX_DIMS = 2` |
+
+### 保留的差异（Python 更严格或按上游文档）
+
+| 用例 | LabVIEW | Python |
+| --- | --- | --- |
+| 空串配非零原型（`empty_bool/int/dbl/array`） | 返回类型的默认值（`False` / `0` / `[0]`） | 按上游文档返回原型值 |
+| 无法解析的标量文本（`D`、`a`） | 返回 `0` 且不报错 | 抛 `ArgumentFormatError` |
+| 一维目标配行分隔符、非数字元素（`arr_*_02..08`） | 静默给出错误结果（上游把这类输入标为不正确写法） | 抛 `ArgumentFormatError` |
+| 未识别的布尔词（`Open`、`Non-null`、`Nonnull`、`nullx`） | 返回原型值 | 按上游字符串对匹配（`Open` → True、`Non-null` → True） |
+| 枚举的 `[序号][分隔符][枚举文本]` 写法 | 只把整段当枚举文本匹配，匹配不到就报 `Unknown Enum Value` | 额外接受这种写法并取序号 |
+| 无 Tag 模式的嵌套簇 | 按展开后的叶子顺序赋值（第 5 个值写进子簇的第二个字段） | 按顶层字段顺序赋值 |
+| 空数组的编码 | 输出空串 | 输出 `[]`（LabVIEW 能正确解码 `[]`） |
+| 时间戳的编码 | 对任何输入都输出当前时间（疑似 VI 缺陷） | 输出实际时刻 |
+
+枚举的其他实测结论：`Kind` 之外还支持裸序号（`"3"` → 下标 3）；枚举项自带序号时按
+**枚举文本匹配优先**（枚举项 `1- AAA,5 - BBBB,9 - CCCC`：`"AAA"` → 0、`"5"` → 1、`"9 - CCCC"` → 2）；
+匹配不区分大小写、支持正则、从第一项起找首个命中。
 | `-1` | uint8 | `FF FF FF FF FF FF FF FF` | 无 |
 | `128` | int8 | `00 00 00 00 00 00 00 80` | 无 |
 | `-129` | int8 | `FF FF FF FF FF FF FF 7F` | 无 |
@@ -240,4 +419,34 @@ AIXML 的类型语法没有复数类型，`complex single` / `complex double` / 
 未匹配时该 VI 置 error status=1、code=1，数据区取 0。Python 侧改为抛
 `ArgumentFormatError`，与解析侧其他拒绝路径一致。
 
-完整 blob 记录在 `tests/labview_api_samples.py` 的 `ENUM_MATCH_BLOBS`。
+完整 blob 记录在 `tests/labview_api_string_samples.py` 的 `ENUM_MATCH_BLOBS`。
+
+## LabVIEW ↔ Python 在线互检
+
+`labview/interop_labview_to_python.vi` 与 `labview/interop_python_to_labview.vi`
+把规格里的每个数据用例单独接成一条链路：LabVIEW 侧做本打包方式的编解码，
+再用 `System Exec.vi` 调 `labview/py_harness.py` 完成判定，判定文案落在
+`<打包方式> <用例键>` 指示器上。
+
+| 方向 | VI | 用例 | 判定 |
+| --- | --- | --- | --- |
+| A：LabVIEW 编码 → Python 解码 | `interop_labview_to_python.vi` | 118 | 113 PASS、5 DIVERGE |
+| B：Python 编码 → LabVIEW 解码 | `interop_python_to_labview.vi` | 125 | 121 PASS、4 DIVERGE |
+
+DIVERGE 与 `py_harness.py` 里登记的差异一致：方向 A 为 `hex_enum_u64`、
+`api_enum_u64`、`api_timestamp`、`api_array_u8_3d`、`api_array_empty`；
+方向 B 为 `py_hex_refnum`、`py_hex_enum_u64`、`py_api_enum_u64`、`py_api_timestamp`。
+
+链路搭通过程中在 LabVIEW 侧测到的事实：
+
+- `System Exec.vi` 不关闭子进程的标准输入。子进程读到 EOF 会一直阻塞，VI 停在
+  `System Exec` 上不再出结果；`py_harness.py` 因此只在 0.5 秒内收一次输入。
+- `Flatten To String` 只压数据区，不带 variant 头。要交给 Python 当 variant 解析，
+  需先用 `To Variant` 包一层（方向 B 的字符串与错误簇输出即如此）。
+- variant 里的字符串按 UTF-8 解字节，而 LabVIEW 写字符串用本机代码页，非 ASCII
+  内容会解成代理转义码点，需按本机代码页拨回文本再比对。
+- `Python Node` 无法用 AIXML 生成：生成器把它的动态端子建成 void，`ValidateAIXML`
+  报 `The type of the source is void. The type of the sink is string.`；NI 的
+  unsupported 列表也包含 Python / C# 互操作封装，因此这里用 `System Exec.vi` 搭桥。
+- 解释器不能用 Microsoft Store 的 `python.exe` 别名：从 `System Exec.vi` 启动的
+  子进程会挂住；互检 VI 的命令常量指向 `.venv\Scripts\python.exe`。

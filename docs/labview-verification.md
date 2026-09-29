@@ -11,6 +11,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | --- | --- |
 | `gen_probe.py` | 生成“常量 → To Variant → Flatten To String / Variant To Flattened String”的探针，输出 blob、数据区与 TD 的十六进制字符串 |
 | `gen_call_probe.py` | 生成调用 CSM 库自身 VI 的探针，把调用结果（含数组）转成文本读出 |
+| `gen_roundtrip_specs.py` | 用 Python 编码器的输出生成「Python 产 → LabVIEW 解」的规格，输入清单读编码侧规格 |
 
 规格文件位于 `labview/specs/`，生成的 `.xml` 写入 `labview/probes/`（不纳入版本管理）。
 
@@ -70,13 +71,62 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | LabVIEW 解码产出的 variant blob 交 Python 还原 | 4/4 一致 |
 | 整数越界的解码语义（`256` 配 U8、`-1` 配 U8、`128` 配 I8、`abc` 配 U8 等 7 例） | 与实测一致 |
 
-### 5. 回归基线
+### 5. SAFESTR / ERRSTR 全样本双向覆盖
 
-上述实测值固化为测试基线：
+探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_bytes.vi`、
+`probe_safestr_roundtrip.vi` 覆盖 SAFESTR；`probe_errstr.vi`、`probe_errstr_detail.vi`、
+`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、`probe_errstr_ws2.vi`、`probe_errstr_bytes.vi`、
+`probe_errstr_roundtrip.vi` 覆盖 ERRSTR。两个打包方式各有自己的规格与探针，
+`*_roundtrip.json` 由 `gen_roundtrip_specs.py` 生成。
 
-- `tests/labview_samples.py`：24 个数据类型的 blob / 数据区 / TD
-- `tests/labview_codec_samples.py`：CSM 编解码 VI 的输入输出对
-- `tests/labview_api_samples.py`：API String 的编码结果、浮点格式与解码后的 variant blob
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | Make String Arguments Safe（29 例：关键字各形态、`%`、CR/LF/Tab、路径、Tag、VISA/IVI、非 ASCII、`Ignore Argument Type`） | 全部一致 |
+| LabVIEW 产 → Python 解 | Revert Arguments-Safe String（42 例：标记大小写与位置、关键字表、非关键字 `%XX`、`%25` 顺序、坏转义） | 全部一致，修正了 Python 侧的百分号解码 |
+| LabVIEW 产 → Python 解 | Convert Error to Argument（22 例：code 边界、code=0、关键字与 `%`、非 ASCII、空描述） | 全部一致 |
+| LabVIEW 产 → Python 解 | Convert Argument to Error（57 例：头部写法、标记种类、空白、越界 code、source 还原） | 全部一致，修正了解码语义 |
+| Python 产 → LabVIEW 解 | Python 写出的 26 个安全串经 Revert（Force Convert）还原 | 全部还原回原文本 |
+| Python 产 → LabVIEW 解 | Python 写出的 22 个错误参数经 Convert Argument to Error 解析 | 非零 code 全部解析回原错误簇 |
+
+换行、制表符样本用 `Flatten To String` 读回字节，避免 XML 传输把 CR 归一为 LF。
+
+### 6. HEXSTR 全类型双向覆盖
+
+类型表 `tests/labview_type_cases.py` 列出 44 个样本，两个方向的规格由
+`gen_roundtrip_specs.py` 从同一张表生成。
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 34 个可用 AIXML 常量表达的类型经 `Convert Data to HexStr.vi` | 逐字节一致（`uint64` 枚举除外） |
+| Python 产 → LabVIEW 解 | 43 个类型的 Python HEXSTR 经 `Convert HexStr to Data.vi` 解出后展平 | 逐字节一致（`refnum`、`uint64` 枚举除外） |
+
+复数的常量写不出来，只在解码方向覆盖；`refnum` 与 `uint64` 枚举 LabVIEW 2026 不支持，
+`Convert HexStr to Data.vi` 对两者报错（已写入基线）。
+
+### 7. CSM API String 全类型双向覆盖
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | 35 个类型的 `Data To API String Arguments.vi` 输出 | 31 个逐字符一致，4 个为已记录差异 |
+| LabVIEW 产 → Python 解 | 140 条上游演示文本形式的解码取值 | 105 条一致，其余为已记录差异 |
+| Python 产 → LabVIEW 解 | 35 个类型的 Python 文本交给 LabVIEW 解码 | 无报错，取值一致 |
+
+`Convert API String Arguments to Data(variant).vi` 会重建自己的变体类型（整数一律 U64、
+数组元素是变体），因此解码方向只能比对取值。差异清单与原因写在
+`tests/test_api_string.py` 的 `*_DIVERGENCES`，实测记录在 `labview/MEASUREMENTS.md`。
+
+### 8. 回归基线
+
+实测值按数据打包方式成套固化，一个打包方式一个样本模块；用例表与基线共用 `key`：
+
+| 打包方式 | 样本模块 | 用例表 |
+| --- | --- | --- |
+| SAFESTR | `tests/labview_safestr_samples.py` | 输入清单在 `labview/specs/safestr_*.json` |
+| ERRSTR | `tests/labview_errstr_samples.py` | 输入清单在 `labview/specs/errstr_*.json` |
+| HEXSTR | `tests/labview_hexstr_samples.py` | `tests/labview_type_cases.py` |
+| CSM API String | `tests/labview_api_string_samples.py` | `tests/labview_type_cases.py` + `tests/labview_api_string_cases.py` |
+| variant 二进制格式 | `tests/labview_samples.py` | `labview/specs/core.json`、`wf2.json` |
+| CSM 参数编解码 VI | `tests/labview_codec_samples.py` | `labview/specs/csm_codec*.json` |
 
 `tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
 

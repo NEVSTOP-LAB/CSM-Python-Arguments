@@ -1,0 +1,1080 @@
+{
+  "description": "HEXSTR / Python 产 → LabVIEW 解：Python 写出的 HEXSTR 交给 Convert HexStr to Data 解析",
+  "cases": [
+    {
+      "key": "py_hex_i8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000500010000010000FF00000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_i16",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000500020000010000010200000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_i32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010005000300000100000000000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_i64",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000500040000010000FFFFFFFFFFFFFFFF00000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_u8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010005000500000100000700000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_u16",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000500060000010000010200000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_u32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010005000700000100000000000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_u64",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000500080000010000000000000000000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_sgl",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010005000900000100003FC0000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_dbl",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010005000A0000010000C00200000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_csg",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010005000C00000100003FC00000C020000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_cdb",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010005000D00000100003FF8000000000000C00400000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_bool",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100040021000100000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_bool_false",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100040021000100000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_string",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100080030FFFFFFFF0001000000000002414200000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_string_empty",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100080030FFFFFFFF000100000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_string_keyword",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100080030FFFFFFFF0001000000000005612C623B6300000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_path",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100080032FFFFFFFF0001000050544830000000110000000301430474656D7005612E74787400000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_picture",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100080033FFFFFFFF0001000000000002414200000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_refnum",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100040070000100000000000300000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_enum_u8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100190015000305616C70686104626574610567616D6D610000000100000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_enum_u16",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100130016000205616C7068610462657461000000010000000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_enum_u32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100130017000205616C70686104626574610000000100000000000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_enum_u64",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100130018000205616C7068610462657461000000010000000000000000000100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_timestamp",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000600540006000100000000000000000000000000000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_timestamp_frac",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000600540006000100000000000000000001800000000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_i32",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000020005000300000C00400001FFFFFFFF0000000100010000000300000001000000020000000300000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_u8",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000020005000500000C00400001FFFFFFFF0000000100010000000301020300000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_bool",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000200040021000C00400001FFFFFFFF00000001000100000002010000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_string",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000200080030FFFFFFFF000C00400001FFFFFFFF000000010001000000020000000161000000016200000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_dbl_2d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000020005000A00001000400002FFFFFFFFFFFFFFFF00000001000100000002000000023FF000000000000040000000000000004008000000000000401000000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_u8_3d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000020005000500001400400003FFFFFFFFFFFFFFFFFFFFFFFF0000000100010000000200000001000000020102030400000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_empty",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000020005000300000C00400001FFFFFFFF0000000100010000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_cluster",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000003000740030001610008005000010000000C00400001FFFFFFFF00010001000200000002000000010000000200000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_array_cluster_2d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000003000740030001610008005000010000001000400002FFFFFFFFFFFFFFFF0001000100020000000100000002000000010000000200000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_cluster",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000300074005000161000A4030FFFFFFFF0162000A00500002000000010001000201000000017800000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_cluster_nested",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000003000640210162000C405000010000037375620008005000010001000100020100000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_cluster_array2d",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000030005000A00001240400002FFFFFFFFFFFFFFFF0000016D00080050000100010001000200000001000000023FF0000000000000400000000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_error",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000004000C40210673746174757300000B40030004636F64650000104030FFFFFFFF06736F7572636500000C005000030000000100020001000301FFFFFFFF00000004626F6F6D00000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_error_ok",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000004000C40210673746174757300000B40030004636F64650000104030FFFFFFFF06736F7572636500000C005000030000000100020001000300000000000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_null",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>2600800000000001000400000001000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_variant",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>26008000000000010004005300010000260080000000000100040000000100000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_hex_waveform",
+      "target": "Communicable State Machine.lvlib:CSM - Convert HexStr to Data.vi",
+      "constants": [
+        {
+          "name": "HEX String",
+          "type": "string",
+          "value": "<HEXSTR>260080000000000100060054000300010000000000000000000100000000000000003FE0000000000000000000023FF00000000000004000000000000000000000000000000000260080000000000100040000000100000000000000000000"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Variant",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error out",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    }
+  ]
+}
