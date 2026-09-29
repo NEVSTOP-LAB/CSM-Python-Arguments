@@ -1,0 +1,77 @@
+{
+  "description": "ERRSTR detail probe 4: marker handling, whitespace and escape handling of the source",
+  "cases": [
+    {
+      "key": "d4_safestr_escape",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<SAFESTR>a%2Cb"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_safestr_keyword",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<SAFESTR>a%2D%3Eb"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_err_fallback_escape",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>a%2Cb"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_plain_escape",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "a%2Cb"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_err_leading_space",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>  x"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_plain_leading_space_bracket",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "  [Error: 5]y"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_err_marker_with_space",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr> [Error: 5]y"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_safestr_only_marker",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<SAFESTR>"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_hexstr_only_marker",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<HEXSTR>"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_plain_bracket_only",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "[Error: 5]"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_err_trailing_newline",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 5]y\\0D\\0A", "literal": true}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d4_err_code_only_zero",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "0"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    }
+  ]
+}

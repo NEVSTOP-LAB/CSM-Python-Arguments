@@ -37,4 +37,5 @@ pytest-cache-files-*/
 # 打包临时目录
 .build_out/
 .tmp_build/
+.tmp_ref/
 

@@ -1,0 +1,161 @@
+{
+  "description": "SAFESTR/ERRSTR detail probe 2: exact bytes of restored strings (plain + flattened) and percent handling",
+  "cases": [
+    {
+      "key": "d2_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>x%0D%0Ay"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [
+        {"name": "Origin Argument String", "type": "string", "flatten": true}
+      ]
+    },
+    {
+      "key": "d2_cr",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>x%0Dy"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [
+        {"name": "Origin Argument String", "type": "string", "flatten": true}
+      ]
+    },
+    {
+      "key": "d2_tab",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>x%09y"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [
+        {"name": "Origin Argument String", "type": "string", "flatten": true}
+      ]
+    },
+    {
+      "key": "d2_41",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>x%41y"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [
+        {"name": "Origin Argument String", "type": "string", "flatten": true}
+      ]
+    },
+    {
+      "key": "d2_25",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>x%25y"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [
+        {"name": "Origin Argument String", "type": "string", "flatten": true}
+      ]
+    },
+    {
+      "key": "d2_c3a9",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>x%C3%A9y"},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [
+        {"name": "Origin Argument String", "type": "string", "flatten": true}
+      ]
+    },
+    {
+      "key": "d2_err_41",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]a%41b"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_20",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]a%20b"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_lower_hex",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]a%2cb"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_c3a9",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]a%C3%A9b"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_crlf",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]a%0D%0Ab"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_unicode",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]中文"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_double_escape",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]a%252Cb"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_no_source_round",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 1]"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_kind_warning_lower",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[warning: 3]w"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_kind_error_upper",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[ERROR: 3]e"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_kind_other",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Notice: 3]n"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_space_kind",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[ Error : 3 ]s"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_plus_code",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: +3]p"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_marker_only",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d2_err_whitespace",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "   "}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    }
+  ]
+}

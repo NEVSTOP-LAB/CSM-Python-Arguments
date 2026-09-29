@@ -1,0 +1,72 @@
+{
+  "description": "SAFESTR/ERRSTR detail probe 6: whether trailing whitespace is lost by the constant or by the VI",
+  "cases": [
+    {
+      "key": "w6_safe_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "  tail  "},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string", "flatten": true}]
+    },
+    {
+      "key": "w6_safe_pad_literal",
+      "target": "Communicable State Machine.lvlib:CSM - Make String Arguments Safe.vi",
+      "constants": [
+        {"name": "Argument String", "type": "string", "value": "\\20\\20tail\\20\\20", "literal": true},
+        {"name": "Ignore Argument Type(F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Safe Argument String", "type": "string", "flatten": true}]
+    },
+    {
+      "key": "w6_encode_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,1,\\20\\20pad\\20\\20]", "literal": true}
+      ],
+      "outputs": [{"name": "Argument", "type": "string", "flatten": true}]
+    },
+    {
+      "key": "w6_encode_tail_newline",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Error to Argument.vi",
+      "constants": [
+        {"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "value": "[true,1,tail\\0A]", "literal": true}
+      ],
+      "outputs": [{"name": "Argument", "type": "string", "flatten": true}]
+    },
+    {
+      "key": "w6_revert_safestr_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Revert Arguments-Safe String.vi",
+      "constants": [
+        {"name": "Safe Argument String", "type": "string", "value": "<SAFESTR>\\20\\20tail\\20\\20", "literal": true},
+        {"name": "Force Convert (F)", "type": "bool", "value": "false"}
+      ],
+      "outputs": [{"name": "Origin Argument String", "type": "string", "flatten": true}]
+    },
+    {
+      "key": "w6_err_source_pad_literal",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 5]\\20\\20spaced\\20\\20", "literal": true}
+      ],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "w6_err_fallback_pad_literal",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {"name": "Argument", "type": "string", "value": "<ErrStr>\\20\\20tail\\20\\20", "literal": true}
+      ],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "w6_safestr_branch_pad_literal",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [
+        {"name": "Argument", "type": "string", "value": "<SAFESTR>\\20\\20tail\\20\\20", "literal": true}
+      ],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    }
+  ]
+}

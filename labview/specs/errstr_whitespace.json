@@ -1,0 +1,53 @@
+{
+  "description": "ERRSTR detail probe 5: whitespace around the fallback text and around the source",
+  "cases": [
+    {
+      "key": "d5_fallback_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>  tail  "}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d5_source_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 5]  spaced  "}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d5_source_lead",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>[Error: 5]  lead"}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d5_plain_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "  tail  "}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d5_plain_tab_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "\\09tail\\09", "literal": true}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d5_fallback_newline",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<ErrStr>new\\0Dline\\0A", "literal": true}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d5_safestr_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<SAFESTR>  tail  "}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    },
+    {
+      "key": "d5_hexstr_pad",
+      "target": "Communicable State Machine.lvlib:CSM - Convert Argument to Error.vi",
+      "constants": [{"name": "Argument", "type": "string", "value": "<HEXSTR>  tail  "}],
+      "outputs": [{"name": "Error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true, "flatten": true}]
+    }
+  ]
+}

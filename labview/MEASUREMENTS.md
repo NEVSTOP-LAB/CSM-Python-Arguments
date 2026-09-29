@@ -187,6 +187,113 @@
 | String | Type | 输出数据 | error |
 | --- | --- | --- | --- |
 | `256` | uint8 | `00 00 00 00 00 00 01 00` | 无 |
+
+## SAFESTR / ERRSTR 全样本实测
+
+探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_errstr_detail.vi`、
+`probe_errstr.vi`、`probe_errstr_detail.vi`、`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、
+`probe_errstr_ws2.vi` 由 `gen_call_probe.py` 生成，`probe_roundtrip_safestr_errstr.vi` 由
+`gen_roundtrip_specs.py` 生成规格。实测值固化为 `tests/labview_safestr_samples.py` 与
+`tests/labview_errstr_samples.py`。
+
+换行、制表符样本用 `Flatten To String` 读回字节，避免 XML 传输把 CR 归一为 LF。
+
+### SAFESTR 编码（String / Path / Tag / Refnum 文本）
+
+覆盖关键字各形态、`%`、回车 / 换行 / 制表符、路径、Tag、VISA 与 IVI 资源名、非 ASCII、
+已是安全串的输入，以及 `Ignore Argument Type` 两个取值；结果与实现一致，未发现差异。
+非 ASCII 不被转义（`中文,测试` → `<SafeStr>中文%2C测试`）。
+
+### SAFESTR 还原：回填的是关键字表，不是百分号
+
+| 输入 | 输出 | 结论 |
+| --- | --- | --- |
+| `<SAFESTR>%41` / `%7E` / `%20` / `%80` / `%C3%A9` / `%E4%B8%AD` / `%00` / `%5C` | 原样 | 非关键字序列不还原 |
+| `<SAFESTR>%2c` | `%2c` | 十六进制必须大写 |
+| `<SAFESTR>%252C` | `%2C` | 先换关键字、再换 `%25`，结果不再二次还原 |
+| `<SAFESTR>%25%41` | `%%41` | 同上 |
+| `<SAFESTR>100%25` | `100%` | `%25` → `%` |
+| `<SAFESTR>%0D%0A`（字节读回） | `\r\n` | 回车换行是关键字，正常还原 |
+| `<SAFESTR>a%09b` / `%2F%2F` / `%3E%3E%3E%3E` | `a\tb` / `//` / `>>>>` | 关键字表的 `%Hex` 形式 |
+| `<SAFESTR>%2D%3E%7C%2D%3E…` | `->\|->…` | 长关键字先替换 |
+| `<SAFESTR><SAFESTR>abc` | `<SAFESTR>abc` | 只去开头的一个标记 |
+| `<SafeStr>abc<SafeStr>` | `abc<SafeStr>` | 结尾的标记保留 |
+| ` <SAFESTR>%2C` | 原样 | 标记必须紧邻开头 |
+| `<>abc` | 原样 | 空标记不算标记 |
+| `<HEXSTR>2600` | 原样 | 非 SAFESTR 标记不处理 |
+| `<SAFESTR>a%zzb` / `<SAFESTR>a%2` | `a%zzb` / `a%2` | 坏转义原样保留 |
+| `<SAFESTR>\20\20tail\20\20` | `  tail  ` | 还原本身不裁两端空白 |
+| `%41`（Force Convert） | `%41` | 强制转换同样不还原非关键字序列 |
+
+### SAFESTR 往返（Python 写 → LabVIEW 还原）
+
+`probe_roundtrip_safestr_errstr.vi` 把 Python 编码器的输出交给
+`CSM - Revert Arguments-Safe String.vi`（`Force Convert` 取 True），26 个样本全部还原回原文本。
+
+例外：输入文本本身以 `<SafeStr>` 开头时（`<SafeStr>a%2Cb` → `<SafeStr>a%252Cb`），
+还原结果 `a%2Cb` 又会被当成带标记的串处理，比原文本少一层标记。
+
+### ERRSTR 编码
+
+| Error `(status, code, source)` | Argument |
+| --- | --- |
+| `(True, -1, "plain")` | `<ErrStr>[Error: -1]plain` |
+| `(True, 42, "a,b;c")` / `(True, 42, "100%")` | `<ErrStr>[Error: 42]a%2Cb%3Bc` / `100%25` |
+| `(True, 7, "line1\r\nline2")` / `(True, 1, "a\tb")` | `…line1%0D%0Aline2` / `…a%09b` |
+| `(False, 1, "warning text")` / `(False, -2, "neg warning")` | `<ErrStr>[Warning: 1]…` / `<ErrStr>[Warning: -2]…` |
+| `(True, ±I32 边界, …)` | 十进制原样写出 |
+| `code = 0`（任意 status / source） | 空串 |
+| `(True, 1, "")` / `(True, 3, "")` | `<ErrStr>[Error: 1]` / `<ErrStr>[Error: 3]` |
+| `(True, 1, "<>")` / `"a;b"` / `">>>>"` / `[Error: 5]text` | 描述只转义关键字，`<>` 与 `[` `]` 原样 |
+| `(True, 1, "  pad  ")` | `<ErrStr>[Error: 1]  pad  `：编码不裁描述 |
+| `(True, 1, "C:\path\x")` | 反斜杠不是关键字，原样写出 |
+
+`error` 簇常量里的字符串不加引号（`[true,1,plain]`）；加引号时引号会成为描述的一部分
+（`[true,1,"quoted text"]` → 描述为 `"quoted text"`）。
+
+### ERRSTR 解码
+
+| Argument | 结果 `(status, code, source)` | 结论 |
+| --- | --- | --- |
+| `""` / `"   "` | `(False, 0, "")` | 空白即无错误 |
+| `<ErrStr>[Error: -1]plain` | `(True, -1, "plain")` | 头部解析 |
+| `<ErrStr>[Warning: 42]warn` | `(False, 42, "warn")` | `Warning` → status False |
+| `<ErrStr>[WARNING: 1]w` / `<ErrStr>[warning: 3]w` | status False | `Kind` 不区分大小写 |
+| `<ErrStr>[error: 5]lower` / `<ErrStr>[Notice: 3]n` / `<ErrStr>[ERROR: 3]e` | `(True, 5/3, …)` | `Kind` 可是任意字母词，非 `Warning` 即错误 |
+| `<ErrStr>[Error:5]…` | code 5 | 冒号后无空格也可 |
+| `<ErrStr>[Error:   5]y` | `(True, 5, "y")` | 冒号后可多空格 |
+| `<ErrStr>[Error: +3]p` | `(True, 3, "p")` | 允许 `+` 号 |
+| `<ErrStr>[Error: 5 ]y` / `[Error 5]y` / `[Err:or: 5]y` / `[[: 5]y]` / `[ Error : 3 ]s` / `[[Error: 5]]y` | `(True, 0, 原文)` | 头部写法不合法即整段作为 source |
+| `<ErrStr>[Error: abc]x` | `(True, 0, "[Error: abc]x")` | 数字不合法 |
+| `[Error: 5]no marker` / `  [Error: 5]y` | `(True, 5, "no marker"/"y")` | 无标记也解析，解析前跳空白 |
+| `<ErrStr>\r\n[Error: 5]y` | `(True, 5, "y")` | 标记后可跟空白 |
+| `<ErrStr>xx[Error: 5]y` | `(True, 0, "xx[Error: 5]y")` | 头部必须紧邻（跳空白后）开头 |
+| `<ErrStr>[[Error: 5]]y` | `(True, 0, 原文)` | `Kind` 不含 `[` |
+| `<HEXSTR>[Error: 1]x` / `<Anything>[Error: 1]x` | `(True, 0, 原文，含标记)` | 未知标记不剥离、不解析 |
+| `<SAFESTR>[Error: 1]x` | `(True, 0, "[Error: 1]x")` | `SAFESTR` 标记剥离后不再解析头部 |
+| `<SAFESTR>a%2Cb` | `(True, 0, "a,b")` | 该分支的文本按 SAFESTR 还原 |
+| `<HEXSTR>2600` / `<ErrStr>` | `(True, 0, "<HEXSTR>2600" / "")` | 无法解析时整段作为 source |
+| `<ErrStr>[Error: 1]a%2D%3Eb` / `a%09b` / `100%25` | `(True, 1, "a->b" / "a\tb" / "100%")` | source 按 SAFESTR 规则还原 |
+| `<ErrStr>[Error: 1]a%41b` / `a%2cb` / `a%C3%A9b` | 原样 | 非关键字序列不还原 |
+| `<ErrStr>[Error: 1]a%252Cb` | `(True, 1, "a%2Cb")` | 同上 |
+| `<ErrStr>[Error: 2147483648]overflow` | `(True, 2147483647, "overflow")` | code 越界按 I32 饱和 |
+| `<ErrStr>[Error: -2147483649]y` | `(True, -2147483648, "y")` | 同上 |
+| `<ErrStr>[Error: 0]x` | `(True, 0, "x")` | `code` 为 0 时 status 仍按 Kind |
+| `<ErrStr>  tail  ` / `<ErrStr>[Error: 5]  spaced  ` | `"tail"` / `"spaced"` | source 去两端空白 |
+| `<ErrStr>\20\20tail\20\20` | `"tail"` | 同上 |
+| `<SAFESTR>\20\20tail\20\20` | `"  tail"` | `SAFESTR` 分支只去尾部空白 |
+
+### ERRSTR 往返（Python 写 → LabVIEW 解析）
+
+Python 编码器写出的 22 个错误参数交给 `CSM - Convert Argument to Error.vi`，
+除 `code = 0`（编码为空串）外全部解析回原错误簇；`code = 0` 的样例解析结果为
+`(False, 0, "")`。
+
+### LabVIEW 字符串的字节编码
+
+`Convert Argument to Error` 返回的描述按 LabVIEW 本地代码页存放（本机中文为 GBK：
+`中文` → `D6 D0 CE C4`）。非 ASCII 样本只在编码方向（经 XML 读回）纳入基线，
+字节级往返不写进基线。
 | `-1` | uint8 | `FF FF FF FF FF FF FF FF` | 无 |
 | `128` | int8 | `00 00 00 00 00 00 00 80` | 无 |
 | `-129` | int8 | `FF FF FF FF FF FF FF 7F` | 无 |
