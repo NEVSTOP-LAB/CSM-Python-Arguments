@@ -7,6 +7,9 @@
 制表符、`//`、`>>>>`、`>>>`、`>>`、`;`、`,`，替换时先长后短。
 `%` 先于关键字替换为 `%25`，使还原过程无歧义；`%` 本身不是关键字，不会触发标记。
 
+还原是关键字表的逆运算，不是逐字节的百分号解码：`%41`、`%E4%B8%AD`、小写的 `%2c`
+原样保留，只有关键字表的 `%Hex` 形式与 `%25` 被换回原文。
+
 函数与 LabVIEW VI 的对应关系：
 
 ===============================  ==========================================
@@ -26,36 +29,15 @@ KEYWORDS = ("->|", "->", "-@", "-&", "<-", "\r", "\n", "\t", "//", ">>>>", ">>>"
 KEYWORDS_PERCENT = dict((word, "".join("%%%02X" % byte for byte in word.encode("utf-8")))
                         for word in KEYWORDS)
 
-
-def _percent_hex(text):
-    """把字符串按 UTF-8 字节逐字节转成 `%XX` 序列。"""
-    return "".join("%%%02X" % byte for byte in text.encode("utf-8"))
+#: `%` 的转义序列
+PERCENT_ESCAPE = "%25"
 
 
-def _is_hex(pair):
-    """判断两个字符是否都是十六进制数字。"""
-    for char in pair:
-        if char not in "0123456789abcdefABCDEF":
-            return False
-    return True
-
-
-def _unescape_percent(text):
-    """把 `%XX` 序列还原为字节，再按 UTF-8 解码。"""
-    raw = bytearray()
-    index = 0
-    length = len(text)
-    while index < length:
-        char = text[index]
-        if char == "%" and index + 3 <= length:
-            pair = text[index + 1:index + 3]
-            if _is_hex(pair):
-                raw.append(int(pair, 16))
-                index += 3
-                continue
-        raw.extend(char.encode("utf-8", "surrogateescape"))
-        index += 1
-    return raw.decode("utf-8", "surrogateescape")
+def _revert_keywords(text):
+    """把关键字与 `%` 的转义序列换回原文；先换关键字，再换 `%`。"""
+    for word in KEYWORDS:
+        text = text.replace(KEYWORDS_PERCENT[word], word)
+    return text.replace(PERCENT_ESCAPE, "%")
 
 
 def make_string_arguments_safe(argument_string, ignore_argument_type=False):
@@ -93,6 +75,10 @@ def revert_arguments_safe_string(safe_argument_string, force_convert=False):
 
     对应 `CSM - Revert Arguments-Safe String.vi`。
 
+    还原只改回关键字表里的 `%Hex` 形式与 `%25`，不做逐字节的百分号解码：
+    `%41`、`%E4%B8%AD`、小写的 `%2c` 都原样保留。先换关键字、再换 `%25`，
+    因此 `%252C` 还原为 `%2C` 而不是 `,`。
+
     Parameters
     ----------
     safe_argument_string : str
@@ -108,12 +94,11 @@ def revert_arguments_safe_string(safe_argument_string, force_convert=False):
     """
     text = "" if safe_argument_string is None else str(safe_argument_string)
     marker, body = _split_argument_type(text)
-    if not force_convert:
-        if marker.upper() != SAFESTR.upper():
+    if marker.upper() != SAFESTR.upper():
+        if not force_convert:
             return text
-    elif not marker:
         body = text
-    return _unescape_percent(body)
+    return _revert_keywords(body)
 
 
 __all__ = ["KEYWORDS", "KEYWORDS_PERCENT",

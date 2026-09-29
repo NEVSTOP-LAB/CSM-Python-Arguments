@@ -11,6 +11,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | --- | --- |
 | `gen_probe.py` | 生成“常量 → To Variant → Flatten To String / Variant To Flattened String”的探针，输出 blob、数据区与 TD 的十六进制字符串 |
 | `gen_call_probe.py` | 生成调用 CSM 库自身 VI 的探针，把调用结果（含数组）转成文本读出 |
+| `gen_roundtrip_specs.py` | 用 Python 编码器的输出生成「Python 产 → LabVIEW 解」的规格，输入清单读编码侧规格 |
 
 规格文件位于 `labview/specs/`，生成的 `.xml` 写入 `labview/probes/`（不纳入版本管理）。
 
@@ -70,13 +71,33 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | LabVIEW 解码产出的 variant blob 交 Python 还原 | 4/4 一致 |
 | 整数越界的解码语义（`256` 配 U8、`-1` 配 U8、`128` 配 I8、`abc` 配 U8 等 7 例） | 与实测一致 |
 
-### 5. 回归基线
+### 5. SAFESTR / ERRSTR 全样本双向覆盖
+
+探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_errstr_detail.vi`、
+`probe_errstr.vi`、`probe_errstr_detail.vi`、`probe_errstr_marker.vi`、`probe_errstr_ws.vi`、
+`probe_errstr_ws2.vi` 覆盖 SAFESTR 的编码与还原、ERRSTR 的编码与解码；
+`probe_roundtrip_safestr_errstr.vi` 把 Python 编码器的输出交给 LabVIEW 解析。
+
+| 方向 | 覆盖 | 结果 |
+| --- | --- | --- |
+| LabVIEW 产 → Python 解 | Make String Arguments Safe（29 例：关键字各形态、`%`、CR/LF/Tab、路径、Tag、VISA/IVI、非 ASCII、`Ignore Argument Type`） | 全部一致 |
+| LabVIEW 产 → Python 解 | Revert Arguments-Safe String（42 例：标记大小写与位置、关键字表、非关键字 `%XX`、`%25` 顺序、坏转义） | 全部一致，修正了 Python 侧的百分号解码 |
+| LabVIEW 产 → Python 解 | Convert Error to Argument（22 例：code 边界、code=0、关键字与 `%`、非 ASCII、空描述） | 全部一致 |
+| LabVIEW 产 → Python 解 | Convert Argument to Error（57 例：头部写法、标记种类、空白、越界 code、source 还原） | 全部一致，修正了解码语义 |
+| Python 产 → LabVIEW 解 | Python 写出的 26 个安全串经 Revert（Force Convert）还原 | 全部还原回原文本 |
+| Python 产 → LabVIEW 解 | Python 写出的 22 个错误参数经 Convert Argument to Error 解析 | 非零 code 全部解析回原错误簇 |
+
+换行、制表符样本用 `Flatten To String` 读回字节，避免 XML 传输把 CR 归一为 LF。
+
+### 6. 回归基线
 
 上述实测值固化为测试基线：
 
 - `tests/labview_samples.py`：24 个数据类型的 blob / 数据区 / TD
 - `tests/labview_codec_samples.py`：CSM 编解码 VI 的输入输出对
 - `tests/labview_api_samples.py`：API String 的编码结果、浮点格式与解码后的 variant blob
+- `tests/labview_safestr_samples.py`：SAFESTR 编码 / 还原、字节读回的空白样本、Python 产出的往返
+- `tests/labview_errstr_samples.py`：ERRSTR 编码 / 解码、Python 产出的往返
 
 `tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
 

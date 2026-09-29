@@ -30,6 +30,9 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 `ArgumentFormatError`（继承 `ValueError`），不会读到界外，也不会因为声明的计数过大而长时间
 循环。详见 `docs/variant-binary-format.md` 的“解析边界”。
 
+`ERRSTR` 解码与 `CSM - Convert Argument to Error.vi` 一致，不报错：头部 `[Kind: code]`
+缺失或不合法时，整段文本作为 `source`、`code` 取 0、`status` 取 True。
+
 ## 编码边界
 
 编码侧复用同一套上限与校验：嵌套超过 64 层、波形 `attributes` 或变体值不是完整合法的

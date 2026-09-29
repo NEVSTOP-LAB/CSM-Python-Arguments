@@ -33,7 +33,11 @@ CSM 中参数与返回值统一以字符串承载。字符串的第一段可以�
 还原规则：
 
 - 无 `<SAFESTR>` 标记（不区分大小写）且未强制转换时，原样返回。
-- 否则去掉标记并把 `%XX` 按 UTF-8 字节还原。
+- 否则去掉标记（标记必须紧邻开头，只去一个），再按关键字的 `%Hex` 形式原样换回，
+  最后把 `%25` 换回 `%`。先换关键字再换 `%`，因此 `%252C` 还原为 `%2C` 而不是 `,`。
+- 还原只作用于关键字表与 `%25`，不做逐字节百分号解码：`%41`、`%C3%A9`、`%E4%B8%AD`、
+  小写的 `%2c`、坏转义 `%zz` 都原样保留。
+- 还原不裁两端空白。
 
 ### ERRSTR（错误参数）
 
@@ -48,8 +52,20 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 ```
 
 - `status` 为 `True` 时写 `Error`，为 `False` 时写 `Warning`。
-- `error-description` 按 SAFESTR 规则转义，但不再嵌套 `<SafeStr>` 标记。
-- `code` 为 0 时编码结果为空串，与 `status` 无关。
+- `error-description` 按 SAFESTR 规则转义，但不再嵌套 `<SafeStr>` 标记；编码不裁描述两端空白。
+- `code` 为 0 时编码结果为空串，与 `status` 无关；`code` 超出 I32 时拒绝编码。
+- `error-code` 为十进制 I32。
+
+解码规则（对应 `CSM - Convert Argument to Error.vi`，不会报错）：
+
+- 空串与只有空白的文本 → 无错误的空错误簇。
+- 去掉开头的 `<ErrStr>` 标记（不区分大小写）后解析头部；无标记与未知标记不剥离。
+- 头部为 `[Kind: code]`：`Kind` 是纯字母词、不区分大小写，非 `Warning` 即视为错误；
+  `code` 前的空格可有可无、可带 `+` 号，`]` 必须紧跟数字；`code` 超出 I32 时按 I32 饱和。
+- 头部缺失或不合法时，`status` 取 True、`code` 取 0，整段文本作为 `source`。
+- `source` 按 SAFESTR 规则还原，并去掉两端空白。
+- 参数带 `<SAFESTR>` 标记时例外：去掉标记并还原后整段作为 `source`（不再解析头部），
+  且只去尾部空白。
 
 ### HEXSTR（任意数据）
 

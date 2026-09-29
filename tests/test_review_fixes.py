@@ -97,19 +97,19 @@ def test_waveform_element_type_survives_parse():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("source", ["  lead", "\nlead", "\ttab", "tail  ", ""])
-def test_error_source_whitespace_round_trip(source):
-    """描述部分的开头与结尾空白原样保留。"""
-    original = dt.Error(True, -11, source)
-    assert ErrorStr.convert_argument_to_error(
-        ErrorStr.convert_error_to_argument(original)) == original
+@pytest.mark.parametrize("source,expected", [
+    ("  lead", "lead"), ("\nlead", "lead"), ("\ttab", "tab"), ("tail  ", "tail"), ("", ""),
+])
+def test_error_source_whitespace_is_trimmed_on_decode(source, expected):
+    """描述编码时原样保留，解码时去掉两端空白（LabVIEW 实测）。"""
+    encoded = ErrorStr.convert_error_to_argument(dt.Error(True, -11, source))
+    assert ErrorStr.convert_argument_to_error(encoded) == dt.Error(True, -11, expected)
 
 
-def test_error_source_starting_with_space_keeps_it():
-    """描述以空格开头时不会被解码吞掉。"""
-    encoded = ErrorStr.convert_error_to_argument(dt.Error(True, -7, "  lead"))
-    assert encoded == "<ErrStr>[Error: -7]  lead"
-    assert ErrorStr.convert_argument_to_error(encoded).source == "  lead"
+def test_error_source_encoded_without_trimming():
+    """编码不裁剪描述两端空白。"""
+    assert ErrorStr.convert_error_to_argument(dt.Error(True, 1, "  pad  ")) == \
+        "<ErrStr>[Error: 1]  pad  "
 
 
 # ---------------------------------------------------------------------------

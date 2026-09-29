@@ -22,8 +22,8 @@ python -m pytest
 
 | 文件 | 内容 |
 | --- | --- |
-| `tests/labview_samples.py`、`tests/labview_codec_samples.py`、`tests/labview_api_samples.py` | LabVIEW 实测样本基线，改动前先确认基线本身是否需要更新 |
-| `tests/test_*.py` | 以基线为断言的回归测试 |
+| `tests/labview_samples.py`、`tests/labview_codec_samples.py`、`tests/labview_api_samples.py`、`tests/labview_safestr_samples.py`、`tests/labview_errstr_samples.py` | LabVIEW 实测样本基线，改动前先确认基线本身是否需要更新 |
+| `tests/test_*.py` | 以基线为断言的回归测试，按数据打包方式分文件 |
 
 新增数据类型或编码方案时，先在 `labview/` 加规格、跑出实测值，再更新基线与测试。
 
@@ -34,6 +34,7 @@ python -m pytest
 ```bash
 python labview/gen_probe.py <spec.json> <out.xml> <vi-name>
 python labview/gen_call_probe.py <spec.json> <out.xml> <vi-name>
+python labview/gen_roundtrip_specs.py <out.json>
 ```
 
 生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
