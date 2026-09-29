@@ -6,8 +6,8 @@
 import pytest
 
 import labview_samples as samples
-from csm.arguments import api, variant
-from csm.arguments.api import floating
+from csm.arguments import api_string, variant
+from csm.arguments.api_string import floating
 from csm.arguments.errors import ArgumentFormatError
 
 # ---------------------------------------------------------------------------
@@ -47,26 +47,26 @@ def test_two_dimensional_target_rejects_ragged_text():
     """二维目标不接受行长度不一致的文本。"""
     two = variant.array_of(variant.I32, 2)
     with pytest.raises(ArgumentFormatError):
-        api.convert_api_string_arguments_to_data("[1,2;3]", two)
+        api_string.convert_api_string_arguments_to_data("[1,2;3]", two)
 
 
 def test_two_dimensional_target_accepts_single_column():
     """每行一个元素是合法的二维形状。"""
     two = variant.array_of(variant.I32, 2)
-    assert api.convert_api_string_arguments_to_data("[1;2;3]", two) == [[1], [2], [3]]
+    assert api_string.convert_api_string_arguments_to_data("[1;2;3]", two) == [[1], [2], [3]]
 
 
 def test_one_dimensional_target_rejects_row_separator():
     """一维目标不接受行分隔符，避免静默降维。"""
     one = variant.array_of(variant.I32)
     with pytest.raises(ArgumentFormatError):
-        api.convert_api_string_arguments_to_data("[1,2;3,4]", one)
+        api_string.convert_api_string_arguments_to_data("[1,2;3,4]", one)
 
 
 def test_one_dimensional_target_ignores_nested_separator():
     """簇元素内部的分号不属于行分隔符。"""
     one = variant.array_of(variant.cluster_of([("a", variant.U8), ("b", variant.I32)]))
-    decoded = api.convert_api_string_arguments_to_data("{a:1;b:2},{a:3;b:4}", one)
+    decoded = api_string.convert_api_string_arguments_to_data("{a:1;b:2},{a:3;b:4}", one)
     assert [tuple(item) for item in decoded] == [(1, 2), (3, 4)]
 
 
@@ -74,7 +74,7 @@ def test_three_dimensional_target_is_rejected():
     """API String 只支持到二维数组，更高维的目标被拒绝。"""
     three = variant.array_of(variant.I32, 3)
     with pytest.raises(ArgumentFormatError):
-        api.convert_api_string_arguments_to_data("[1,2;3,4]", three)
+        api_string.convert_api_string_arguments_to_data("[1,2;3,4]", three)
 
 
 # ---------------------------------------------------------------------------
@@ -89,14 +89,14 @@ _PHYSICAL_UNIT_CODES = (0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E)
 def test_physical_unit_types_rejected_when_encoding(code):
     """带物理单位的数值在 API String 编码时被拒绝，与 HEXSTR 的行为一致。"""
     with pytest.raises(ArgumentFormatError):
-        api.convert_data_to_api_string_arguments(1.5, variant.LVNumeric(code))
+        api_string.convert_data_to_api_string_arguments(1.5, variant.LVNumeric(code))
 
 
 @pytest.mark.parametrize("code", _PHYSICAL_UNIT_CODES, ids=lambda item: hex(item))
 def test_physical_unit_types_rejected_when_decoding(code):
     """带物理单位的数值在 API String 解码时同样被拒绝。"""
     with pytest.raises(ArgumentFormatError):
-        api.convert_api_string_arguments_to_data("1.5", variant.LVNumeric(code))
+        api_string.convert_api_string_arguments_to_data("1.5", variant.LVNumeric(code))
 
 
 @pytest.mark.parametrize("code", _PHYSICAL_UNIT_CODES, ids=lambda item: hex(item))
@@ -108,8 +108,8 @@ def test_physical_unit_types_rejected_by_hexstr(code):
 
 def test_base_types_still_supported():
     """基础类型不受影响。"""
-    assert api.convert_data_to_api_string_arguments(1.5, variant.SGL) == "1.5"
-    assert api.convert_api_string_arguments_to_data("1.5", variant.DBL) == 1.5
+    assert api_string.convert_data_to_api_string_arguments(1.5, variant.SGL) == "1.5"
+    assert api_string.convert_api_string_arguments_to_data("1.5", variant.DBL) == 1.5
 
 
 # ---------------------------------------------------------------------------
@@ -125,7 +125,7 @@ def test_base_types_still_supported():
 def test_integer_out_of_range_rejected_when_encoding(lvtype, value):
     """编码时拒绝超出声明类型的整数，与 HEXSTR 的宽度检查一致。"""
     with pytest.raises(ArgumentFormatError):
-        api.convert_data_to_api_string_arguments(value, lvtype)
+        api_string.convert_data_to_api_string_arguments(value, lvtype)
 
 
 @pytest.mark.parametrize("lvtype,value", [
@@ -134,8 +134,8 @@ def test_integer_out_of_range_rejected_when_encoding(lvtype, value):
 ])
 def test_integer_boundary_values_accepted(lvtype, value):
     """边界值正常编码。"""
-    assert api.convert_api_string_arguments_to_data(
-        api.convert_data_to_api_string_arguments(value, lvtype), lvtype) == value
+    assert api_string.convert_api_string_arguments_to_data(
+        api_string.convert_data_to_api_string_arguments(value, lvtype), lvtype) == value
 
 
 @pytest.mark.parametrize("lvtype,text,expected", [
@@ -144,7 +144,7 @@ def test_integer_boundary_values_accepted(lvtype, value):
 ])
 def test_integer_decode_does_not_range_check(lvtype, text, expected):
     """解码与实测的 `Convert API String Arguments to Data` 一致：不校验取值范围。"""
-    assert api.convert_api_string_arguments_to_data(text, lvtype) == expected
+    assert api_string.convert_api_string_arguments_to_data(text, lvtype) == expected
 
 
 # ---------------------------------------------------------------------------

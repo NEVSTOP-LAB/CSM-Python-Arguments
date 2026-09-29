@@ -14,7 +14,7 @@
 
 import pytest
 
-from csm.arguments.api import enum as enum_codec
+from csm.arguments.api_string import enum as enum_codec
 from csm.arguments.errors import ArgumentFormatError
 from csm.arguments.variant import blob as blob_codec
 

@@ -25,7 +25,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "src"))
 sys.path.insert(0, os.path.join(_ROOT, "tests"))
 
-from csm.arguments import ErrorStr, HexStr, SafeStr, api                   # noqa: E402
+from csm.arguments import ErrorStr, HexStr, SafeStr, api_string            # noqa: E402
 from csm.arguments.datatypes import Error                            # noqa: E402
 from csm.arguments.errors import ArgumentFormatError                 # noqa: E402
 import labview_api_string_cases as api_cases                                # noqa: E402
@@ -187,7 +187,7 @@ def api_format_cases():
 
 
 def api_roundtrip_cases():
-    """Python 产：`api.convert_data_to_api_string_arguments` 的结果交给 LabVIEW 解析。
+    """Python 产：`api_string.convert_data_to_api_string_arguments` 的结果交给 LabVIEW 解析。
 
     Python 侧拒绝的类型（如三维以上的数组）没有可送出的文本，不计入本规格，
     改在 `api_encode.json` 里以「LabVIEW 自己报错」的形式取证。
@@ -197,7 +197,7 @@ def api_roundtrip_cases():
         if lv_type is None:
             continue
         try:
-            text = api.convert_data_to_api_string_arguments(value, lvtype)
+            text = api_string.convert_data_to_api_string_arguments(value, lvtype)
         except ArgumentFormatError:
             continue
         cases.append({

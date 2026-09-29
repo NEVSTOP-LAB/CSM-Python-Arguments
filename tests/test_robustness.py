@@ -13,7 +13,7 @@ import random
 import pytest
 
 from csm.arguments import datatypes as dt
-from csm.arguments.api import convert as cv
+from csm.arguments.api_string import convert as cv
 from csm.arguments.errors import ArgumentFormatError
 from csm.arguments.variant import blob as blob_codec
 from csm.arguments.variant import data as data_codec

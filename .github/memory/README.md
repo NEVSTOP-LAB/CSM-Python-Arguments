@@ -18,13 +18,14 @@
 | 改了 | 必须一起 |
 | --- | --- |
 | `variant/` 的编解码 | `test_variant_codec.py` 里 24 个实测样本的字节级断言全绿 |
-| `api/` 的文本格式 | `labview/MEASUREMENTS.md` 的对应表与 `tests/labview_api_string_samples.py` |
+| `api_string/` 的文本格式 | `labview/MEASUREMENTS.md` 的对应表与 `tests/labview_api_string_samples.py` |
 | 新增或移除支持的类型码 | `docs/` 的支持范围、`README.md` 的支持范围、`test_type_coverage.py` 的清单 |
 | 任何拒绝路径 | 抛 `ArgumentFormatError`（继承 `ValueError`），不用 `struct.error` / `TypeError` / `OverflowError` 替代 |
 
 ## 铁律
 
 - 函数名与 LabVIEW VI 名逐字对应，**不留别名**；形参名对齐 VI 端子（`Type` 端子记为 `lvtype`）。
+- 编解码命名空间按编码方案命名：`SafeStr` / `ErrorStr` / `HexStr` / `variant` / `api_string`。
 - 同一类型在各层都导出 `data_to_api_string` / `api_string_to_data`。
 - 最低 Python 3.9，只用标准库（无 `X | Y`、无 `match`）。
 - 「编码成功」必须隐含「同一类型可以解码」：编码器与解码器共用嵌套上限与校验。

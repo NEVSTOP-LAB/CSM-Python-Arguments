@@ -36,7 +36,7 @@ import labview_errstr_samples as errstr_samples                             # no
 import labview_hexstr_samples as hexstr_samples                             # noqa: E402
 import labview_safestr_samples as safestr_samples                           # noqa: E402
 import labview_type_cases as type_cases                                     # noqa: E402
-from csm.arguments import ErrorStr, HexStr, SafeStr, api                    # noqa: E402
+from csm.arguments import ErrorStr, HexStr, SafeStr, api_string             # noqa: E402
 from csm.arguments import datatypes as dt                                   # noqa: E402
 from csm.arguments.datatypes import Timestamp                               # noqa: E402
 
@@ -214,7 +214,7 @@ def direction_b_cases(packing):
             key = item["key"]
             type_key = key[len("py_api_"):]
             lvtype, value = _typed(type_key)
-            text = api.convert_data_to_api_string_arguments(value, lvtype)
+            text = api_string.convert_data_to_api_string_arguments(value, lvtype)
             cases[key] = Case("api", key, value, lvtype=lvtype, packed=text,
                               labview_blob=api_samples.ROUNDTRIP[type_key][0],
                               after_labview=value)
@@ -316,8 +316,8 @@ def _check_decode(packing, key, case, labview_text):
     if packing == "hexstr":
         got = HexStr.convert_hexstr_to_data(labview_text)
     else:
-        got = api.convert_api_string_arguments_to_data(labview_text, case.lvtype,
-                                                       prototype=case.datum)
+        got = api_string.convert_api_string_arguments_to_data(labview_text, case.lvtype,
+                                                              prototype=case.datum)
     if not _same(_unwrap(case.decoded), _unwrap(got)):
         return "FAIL: 解出 %s，预期 %s" % (_text(got), _text(case.decoded))
     return "PASS"

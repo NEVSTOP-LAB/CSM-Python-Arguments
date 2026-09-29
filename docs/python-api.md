@@ -16,8 +16,8 @@
 | `HexStr.convert_data_to_hexstr` | `CSM - Convert Data to HexStr.vi` |
 | `HexStr.convert_hexstr_to_data` | `CSM - Convert HexStr to Data.vi` |
 | `protocol.argument_type` | `CSM - Argument Type.vi` |
-| `api.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
-| `api.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
+| `api_string.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
+| `api_string.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
 
 ### 形参与 VI 端子的对应
 
@@ -132,21 +132,21 @@ LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数�
 | `encode_data(lvtype, value)` / `decode_data(lvtype, data, offset=0)` | 数据区编解码 |
 | `path_components(text)` / `components_to_path(components)` | 路径文本与 LabVIEW 路径分量互转 |
 
-## `csm.arguments.api`
+## `csm.arguments.api_string`
 
 | 模块 | 说明 |
 | --- | --- |
-| `api.boolean` | `BOOLEAN_PAIRS`、`data_to_api_string`、`api_string_to_data` |
-| `api.integer` | 同上两个方向 |
-| `api.floating` | `data_to_api_string(data, precision=6)`、`api_string_to_data`、`parse(string)` 返回 `(值, 单位)` |
-| `api.complex` | 同上两个方向 |
-| `api.string` | String / Path / Tag / Refnum 共用的安全字符串编解码 |
-| `api.timestamp` | `data_to_api_string(data, format_string=None)`、`api_string_to_data` |
-| `api.enum` | `data_to_api_string(data, items)`、`api_string_to_data(string, items, prototype=0)` |
-| `api.array` | `data_to_api_string(data, element_type)`、`api_string_to_data(string, element_type, prototype=None)` |
-| `api.cluster` | `data_to_api_string(data, cluster_type)`、`api_string_to_data(string, cluster_type, prototype=None)` |
-| `api.waveform` | 波形的两个方向 |
-| `api.convert` | 按类型分派 |
+| `api_string.boolean` | `BOOLEAN_PAIRS`、`data_to_api_string`、`api_string_to_data` |
+| `api_string.integer` | 同上两个方向 |
+| `api_string.floating` | `data_to_api_string(data, precision=6)`、`api_string_to_data`、`parse(string)` 返回 `(值, 单位)` |
+| `api_string.complex` | 同上两个方向 |
+| `api_string.string` | String / Path / Tag / Refnum 共用的安全字符串编解码 |
+| `api_string.timestamp` | `data_to_api_string(data, format_string=None)`、`api_string_to_data` |
+| `api_string.enum` | `data_to_api_string(data, items)`、`api_string_to_data(string, items, prototype=0)` |
+| `api_string.array` | `data_to_api_string(data, element_type)`、`api_string_to_data(string, element_type, prototype=None)` |
+| `api_string.cluster` | `data_to_api_string(data, cluster_type)`、`api_string_to_data(string, cluster_type, prototype=None)` |
+| `api_string.waveform` | 波形的两个方向 |
+| `api_string.convert` | 按类型分派 |
 
 统一入口：
 

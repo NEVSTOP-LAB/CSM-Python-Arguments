@@ -95,14 +95,14 @@ value, lvtype, attributes = HexStr.convert_hexstr_to_data(blob_argument, with_ty
 CSM API String（无类型标记的纯文本参数）：
 
 ```python
-from csm.arguments import api, variant
+from csm.arguments import api_string, variant
 
-api.convert_data_to_api_string_arguments([1, 2, 3])                 # '[1,2,3]'
-api.convert_data_to_api_string_arguments(1.5, variant.DBL)          # '1.5'
-api.convert_data_to_api_string_arguments(1e20, variant.DBL)         # '100E'
-api.convert_api_string_arguments_to_data("0x1234", variant.I32)     # 4660
-api.convert_api_string_arguments_to_data("1.23k", variant.DBL)      # 1230.0
-api.convert_api_string_arguments_to_data(
+api_string.convert_data_to_api_string_arguments([1, 2, 3])                 # '[1,2,3]'
+api_string.convert_data_to_api_string_arguments(1.5, variant.DBL)          # '1.5'
+api_string.convert_data_to_api_string_arguments(1e20, variant.DBL)         # '100E'
+api_string.convert_api_string_arguments_to_data("0x1234", variant.I32)     # 4660
+api_string.convert_api_string_arguments_to_data("1.23k", variant.DBL)      # 1230.0
+api_string.convert_api_string_arguments_to_data(
     "beta", variant.enum_of(["alpha", "beta", "gamma"], variant.TYPE_ENUM_U8))
 # 1
 ```
@@ -120,8 +120,8 @@ api.convert_api_string_arguments_to_data(
 | `HexStr.convert_data_to_hexstr` | `CSM - Convert Data to HexStr.vi` |
 | `HexStr.convert_hexstr_to_data` | `CSM - Convert HexStr to Data.vi` |
 | `protocol.argument_type` | `CSM - Argument Type.vi` |
-| `api.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
-| `api.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
+| `api_string.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
+| `api_string.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
 
 各类型模块的 `data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
 形参名同样取自 VI 端子（`Argument String`、`Safe Argument String`、`Ignore Argument Type`、

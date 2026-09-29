@@ -7,9 +7,9 @@ import datetime
 
 import pytest
 
-from csm.arguments import ErrorStr, HexStr, api, variant
+from csm.arguments import ErrorStr, HexStr, api_string, variant
 from csm.arguments import datatypes as dt
-from csm.arguments.api import enum as enum_codec
+from csm.arguments.api_string import enum as enum_codec
 from csm.arguments.errors import ArgumentFormatError
 
 # ---------------------------------------------------------------------------
@@ -21,21 +21,21 @@ from csm.arguments.errors import ArgumentFormatError
 def test_unsupported_type_rejected_when_encoding(lvtype):
     """支持范围外的类型在 API String 编码时被拒绝。"""
     with pytest.raises(ArgumentFormatError):
-        api.convert_data_to_api_string_arguments(1.5, lvtype)
+        api_string.convert_data_to_api_string_arguments(1.5, lvtype)
 
 
 @pytest.mark.parametrize("lvtype", [variant.EXT, variant.CXT], ids=lambda item: hex(item.type_code))
 def test_unsupported_type_rejected_when_decoding(lvtype):
     """支持范围外的类型在 API String 解码时被拒绝。"""
     with pytest.raises(ArgumentFormatError):
-        api.convert_api_string_arguments_to_data("1.5", lvtype)
+        api_string.convert_api_string_arguments_to_data("1.5", lvtype)
 
 
 def test_physical_unit_unsupported_type_rejected():
     """带物理单位的扩展精度类型同样被拒绝。"""
     lvtype = variant.LVNumeric(0x1B)
     with pytest.raises(ArgumentFormatError):
-        api.convert_data_to_api_string_arguments(1.5, lvtype)
+        api_string.convert_data_to_api_string_arguments(1.5, lvtype)
 
 
 # ---------------------------------------------------------------------------
@@ -139,14 +139,14 @@ def test_hexstr_accepts_marker_and_bare_hex():
 def test_empty_multidimensional_array_round_trip(ndims):
     """显式空的多维数组解码为 `[]`，不变成 `[[]]`。"""
     lvtype = variant.array_of(variant.I32, ndims)
-    assert api.convert_api_string_arguments_to_data("[]", lvtype) == []
-    assert api.convert_data_to_api_string_arguments([], lvtype) == "[]"
+    assert api_string.convert_api_string_arguments_to_data("[]", lvtype) == []
+    assert api_string.convert_data_to_api_string_arguments([], lvtype) == "[]"
 
 
 def test_empty_one_dimensional_array_round_trip():
     """一维空数组同样往返。"""
     lvtype = variant.array_of(variant.I32)
-    assert api.convert_api_string_arguments_to_data("[]", lvtype) == []
+    assert api_string.convert_api_string_arguments_to_data("[]", lvtype) == []
 
 
 # ---------------------------------------------------------------------------
@@ -158,8 +158,8 @@ def test_enum_number_prefix_selects_matching_item():
     """按项自带的序号前缀匹配，而不是按项的位置下标。"""
     items = ["10 -- Ten", "20 -- Twenty"]
     lvtype = variant.enum_of(items, variant.TYPE_ENUM_U8)
-    assert api.convert_api_string_arguments_to_data("10 -- unknown", lvtype) == 0
-    assert api.convert_api_string_arguments_to_data("20 -- unknown", lvtype) == 1
+    assert api_string.convert_api_string_arguments_to_data("10 -- unknown", lvtype) == 0
+    assert api_string.convert_api_string_arguments_to_data("20 -- unknown", lvtype) == 1
 
 
 def test_enum_bare_number_uses_prefix():

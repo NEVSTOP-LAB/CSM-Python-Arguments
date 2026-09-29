@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from csm.arguments import HexStr, api, variant
+from csm.arguments import HexStr, api_string, variant
 from csm.arguments import datatypes as dt
 from csm.arguments.errors import ArgumentFormatError
 
@@ -100,8 +100,8 @@ def test_other_variant_round_trip(name, lvtype, value):
 def test_numeric_api_string_round_trip(lvtype, first, second):
     """定长数值类型经 API String 往返。"""
     for value in (first, second):
-        text = api.convert_data_to_api_string_arguments(value, lvtype)
-        assert api.convert_api_string_arguments_to_data(text, lvtype) == value
+        text = api_string.convert_data_to_api_string_arguments(value, lvtype)
+        assert api_string.convert_api_string_arguments_to_data(text, lvtype) == value
 
 
 @pytest.mark.parametrize("name,lvtype,value", OTHER_SAMPLES, ids=_OTHER_IDS)
@@ -109,21 +109,21 @@ def test_other_api_string_round_trip(name, lvtype, value):
     """其余受支持类型经 API String 往返（无文本形式的类型除外）。"""
     if lvtype.type_code in NO_API_STRING_TYPES or name in NO_API_STRING_NAMES:
         pytest.skip("类型 %s 的 API String 另见专门用例" % name)
-    text = api.convert_data_to_api_string_arguments(value, lvtype)
-    assert api.convert_api_string_arguments_to_data(text, lvtype, prototype=value) == value
+    text = api_string.convert_data_to_api_string_arguments(value, lvtype)
+    assert api_string.convert_api_string_arguments_to_data(text, lvtype, prototype=value) == value
 
 
 def test_refnum_api_string_is_text():
     """Refnum 的 API String 是设备名文本。"""
-    assert api.convert_data_to_api_string_arguments("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
-    assert api.convert_api_string_arguments_to_data("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
+    assert api_string.convert_data_to_api_string_arguments("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
+    assert api_string.convert_api_string_arguments_to_data("VISA::INSTR", variant.Refnum) == "VISA::INSTR"
 
 
 def test_waveform_api_string_round_trip():
     """波形经 API String 往返。"""
     lvtype = variant.waveform_of()
     original = dt.Waveform(t0=dt.Timestamp(10, 0), dt=0.25, Y=[1.0, 2.0])
-    decoded = api.convert_api_string_arguments_to_data(api.convert_data_to_api_string_arguments(original, lvtype), lvtype, prototype=original)
+    decoded = api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(original, lvtype), lvtype, prototype=original)
     assert decoded.dt == original.dt
     assert list(decoded.Y) == [1.0, 2.0]
 
@@ -131,11 +131,11 @@ def test_waveform_api_string_round_trip():
 def test_every_supported_type_has_an_api_string_form():
     """除登记在案的类型外，每一种受支持类型都能编码出 API String。"""
     for lvtype, first, _second in NUMERIC_SAMPLES:
-        assert isinstance(api.convert_data_to_api_string_arguments(first, lvtype), str)
+        assert isinstance(api_string.convert_data_to_api_string_arguments(first, lvtype), str)
     for name, lvtype, value in OTHER_SAMPLES:
         if lvtype.type_code in NO_API_STRING_TYPES or name in NO_API_STRING_NAMES:
             continue
-        assert isinstance(api.convert_data_to_api_string_arguments(value, lvtype), str), name
+        assert isinstance(api_string.convert_data_to_api_string_arguments(value, lvtype), str), name
 
 
 @pytest.mark.parametrize("name,lvtype", UNSUPPORTED_TYPES,
@@ -168,9 +168,9 @@ def test_unsupported_numeric_overflow_rejected():
 def test_float_special_values_round_trip():
     """特殊浮点值的 API String 往返。"""
     for value in (math.inf, -math.inf):
-        assert api.convert_api_string_arguments_to_data(api.convert_data_to_api_string_arguments(value, variant.DBL), variant.DBL) == value
-    assert math.isnan(api.convert_api_string_arguments_to_data(api.convert_data_to_api_string_arguments(float("nan"), variant.DBL),
-                                          variant.DBL))
+        assert api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(value, variant.DBL), variant.DBL) == value
+    assert math.isnan(api_string.convert_api_string_arguments_to_data(api_string.convert_data_to_api_string_arguments(float("nan"), variant.DBL),
+                                                                     variant.DBL))
 
 
 def test_api_string_rejects_bad_text():
@@ -178,4 +178,4 @@ def test_api_string_rejects_bad_text():
     for text, lvtype in [("0xZZ", variant.I32), ("abc", variant.Boolean),
                          ("x", variant.enum_of(["a", "b"]))]:
         with pytest.raises(ArgumentFormatError):
-            api.convert_api_string_arguments_to_data(text, lvtype)
+            api_string.convert_api_string_arguments_to_data(text, lvtype)

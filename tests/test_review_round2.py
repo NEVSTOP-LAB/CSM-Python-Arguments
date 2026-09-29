@@ -8,8 +8,8 @@ import datetime
 import pytest
 
 import labview_samples as samples
-from csm.arguments import HexStr, api, variant
-from csm.arguments.api import floating, timestamp
+from csm.arguments import HexStr, api_string, variant
+from csm.arguments.api_string import floating, timestamp
 from csm.arguments.errors import ArgumentFormatError
 from csm.arguments.variant import bounds
 
@@ -58,28 +58,28 @@ def test_api_string_rejects_ragged_array():
     """非矩形值不生成 API String，与二进制编码一致。"""
     two = variant.array_of(variant.I32, 2)
     with pytest.raises(ArgumentFormatError):
-        api.convert_data_to_api_string_arguments([[1, 2], [3]], two)
+        api_string.convert_data_to_api_string_arguments([[1, 2], [3]], two)
 
 
 def test_api_string_rejects_insufficient_nesting():
     """嵌套层数不足声明维数时被拒绝。"""
     two = variant.array_of(variant.I32, 2)
     with pytest.raises(ArgumentFormatError):
-        api.convert_data_to_api_string_arguments([1, 2, 3], two)
+        api_string.convert_data_to_api_string_arguments([1, 2, 3], two)
 
 
 def test_api_string_rejects_over_nesting():
     """嵌套层数超过声明维数时被拒绝。"""
     one = variant.array_of(variant.I32)
     with pytest.raises(ArgumentFormatError):
-        api.convert_data_to_api_string_arguments([[1, 2]], one)
+        api_string.convert_data_to_api_string_arguments([[1, 2]], one)
 
 
 def test_api_string_rectangular_arrays_still_work():
     """矩形数组不受影响。"""
     two = variant.array_of(variant.I32, 2)
-    assert api.convert_data_to_api_string_arguments([[1, 2], [3, 4]], two) == "[1,2;3,4]"
-    assert api.convert_data_to_api_string_arguments([1, 2, 3], variant.array_of(variant.I32)) == \
+    assert api_string.convert_data_to_api_string_arguments([[1, 2], [3, 4]], two) == "[1,2;3,4]"
+    assert api_string.convert_data_to_api_string_arguments([1, 2, 3], variant.array_of(variant.I32)) == \
         "[1,2,3]"
 
 
