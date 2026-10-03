@@ -1,12 +1,16 @@
 """LabVIEW variant 二进制格式的编解码。
 
-- `lvtype`：类型模型与 Python 值/注解到类型的推导
-- `typedef`：类型描述符（TD）的编解码
-- `blob`：variant 完整 blob 的编解码
-- `data`：数据区编解码
+格式层入口：公开面在本模块转出，实现位于私有包 `_lv_variant/`。
+
+    lv_variant.lvtype    类型模型与 Python 值/注解到类型的推导
+    lv_variant.typedef   类型描述符（TD）的编解码
+    lv_variant.blob      variant 完整 blob 的编解码
+    lv_variant.data      数据区编解码
+    lv_variant.bounds    读取边界、计数与嵌套深度的校验
 """
 
-from .blob import (
+from ._lv_variant import blob, bounds, data, lvtype, typedef
+from ._lv_variant.blob import (
     COOKIE,
     Variant,
     blob_size,
@@ -16,13 +20,13 @@ from .blob import (
     parse_blob,
     split_blob,
 )
-from .data import (
+from ._lv_variant.data import (
     components_to_path,
     decode_data,
     encode_data,
     path_components,
 )
-from .lvtype import (
+from ._lv_variant.lvtype import (
     Boolean,
     CDB,
     CSG,
@@ -96,7 +100,7 @@ from .lvtype import (
     resolve_annotation,
     waveform_of,
 )
-from .typedef import (
+from ._lv_variant.typedef import (
     build_record,
     build_record_table,
     build_td,
