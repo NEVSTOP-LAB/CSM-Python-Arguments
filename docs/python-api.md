@@ -134,6 +134,10 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 LabVIEW variant 二进制格式。`HexStr` 与 `api_string` 的变体值都按它编解码。
 
+格式层入口文件：公开面由 `lv_variant.py` 转出，各模块实现在私有包 `_lv_variant/`
+（`lvtype` 类型模型、`typedef` 类型描述符、`blob` 完整 blob、`data` 数据区、`bounds` 边界校验），
+`lv_variant.lvtype` 等路径照旧。
+
 #### 类型模型
 
 | 名称 | 说明 |

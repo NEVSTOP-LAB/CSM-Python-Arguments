@@ -6,17 +6,20 @@
 
 - 编解码方案各有一个命名空间，名字即方案名：
   `SafeStr`（SAFESTR）、`ErrorStr`（ERRSTR）、`HexStr`（HEXSTR）、`api_string`（CSM API String）、`lv_variant`（LabVIEW variant 二进制格式）。
-- 包与模块名小写加下划线：`api_string`、`lv_variant`、`datatypes`、`protocol`、`errors`、`lv_variant/lvtype.py`。
-- 编码方案的入口是 `src/csm/arguments/<方案>.py`（`SafeStr.py`、`ErrorStr.py`、`HexStr.py`、`api_string.py`），pack 级函数定义在入口文件里。
+- 包与模块名小写加下划线：`api_string`、`lv_variant`、`datatypes`、`protocol`、`errors`、`_lv_variant/lvtype.py`。
+- 编码方案的入口是 `src/csm/arguments/<方案>.py`（`SafeStr.py`、`ErrorStr.py`、`HexStr.py`、`api_string.py`、`lv_variant.py`），pack 级函数与公开面在入口文件里，实现下沉到同目录的私有包。
 - API String 的类型多，类型模块放在私有包 `_api_string/`：
   - 按数据类型分模块：`boolean`、`integer`、`floating`、`complex`、`string`、`timestamp`、`enum`、`array`、`cluster`、`waveform`、`convert`
   - 由入口文件转出，`api_string.boolean` 等路径照旧
+- variant 二进制格式的模块放在私有包 `_lv_variant/`：
+  - 按职责分模块：`lvtype`、`typedef`、`blob`、`data`、`bounds`
+  - 由入口文件转出，`lv_variant.lvtype` 等路径照旧
 - 命名空间名不与形参名重复：VI 端子 `Variant` 对应的形参名为 `variant`，方案命名空间因此叫 `lv_variant`。
 
 ### LabVIEW 侧的类型与值对象
 
 - LabVIEW 侧的名称带 `lv` 标记：命名空间与模块用小写 `lv_`（`lv_variant`），类用 `LV` + PascalCase。
-- 类型节点在 `lv_variant/lvtype.py`：`LVType`、`LVNull`、`LVNumeric`、`LVBoolean`、`LVRefnum`、`LVString`、`LVEnum`、`LVArray`、`LVCluster`、`LVVariant`、`LVTimestamp`、`LVWaveform`。
+- 类型节点在 `_lv_variant/lvtype.py`：`LVType`、`LVNull`、`LVNumeric`、`LVBoolean`、`LVRefnum`、`LVString`、`LVEnum`、`LVArray`、`LVCluster`、`LVVariant`、`LVTimestamp`、`LVWaveform`。
 - LabVIEW 值的表示在 `datatypes`：`LVError`、`LVTimestamp`、`LVWaveform`。
 - 类型单例用 LabVIEW 类型名本身：`Null`、`I8`…`U64`、`SGL`、`DBL`、`EXT`、`CSG`、`CDB`、`CXT`、`Boolean`、`String`、`Path`、`Picture`、`Refnum`、`Variant`、`TimestampType`。同名的 `LV*` 类是节点类型，无前缀名是该类型的默认实例，不是别名。
 - 类型码常量用 `TYPE_` 前缀（`TYPE_I32`、`TYPE_ENUM_U8`、`TYPE_WAVEFORM`），子类型常量用 `SUBTYPE_` 前缀（`SUBTYPE_WAVEFORM`、`SUBTYPE_TIMESTAMP`）。

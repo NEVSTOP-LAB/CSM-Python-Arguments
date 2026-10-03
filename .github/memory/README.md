@@ -17,7 +17,7 @@
 
 | 改了 | 必须一起 |
 | --- | --- |
-| `lv_variant/` 的编解码 | `test_variant_codec.py` 里 24 个实测样本的字节级断言全绿 |
+| `_lv_variant/` 的编解码 | `test_variant_codec.py` 里 24 个实测样本的字节级断言全绿 |
 | `api_string.py` 与 `_api_string/` 的文本格式 | `labview/MEASUREMENTS.md` 的对应表与 `tests/labview_api_string_samples.py` |
 | 新增或移除支持的类型码 | `docs/` 的支持范围、`README.md` 的支持范围、`test_type_coverage.py` 的清单 |
 | 任何拒绝路径 | 抛 `ArgumentFormatError`（继承 `ValueError`），不用 `struct.error` / `TypeError` / `OverflowError` 替代 |
