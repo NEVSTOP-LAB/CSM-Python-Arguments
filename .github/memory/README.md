@@ -5,7 +5,7 @@
 ## 权威来源顺序
 
 1. **LabVIEW 2026 (64-bit) 上的真实运行结果** —— 最高。
-2. 文件里的字节（variant 类型描述符、内存映像；用 pylabview 读，不需要 LabVIEW 在跑）。
+2. 文件里的字节（variant 类型描述符与内存映像）。用 pylabview 读，不需要 LabVIEW 在跑。
 3. `tests/labview_*.py` 里的实测样本。
 4. 公开文档与实现者的描述 —— **最低**。
 
@@ -24,7 +24,8 @@
 
 ## 铁律
 
-- 函数名与 LabVIEW VI 名逐字对应，**不留别名**；形参名对齐 VI 端子（`Type` 端子记为 `lvtype`）。
+- 函数名与 LabVIEW VI 名逐字对应，**不留别名**。
+- 形参名对齐 VI 端子（`Type` 端子记为 `lvtype`）。
 - 编解码命名空间按编码方案命名：`SafeStr` / `ErrorStr` / `HexStr` / `lv_variant` / `api_string`。
 - LabVIEW 侧的类型与值对象都带 `lv` 前缀：`lv_variant` 下的 `LVType` 及各类型节点、`datatypes` 下的 `LVError` / `LVTimestamp` / `LVWaveform`。
 - 同一类型在各层都导出 `data_to_api_string` / `api_string_to_data`。
@@ -33,12 +34,13 @@
 
 ## 评审节奏
 
-自动化评审每轮会在**未改动的代码**里再发现一批问题，实测三轮分别 10、9、5 项，按多轮准备。
+按多轮评审准备：自动化评审每轮都会在**未改动的代码**里再发现一批问题（实测三轮分别 10、9、5 项）。
 
-行内线程只落在 diff 行上；「此前遗漏」这类没有行内线程的意见要写在 PR 的 issue comment 里，否则无处可回。
+- 行内线程只落在 diff 行上。
+- 「此前遗漏」这类没有行内线程的意见要写在 PR 的 issue comment 里，否则无处可回。
 
 ## 提交前
 
 ```bash
-python -m pytest        # 676 passed, 5 skipped
+python -m pytest        # 1419 passed, 7 skipped
 ```

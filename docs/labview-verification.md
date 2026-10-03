@@ -74,9 +74,9 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 ### 5. SAFESTR / ERRSTR 全样本双向覆盖
 
 探针 `probe_safestr.vi`、`probe_safestr_detail.vi`、`probe_safestr_bytes.vi`、
-`probe_safestr_roundtrip.vi` 覆盖 SAFESTR；`probe_errstr.vi`、`probe_errstr_detail.vi`、
+`probe_safestr_roundtrip.vi` 覆盖 SAFESTR。`probe_errstr.vi`、`probe_errstr_detail.vi`、
 `probe_errstr_marker.vi`、`probe_errstr_ws.vi`、`probe_errstr_ws2.vi`、`probe_errstr_bytes.vi`、
-`probe_errstr_roundtrip.vi` 覆盖 ERRSTR。两个打包方式各有自己的规格与探针，
+`probe_errstr_roundtrip.vi` 覆盖 ERRSTR。两种编码方案各有自己的规格与探针，
 `*_roundtrip.json` 由 `gen_roundtrip_specs.py` 生成。
 
 | 方向 | 覆盖 | 结果 |
@@ -100,7 +100,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | LabVIEW 产 → Python 解 | 34 个可用 AIXML 常量表达的类型经 `Convert Data to HexStr.vi` | 逐字节一致（`uint64` 枚举除外） |
 | Python 产 → LabVIEW 解 | 43 个类型的 Python HEXSTR 经 `Convert HexStr to Data.vi` 解出后展平 | 逐字节一致（`refnum`、`uint64` 枚举除外） |
 
-复数的常量写不出来，只在解码方向覆盖；`refnum` 与 `uint64` 枚举 LabVIEW 2026 不支持，
+复数的常量写不出来，只在解码方向覆盖。`refnum` 与 `uint64` 枚举 LabVIEW 2026 不支持，
 `Convert HexStr to Data.vi` 对两者报错（已写入基线）。
 
 ### 7. CSM API String 全类型双向覆盖
@@ -117,9 +117,9 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 ### 8. 回归基线
 
-实测值按数据打包方式成套固化，一个打包方式一个样本模块；用例表与基线共用 `key`：
+实测值按编码方案成套固化，一种编码方案一个样本模块。用例表与基线共用 `key`：
 
-| 打包方式 | 样本模块 | 用例表 |
+| 编码方案 | 样本模块 | 用例表 |
 | --- | --- | --- |
 | SAFESTR | `tests/labview_safestr_samples.py` | 输入清单在 `labview/specs/safestr_*.json` |
 | ERRSTR | `tests/labview_errstr_samples.py` | 输入清单在 `labview/specs/errstr_*.json` |

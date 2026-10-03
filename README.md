@@ -20,11 +20,11 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 以及经 `HEXSTR` 承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示。
 
 不在支持范围：扩展精度浮点 `EXT`（`0x0B`）、扩展精度复数 `CXT`（`0x0E`）与带物理单位的数值
-（`0x19..0x1E`）。CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB；这些类型码可被
-类型表识别，但编码与解码时都给出明确错误——variant 层同样不实现它们，两个方向保持一致。
+（`0x19..0x1E`）。CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB。这些类型码
+可被类型表识别，编码与解码都拒绝，variant 层同样不实现。
 
-两个类型可以编解码但无法与 LabVIEW 2026 经 `HEXSTR` 互操作：Refnum（`0x70`，LabVIEW 的
-variant 不能展平 refnum）与 `uint64` 枚举（`0x18`）。实测证据见 `labview/MEASUREMENTS.md`。
+两个类型可以编解码但无法与 LabVIEW 2026 经 `HEXSTR` 互操作：Refnum（`0x70`）与 `uint64`
+枚举（`0x18`）。实测证据见 `labview/MEASUREMENTS.md`。
 
 ## 解析边界
 
@@ -125,16 +125,16 @@ api_string.convert_api_string_arguments_to_data(
 
 各类型模块的 `data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
 形参名同样取自 VI 端子（`Argument String`、`Safe Argument String`、`Ignore Argument Type`、
-`Force Convert`、`HEX String`、`Error`、`Argument`、`data`、`String`）；VI 的 `Type` 端子
+`Force Convert`、`HEX String`、`Error`、`Argument`、`data`、`String`）。VI 的 `Type` 端子
 因与内置名 `type` 冲突，在 Python 侧记为 `lvtype`。VI 的 `error in` / `error out` 由异常承载。
 
 ## 文件布局
 
 | 路径 | 职责 |
 | --- | --- |
-| `src/csm/arguments/` | 包实现：`SafeStr`、`ErrorStr`、`HexStr`、`protocol`、`datatypes` |
+| `src/csm/arguments/` | 包实现：`SafeStr`、`ErrorStr`、`HexStr`、`protocol`、`datatypes`、`errors` |
 | `src/csm/arguments/lv_variant/` | LabVIEW variant 二进制格式编解码 |
-| `src/csm/arguments/api_string.py` | CSM API String 打包方式入口（各类型实现见 `_api_string/`） |
+| `src/csm/arguments/api_string.py` | CSM API String 编码方案入口（各类型实现见 `_api_string/`） |
 | `tests/` | pytest 测试，含 LabVIEW 实测样本回归基线 |
 | `docs/` | 格式说明、接口文档与验证记录 |
 | `labview/` | LabVIEW 验证探针的生成脚本、输入规格与实测记录 |

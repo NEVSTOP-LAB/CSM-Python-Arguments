@@ -1,6 +1,6 @@
 # LabVIEW variant 二进制结构
 
-`HEXSTR` 参数的载荷是 variant 的完整内存映像。本文描述该结构；全部取值均由 LabVIEW 2026
+`HEXSTR` 参数的载荷是 variant 的完整内存映像。本文描述该结构。全部取值均由 LabVIEW 2026
 (64-bit) 实测得到，见 `labview-verification.md`。
 
 字节序一律为**大端**（network order）。
@@ -74,7 +74,7 @@ TD :=
 
 名字为 pstring（`u8` 长度 + 内容，无结束符）。补齐规则：
 
-- 名字 pstring 落在 TD 内的**偶数偏移**上，必要时在名字前插 1 个 `00`；
+- 名字 pstring 落在 TD 内的**偶数偏移**上，必要时在名字前插 1 个 `00`。
 - `total_size` 恒为偶数，必要时在末尾补 1 个 `00`。
 
 两条规则各自独立，可能同时出现。
@@ -137,8 +137,7 @@ Path 的 `rest_size` 覆盖“段数 + 各段”，不含 `"PTH0"` 与自身。W
 | 类型码 | 不在类型表中 | `ArgumentFormatError` |
 
 计数按“每个元素至少占多少字节”折算，因此声明一个极大的计数不会变成长时间循环或大块分配。
-嵌套深度按**链接出的类型**计算，而不是按递归深度：记录表用子记录下标表达嵌套，记忆化会
-让递归深度恒为常数，因此逐条累计类型深度才能约束住形如“上千层空数组”的构造数据。
+嵌套深度按**链接出的类型**累计，而不是按递归深度。记录表用子记录下标表达嵌套。
 
 `parse_blob`、`blob_size`、`decode_blob` 走同一套校验，嵌套 variant、波形 attributes 与
 variant attributes 都经过它。`ArgumentFormatError` 继承 `ValueError`，调用方按 `ValueError`
@@ -154,7 +153,7 @@ variant attributes 都经过它。`ArgumentFormatError` 继承 `ValueError`，�
 | variant 值 | 波形 `attributes`、变体类型值与变体属性收到的字节不是一个完整合法的 blob | `ArgumentFormatError` |
 | 取值 | 与声明类型不符的值（标量、簇字段个数、序列、整数范围等） | `ArgumentFormatError` |
 
-因此「编码成功」隐含「同一类型可以解码」；24 个 LabVIEW 实测样本的数据区都按原类型逐字节还原。
+「编码成功」隐含「同一类型可以解码」。24 个 LabVIEW 实测样本的数据区都按原类型逐字节还原。
 
 ## 参考样本
 

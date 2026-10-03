@@ -2,7 +2,8 @@
 
 ## 环境
 
-- Python 3.9 及以上；运行时只用标准库，开发与测试需要 `pytest`。
+- Python 3.9 及以上。
+- 运行时只用标准库，开发与测试需要 `pytest`。
 
 ```bash
 python -m venv .venv
@@ -22,8 +23,9 @@ python -m pytest
 
 | 文件 | 内容 |
 | --- | --- |
-| `tests/test_safestr.py`、`test_errorstr.py`、`test_hexstr.py`、`test_api_string.py` | 按**数据打包方式**分组的回归测试，每个文件里再按数据类型参数化 |
-| `tests/labview_*_samples.py` | 按数据打包方式成套的 LabVIEW 实测基线，改动前先确认基线本身是否需要更新 |
+| `tests/test_safestr.py`、`test_errorstr.py`、`test_hexstr.py`、`test_api_string.py` | 按**编码方案**分组的回归测试，每个文件里再按数据类型参数化 |
+| `tests/labview_*_samples.py` | 按编码方案成套的 LabVIEW 实测基线，改动前先确认基线本身是否需要更新 |
+| `tests/test_robustness.py`、`test_variant_codec.py`、`test_variant_bounds.py`、`test_type_coverage.py`、`test_enum_matching.py`、`test_review_*.py` | 专项测试：输入校验与解析边界、variant 字节级样本、类型覆盖清单、枚举匹配、评审项回归 |
 | `tests/labview_type_cases.py`、`labview_api_string_cases.py` | 用例表：前者是 HEXSTR 与 API String 共用的类型矩阵，后者是 API String 的文本形式 |
 | `tests/test_interop_harness.py` | 在线互检判定逻辑的测试：用实测基线驱动 `labview/py_harness.py`，两个方向逐用例校验 |
 
@@ -41,20 +43,24 @@ python labview/gen_interop_vies.py labview/probes [<python-exe>]
 ```
 
 最后一个脚本按同一批规格生成 `interop_a.xml` / `interop_b.xml`，对应两张互检 VI：
-每个用例一条链路，LabVIEW 侧做本打包方式的编解码，判定由 `labview/py_harness.py`
+每个用例一条链路，LabVIEW 侧做本编码方案的编解码，判定由 `labview/py_harness.py`
 给出。运行方式与实测结果见 `labview/MEASUREMENTS.md` 的「LabVIEW ↔ Python 在线互检」。
 
 生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
 把读回的值与 Python 输出比对。方法与结论见 `docs/labview-verification.md`。
 
-`labview/specs/` 下的 SAFESTR / ERRSTR 输入手工维护；`safestr_roundtrip.json`、
-`errstr_roundtrip.json`、`hexstr_*.json`、`api_*.json` 由 `gen_roundtrip_specs.py` 生成，
-类型表在 `tests/labview_type_cases.py`，API String 文本用例表在 `tests/labview_api_string_cases.py`。
+`labview/specs/` 下的输入分两类：
+
+- SAFESTR / ERRSTR 输入手工维护。
+- `safestr_roundtrip.json`、`errstr_roundtrip.json`、`hexstr_*.json`、`api_*.json` 由
+  `gen_roundtrip_specs.py` 生成，类型表在 `tests/labview_type_cases.py`，API String 文本用例表在
+  `tests/labview_api_string_cases.py`。
 
 ## 代码约定
 
 - Python 3.9 兼容：不使用 `X | Y` 注解、`match` 语句与内置泛型注解。
-- 依赖仅限标准库；新增依赖需要在 `pyproject.toml` 中声明并说明理由。
+- 依赖仅限标准库。
+- 新增依赖需要在 `pyproject.toml` 中声明并说明理由。
 - 公共函数使用中文 NumPy 风格 docstring，写明参数、返回值与异常。
 - 注释与文档只描述当前契约与行为事实。
 

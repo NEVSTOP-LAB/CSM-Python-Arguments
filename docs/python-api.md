@@ -54,7 +54,7 @@
 
 ### `csm.arguments.datatypes`
 
-LabVIEW 值的 Python 表示；簇一律以 NamedTuple 表示，字段名与 LabVIEW 簇元素名一致。
+LabVIEW 值的 Python 表示。簇一律以 NamedTuple 表示，字段名与 LabVIEW 簇元素名一致。
 LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`，见下文。
 
 | 名称 | 字段 |
@@ -79,7 +79,7 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 ## 编解码方式
 
-每种打包方式一节，命名空间即方案名；LabVIEW variant 二进制格式是共用的格式层，列在最后。
+每种编码方案一节，命名空间即方案名。LabVIEW variant 二进制格式是共用的格式层，列在最后。
 
 ### `csm.arguments.SafeStr`
 
@@ -106,7 +106,7 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 ### `csm.arguments.api_string`
 
-打包方式入口文件：pack 级两个函数定义在此；按类型分派的实现在私有包 `_api_string/`，
+编码方案入口文件：pack 级两个函数定义在此。按类型分派的实现在私有包 `_api_string/`，
 下表模块与函数由入口文件转出。
 
 | 模块 | 说明 |
@@ -132,8 +132,7 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 ### `csm.arguments.lv_variant`
 
-LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数编解码 API，命名沿用本包约定；
-`HexStr` 与 `api_string` 的变体值都按它编解码。
+LabVIEW variant 二进制格式。`HexStr` 与 `api_string` 的变体值都按它编解码。
 
 #### 类型模型
 
@@ -175,32 +174,34 @@ LabVIEW variant 二进制格式。这一层是格式实现，不是 CSM 参数�
 
 ## 空串语义
 
-Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原型值；Timestamp 的空串表示当前时间。
+Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原型值。Timestamp 的空串表示当前时间。
 `convert_api_string_arguments_to_data` 与各 `api_string_to_data` 的 `prototype` 形参即原型值来源。
 
 ## 输入校验
 
 编码与解码都先校验输入，不满足时抛 `ArgumentFormatError`（继承 `ValueError`）：
 
-- **标量取值**：整数类型要求整数或整值浮点，且落在声明类型码的取值范围内；浮点与复数类型要求
-  实数与复数；时间戳要求有限且秒数落在 int64 内；
-- **簇值**：NamedTuple、`dict` 与序列的字段个数必须与簇一致；缺字段、多字段、未知字段名与
-  不受支持的值类型一律拒绝（不静默忽略多余的位置值）；
-- **API String 数组**：值的嵌套层数必须等于数组维数，各分支维度尺寸必须一致（矩形）；
-- **浮点数量级**：超出 SI 后缀范围时改用科学计数法，不截断为 0；
-- **单精度收窄**：SGL 与 CSG 按 IEEE754 收窄到单精度，编码与解码都如此；
-- **时间戳**：RFC3339 的时区偏移超出 `±23:59` 或加上偏移后超出 `datetime` 表示范围时拒绝；
+- **标量取值**：
+  - 整数类型要求整数或整值浮点，且落在声明类型码的取值范围内
+  - 浮点与复数类型要求实数与复数
+  - 时间戳要求有限且秒数落在 int64 内
+- **簇值**：NamedTuple、`dict` 与序列的字段个数必须与簇一致。缺字段、多字段、未知字段名与
+  不受支持的值类型一律拒绝（不静默忽略多余的位置值）。
+- **API String 数组**：值的嵌套层数必须等于数组维数，各分支维度尺寸必须一致（矩形）。
+- **浮点数量级**：超出 SI 后缀范围时改用科学计数法，不截断为 0。
+- **单精度收窄**：SGL 与 CSG 按 IEEE754 收窄到单精度，编码与解码都如此。
+- **时间戳**：RFC3339 的时区偏移超出 `±23:59` 或加上偏移后超出 `datetime` 表示范围时拒绝。
 - **variant blob**：读取范围、长度、计数、记录引用顺序、链接出的类型深度、blob 头部不变量
   （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验，详见 `variant-binary-format.md`。
 
 `tests/test_robustness.py` 覆盖这些约束：任意类型码配上不合适的值，以及真实样本被截断、翻转或
-随机化后，都只允许正常返回或抛 `ArgumentFormatError`；声明了极大元素个数的数据区在分配前被拒绝。
+随机化后，都只允许正常返回或抛 `ArgumentFormatError`。声明了极大元素个数的数据区在分配前被拒绝。
 
 ### 整数取值的方向差异
 
-- **编码**（`data_to_api_string`）：拒绝超出声明类型范围的值，也拒绝非整数；
+- **编码**（`data_to_api_string`）：拒绝超出声明类型范围的值，也拒绝非整数。
 - **解码**（`api_string_to_data`）：不校验范围，与 `Convert API String Arguments to Data` 的实测
-  行为一致；文本本身不合法时仍拒绝，不沿用 LabVIEW 的「得 0」。
+  行为一致。文本本身不合法时仍拒绝，不沿用 LabVIEW 的「得 0」。
 
 ### 时间戳精度
 

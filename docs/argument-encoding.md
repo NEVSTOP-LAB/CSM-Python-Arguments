@@ -1,7 +1,7 @@
 # CSM 参数编码方案与文本格式
 
 CSM 中参数与返回值统一以字符串承载。字符串的第一段可以是 `<Argument Type>` 形式的前缀，
-声明该串使用的编码方案；未带前缀时按 CSM API String 处理。
+声明该串使用的编码方案。未带前缀时按 CSM API String 处理。
 
 ## 编码方案
 
@@ -26,9 +26,10 @@ CSM 中参数与返回值统一以字符串承载。字符串的第一段可以�
 
 转换规则：
 
-1. 先把 `%` 替换为 `%25`；`%` 本身不是关键字，不触发类型标记。
-2. 再按“先长后短”的顺序替换关键字。
-3. 仅当第 2 步实际发生替换时，为结果加上 `<SafeStr>` 前缀。
+1. 先把 `%` 替换为 `%25`。
+2. `%` 本身不是关键字，不触发类型标记。
+3. 再按“先长后短”的顺序替换关键字。
+4. 仅当第 3 步实际发生替换时，为结果加上 `<SafeStr>` 前缀。
 
 还原规则：
 
@@ -52,16 +53,21 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 ```
 
 - `status` 为 `True` 时写 `Error`，为 `False` 时写 `Warning`。
-- `error-description` 按 SAFESTR 规则转义，但不再嵌套 `<SafeStr>` 标记；编码不裁描述两端空白。
-- `code` 为 0 时编码结果为空串，与 `status` 无关；`code` 超出 I32 时拒绝编码。
+- `error-description` 按 SAFESTR 规则转义，但不再嵌套 `<SafeStr>` 标记。
+- 编码不裁描述两端空白。
+- `code` 为 0 时编码结果为空串，与 `status` 无关。
+- `code` 超出 I32 时拒绝编码。
 - `error-code` 为十进制 I32。
 
 解码规则（对应 `CSM - Convert Argument to Error.vi`，不会报错）：
 
 - 空串与只有空白的文本 → 无错误的空错误簇。
-- 去掉开头的 `<ErrStr>` 标记（不区分大小写）后解析头部；无标记与未知标记不剥离。
-- 头部为 `[Kind: code]`：`Kind` 是纯字母词、不区分大小写，非 `Warning` 即视为错误；
-  `code` 前的空格可有可无、可带 `+` 号，`]` 必须紧跟数字；`code` 超出 I32 时按 I32 饱和。
+- 去掉开头的 `<ErrStr>` 标记（不区分大小写）后解析头部。
+- 无标记与未知标记不剥离。
+- 头部为 `[Kind: code]` 时：
+  - `Kind` 是纯字母词、不区分大小写，非 `Warning` 即视为错误
+  - `code` 前的空格可有可无、可带 `+` 号，`]` 必须紧跟数字
+  - `code` 超出 I32 时按 I32 饱和
 - 头部缺失或不合法时，`status` 取 True、`code` 取 0，整段文本作为 `source`。
 - `source` 按 SAFESTR 规则还原，并去掉两端空白。
 - 参数带 `<SAFESTR>` 标记时例外：去掉标记并还原后整段作为 `source`（不再解析头部），
@@ -71,8 +77,8 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 
 `CSM - Convert Data to HexStr.vi` / `CSM - Convert HexStr to Data.vi`。
 
-1. 把 LabVIEW 数据转为 variant；
-2. 把 variant 的内存映像（完整 blob）序列化为大写十六进制字符串；
+1. 把 LabVIEW 数据转为 variant。
+2. 把 variant 的内存映像（完整 blob）序列化为大写十六进制字符串。
 3. 得到 `<HEXSTR>十六进制字符串`。
 
 二进制结构见 `variant-binary-format.md`。
@@ -104,20 +110,29 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 
 约定：
 
-- Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原型值；Timestamp 的空串表示当前时间。
+- Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原型值。
+- Timestamp 的空串表示当前时间。
 - Integer/Float/Boolean 的值可以带前置标签（`Level:13`），标签仅用于可读性，解码时忽略。
-- Float 普通值可以带单位；`1.23mA` 解析为 `1.23e-3` 加单位 `A`，`1.23 mA` 解析为 `1.23` 加单位 `mA`；科学计数法下数字之后的内容一律视为单位。特殊值不带单位。
-- Enum 匹配不区分大小写，顺序为：完整匹配 → 正则匹配 → 子串匹配（模式非法时）。因此
-  `aut` 命中 `Autumn`，而枚举项文本自身含正则元字符（`A[B]`、`Run(1)`、`C++`）时仍按字面命中。
-- Cluster 的 Tag:Value 模式只写需要修改的元素，顺序无关；无标签模式按顺序映射，元素不足时其余保留原型、多余时忽略。
+- Float 普通值可以带单位：`1.23mA` 解析为 `1.23e-3` 加单位 `A`，`1.23 mA` 解析为 `1.23` 加单位 `mA`。
+- 科学计数法下数字之后的内容一律视为单位。
+- 特殊值不带单位。
+- Enum 匹配不区分大小写，顺序为：完整匹配 → 正则匹配 → 子串匹配（模式非法时）。`aut` 命中
+  `Autumn`，枚举项文本自身含正则元字符（`A[B]`、`Run(1)`、`C++`）时仍按字面命中。
+- Cluster 的 Tag:Value 模式只写需要修改的元素，顺序无关。
+- 无标签模式按顺序映射，元素不足时其余保留原型、多余时忽略。
 
 与 LabVIEW 实测不一致的地方（Python 取上游文档化的行为或更严格的校验，详见
-`labview/MEASUREMENTS.md`）：非零原型配空串时 LabVIEW 返回类型默认值；无法解析的标量文本
-LabVIEW 返回 0 不报错；一维目标配行分隔符、非数字元素等上游标为“不正确写法”的输入
-LabVIEW 静默给出错误结果；未识别的布尔词 LabVIEW 返回原型值；枚举的
-`[序号][分隔符][枚举文本]` 写法 LabVIEW 不接受；无标签模式的嵌套簇 LabVIEW 按展开后的
-叶子顺序赋值；空数组 LabVIEW 编码为空串；时间戳的 `Data To API String` LabVIEW 一律输出当前时间。
+`labview/MEASUREMENTS.md`）：
+
+- 非零原型配空串时 LabVIEW 返回类型默认值。
+- 无法解析的标量文本 LabVIEW 返回 0 不报错。
+- 一维目标配行分隔符、非数字元素等上游标为“不正确写法”的输入 LabVIEW 静默给出错误结果。
+- 未识别的布尔词 LabVIEW 返回原型值。
+- 枚举的 `[序号][分隔符][枚举文本]` 写法 LabVIEW 不接受。
+- 无标签模式的嵌套簇 LabVIEW 按展开后的叶子顺序赋值。
+- 空数组 LabVIEW 编码为空串。
+- 时间戳的 `Data To API String` LabVIEW 一律输出当前时间。
 
 ## 类型标记提取
 
-`CSM - Argument Type.vi` 提取开头 `<...>` 中的内容，保留大小写；无标记或 `<>` 时返回空串。
+`CSM - Argument Type.vi` 提取开头 `<...>` 中的内容，保留大小写。无标记或 `<>` 时返回空串。
