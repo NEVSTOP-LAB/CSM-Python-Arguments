@@ -132,14 +132,14 @@ api_string.convert_api_string_arguments_to_data(
 
 | 路径 | 职责 |
 | --- | --- |
-| `src/csm/arguments/SafeStr.py` | 安全字符串（SAFESTR）编解码 |
 | `src/csm/arguments/ErrorStr.py` | 错误簇参数（ERRSTR）编解码 |
 | `src/csm/arguments/HexStr.py` | variant 二进制参数（HEXSTR）编解码 |
-| `src/csm/arguments/protocol.py` | 参数编码类型标记 |
+| `src/csm/arguments/SafeStr.py` | 安全字符串（SAFESTR）编解码 |
+| `src/csm/arguments/api_string.py` | CSM API String 文本编解码 |
 | `src/csm/arguments/datatypes.py` | LabVIEW 值对象的 Python 表示 |
 | `src/csm/arguments/errors.py` | `ArgumentFormatError` |
 | `src/csm/arguments/lv_variant.py` | LabVIEW variant 二进制格式编解码 |
-| `src/csm/arguments/api_string.py` | CSM API String 文本编解码 |
+| `src/csm/arguments/protocol.py` | 参数编码类型标记 |
 | `tests/` | pytest 测试，含 LabVIEW 实测样本回归基线 |
 | `docs/` | 格式说明、接口文档与验证记录 |
 | `labview/` | LabVIEW 验证探针的生成脚本、输入规格与实测记录 |
