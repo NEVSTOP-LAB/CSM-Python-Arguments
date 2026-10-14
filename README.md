@@ -17,7 +17,8 @@ LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM �
 
 数据类型覆盖：String、Path、Tag、Refnum、Boolean、Integer（I8…U64）、Float（SGL/DBL）、
 Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTuple）、Waveform、Error，
-以及经 `HEXSTR` 承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示。
+以及经 `HEXSTR` 承载的其他类型（含嵌套 variant）。簇在 Python 侧一律以 `NamedTuple` 表示，
+各类型与 Python 表示的对应关系见「数据类型对应」。
 
 不在支持范围：扩展精度浮点 `EXT`（`0x0B`）、扩展精度复数 `CXT`（`0x0E`）与带物理单位的数值
 （`0x19..0x1E`）。CSM API String 的 Float / Complex 只定义 SGL / DBL 与 CSG / CDB。这些类型码
@@ -25,6 +26,64 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 
 两个类型可以编解码但无法与 LabVIEW 2026 经 `HEXSTR` 互操作：Refnum（`0x70`）与 `uint64`
 枚举（`0x18`）。实测证据见 `labview/MEASUREMENTS.md`。
+
+## 数据类型对应
+
+LabVIEW 类型与 Python 表示的对应关系。同一份对应关系在 API String 与 HEXSTR 两层都成立，
+类型码与二进制布局见 `docs/variant-binary-format.md`。
+
+| LabVIEW 类型 | Python 表示 | Python 值示例 | API String 文本 |
+| --- | --- | --- | --- |
+| `Null`（空 variant） | `None` | `None` | 无（只经 `HEXSTR`） |
+| `Boolean` | `bool` | `True` | `TRUE` |
+| `I8` / `I16` / `I32` / `I64` | `int` | `-128` | `-128` |
+| `U8` / `U16` / `U32` / `U64` | `int` | `255` | `255` |
+| `SGL` / `DBL` | `float` | `1.5` | `1.5` |
+| `CSG` / `CDB` | `complex` | `1.5-2.5j` | `1.5-2.5i` |
+| `String` | `str` | `'a,b;c'` | `a%2Cb%3Bc` |
+| `Path` | `str` | `'C:\temp\a.txt'` | `C:\temp\a.txt` |
+| `Pict` | `str` | `'AB'` | `AB` |
+| `Refnum` | `int`（variant 中的引用号） | `3` | 设备名文本，如 `VISA::INSTR` |
+| `Enum` | `int`（项序） | `1` | 项名文本，如 `beta` |
+| `Timestamp` | `datatypes.LVTimestamp` | `LVTimestamp(1, 0)` | `1904-01-01T00:00:01.000Z` |
+| `Array` | `list` | `[[1.0, 2.0], [3.0, 4.0]]` | `[1,2;3,4]` |
+| `Cluster` | `NamedTuple` | `{'x': 1, 'y': 2}` | `{x:1;y:2}` |
+| `Error` | `datatypes.LVError`（簇 `{status, code, source}`） | `LVError(True, -1, 'boom')` | `{status:TRUE;code:-1;source:boom}` |
+| `Waveform` | `datatypes.LVWaveform` | `LVWaveform(t0=LVTimestamp(1, 0), dt=0.5, Y=[1.0])` | `{t0:1904-01-01T00:00:01.000Z;dt:500m;Y:[1];…}` |
+| `Variant` | `bytes`（内层完整 blob） | `EMPTY_VARIANT_BLOB` | 无（只经 `HEXSTR`） |
+
+> [!NOTE]
+>
+> - LabVIEW 侧 `Tag` 与 `String` 同为安全字符串文本，Python 侧是 `str`。
+> - `Timestamp` 还接受 `datetime` 与秒数，`Cluster`（含 `Error`）与 `Waveform` 还接受 `dict`。
+> - 编码省略 `lvtype` 时按值推断：`bool` → `Boolean`、`int` → `I32`、`float` → `DBL`、`complex` → `CDB`、`str` → `String`、`bytes` → `Variant`，`NamedTuple` / `dict` / `list` 按元素递归。
+> - 解码需要目标类型：`lvtype` 可以给类型单例、`list[int]` 一类类型注解，或用来推导类型的原型值。
+
+```python
+from csm.arguments import HexStr, api_string, lv_variant
+from csm.arguments.datatypes import LVError, LVTimestamp
+
+error = LVError(True, -1, "boom")
+
+# 簇以 NamedTuple、dict 或同字段个数的序列表示。HEXSTR 与 API String 共用同一份类型
+api_string.convert_data_to_api_string_arguments(error)
+# '{status:TRUE;code:-1;source:boom}'
+HexStr.convert_data_to_hexstr(error)
+# '<HEXSTR>2600800000000004000C40210673746174757300000B40030004...'
+HexStr.convert_hexstr_to_data(HexStr.convert_data_to_hexstr(error))
+# Cluster(status=True, code=-1, source='boom')
+
+# API String 不带类型信息，解码要给出目标类型
+api_string.convert_api_string_arguments_to_data(
+    "[1,2;3,4]", lv_variant.array_of(lv_variant.DBL, 2))
+# [[1.0, 2.0], [3.0, 4.0]]
+api_string.convert_api_string_arguments_to_data("beta", lv_variant.enum_of(["alpha", "beta"]))
+# 1
+
+# 时间戳：Python 侧是 LVTimestamp（秒 + 2^-64 秒小数），缺省文本为 RFC3339
+api_string.convert_data_to_api_string_arguments(LVTimestamp(1, 0), lv_variant.TimestampType)
+# '1904-01-01T00:00:01.000Z'
+```
 
 ## 解析边界
 
