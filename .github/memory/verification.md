@@ -28,6 +28,10 @@ spec、生成脚本与生成出的探针 VI 提交。`labview/probes/` 是中间
 - 同一个 VI 已在内存里时 `ConvertAIXMLToVI` 报 `Error 1357`；`lvai_close_vi` 需要 VI 属于活动工程且面板可见，不一定能用，改用 `RunVIAndReadValues` 读（它只开引用、不占路径）或在新的路径名下生成。
 - 跨语言传数据用临时文件时，两侧的临时目录要一致（LabVIEW `Temporary Directory` ↔ Python `tempfile.gettempdir()`），Python 侧写文件用「临时名 + `os.replace`」，调用方在运行前把文件写成哨兵值，避免读到写一半的内容或读到上一轮的结论。
 - LabVIEW 弹出模态窗口（例如内部告警 `TD80ReadWrite.cpp`）期间 **lvai 服务不可达**，所有 RPC 报 `Could not find a port serving lvai.LVAI`（表现为整组用例 `stage: run` 且没有值）。用 P/Invoke `EnumWindows` 找窗口 + `PostMessage(WM_CLOSE)` 关掉即恢复；`-File` 跑的 PS 脚本里写死的中文会被按 ANSI 解码，标题要作为参数从命令行传。
+- 工程（`.lvproj`）里条目的 URL 相对**工程节点**，比工程文件所在目录多一层：与工程同目录的文件写 `../x.vi`。写成 `x.vi` 会被解析到 `<...>.lvproj/x.vi`，工程照常打开（`errorCode 0`）但条目落进 `missingFiles`（`Invalid file/path`）——症状是「库引了却一个成员都不生效」。
+- lvlib 的成员条目 URL 相对 **lvlib 文件自身**（同文件夹成员写 `../<文件名>`），与工程条目的基准不同，别混用。
+- `lvai_describe_project` 读的是**内存里已加载**的工程：磁盘改对后同一路径仍返回旧结果；把工程复制成另一个 `.lvproj` 用新路径加载，才能看到磁盘上的新内容。
+- 判断 VI 属于哪个库看 `lvai_describe_project` 返回的 `libraries[].items[]`（`missingItems: []` 即全部解析）；`lvai_vi_terminals` 对生成器刚创建或已按裸文件加载的 VI 只报文件名、不显示 `库.lvlib:` 前缀，拿它验证归属会一直「失败」。
 
 ## 主动自查
 

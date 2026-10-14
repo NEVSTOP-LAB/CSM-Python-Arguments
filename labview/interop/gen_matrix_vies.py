@@ -152,6 +152,43 @@ def _term(name):
     return name.replace(":", "\\3A").replace(",", "\\2C")
 
 
+#: 生成的 lvlib 的 LVVersion，与 `labview/labview.lvproj` 一致
+LVLIB_VERSION = "26008000"
+
+
+def lvlib_xml(folder, suffixes):
+    """一个编码方案的 lvlib：把该文件夹下的用例 VI 全部收成成员。
+
+    四个方案的用例 VI 里有大量同名文件（`i32.vi` 等在 HEXSTR 与 API String 下都出现），
+    各自进一个 lvlib 后限定名不同（`hexstr.lvlib:i32.vi` 对 `api_string.lvlib:i32.vi`），
+    同时打开不会报重名冲突。
+
+    成员 URL 相对 lvlib 文件本身（LabVIEW 的写法是 `../<文件名>`，即 lvlib 所在文件夹）。
+    """
+    lines = ["<?xml version='1.0' encoding='UTF-8'?>", '  <Library LVVersion="%s">' % LVLIB_VERSION]
+    for suffix in sorted(suffixes):
+        name = "%s.vi" % suffix
+        lines.append('    <Item Name="%s" Type="VI" URL="../%s"/>' % (name, name))
+    lines.append("  </Library>")
+    return "\n".join(lines) + "\n"
+
+
+def write_lvlibs(root):
+    """写出四个方案的 lvlib，返回写出的文件路径列表。"""
+    grouped = {}
+    for case in cases():
+        grouped.setdefault(case.folder, []).append(case.suffix)
+    paths = []
+    for folder, suffixes in sorted(grouped.items()):
+        directory = os.path.join(root, folder)
+        os.makedirs(directory, exist_ok=True)
+        path = os.path.join(directory, "%s.lvlib" % folder)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(lvlib_xml(folder, suffixes))
+        paths.append(path)
+    return paths
+
+
 def _spec(name):
     with open(os.path.join(_SPECS, name), "r", encoding="utf-8") as handle:
         return json.load(handle)["cases"]

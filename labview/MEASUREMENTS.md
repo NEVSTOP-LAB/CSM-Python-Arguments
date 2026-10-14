@@ -490,6 +490,24 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
 - Runner 每个用例运行前把两个中间文件写成 `PENDING`：VI 既不会读到上一轮的判定，也不会读不存在的文件。
 - 读出指示器的是 helper 自己的 `error out`：`RunVIAndReadValues` 返回的 `errorCode` 不是被测 VI 的。
 
+### 用例 VI 的命名空间（lvlib）
+
+四个方案之间有 34 个同名用例文件（`i32.vi`、`string.vi`、`cluster.vi` 等），同一个工程里会相互冲突。
+每个方案一个 `labview/interop/<方案>/<方案>.lvlib`，把本文件夹的用例 VI 收成成员，限定名互不相同
+（`hexstr.lvlib:i32.vi` 对 `api_string.lvlib:i32.vi`）。生成器的 `write_lvlibs()` 随用例一起写出这四个库。
+
+两处 URL 的相对基准不同：
+
+- lvlib 的成员条目相对 **lvlib 文件自身**，同文件夹的成员写 `URL="../<文件名>"`。
+- `labview/labview.lvproj` 的条目相对 **工程节点**（比工程文件所在目录多一层），写
+  `URL="../interop/<方案>/<方案>.lvlib"`。写成 `URL="interop/..."` 会被解析到 `<...>.lvproj/interop/...`：
+  工程照常打开（`errorCode 0`），但条目落进 `missingFiles`（`Invalid file/path`），库里一个成员都不生效。
+
+核对方式：`lvai_describe_project` 的 `libraries[]` 给出库名、库路径与成员列表，`missingItems` 为空即全部解析成功。
+`lvai_vi_terminals` 对生成器刚创建或已按裸文件加载的 VI 只报文件名、不显示 `库.lvlib:` 前缀，不能用它判断归属。
+`lvai_describe_project` 读的是内存里已加载的工程：磁盘改对后同一路径仍报旧结果，
+把工程复制成另一个 `.lvproj` 换个路径加载才能看到磁盘上的新内容。
+
 ### 结果（LabVIEW 2026，126 个用例，无 FAIL）
 
 | 编码方案 | 方向 A（`lv2py`） | 方向 B（`py2lv`） |

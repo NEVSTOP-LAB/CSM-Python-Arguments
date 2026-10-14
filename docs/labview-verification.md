@@ -133,6 +133,10 @@ Python 编出的参数字符串交给本方案的解码 VI 解出数据再与声
 VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定复用 `labview/interop/spec/py_harness.py`）。
 逐用例的判定、登记的发散与 LabVIEW 侧行为见 `labview/MEASUREMENTS.md` 的「按数据类型拆分的互检矩阵」。
 
+用例 VI 按方案分库：`labview/interop/<方案>/<方案>.lvlib` 收本文件夹的用例为成员（四个方案间有 34 个同名文件），
+`labview/labview.lvproj` 引用这四个库，LabVIEW 里的限定名因此是 `<方案>.lvlib:<数据类型>.vi`。
+库与工程条目的 URL 基准、核对方式见 `labview/MEASUREMENTS.md` 的「用例 VI 的命名空间（lvlib）」。
+
 ### 9. 回归基线
 
 实测值按编码方案成套固化，一种编码方案一个样本模块。用例表与基线共用 `key`：
@@ -154,6 +158,7 @@ VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定
 
 1. 机器上装有 LabVIEW（带 AI 功能）、labview-mcp，以及 `Open Python Session` 枚举里那个版本的 CPython（3.9）。
 2. 运行 `python labview/interop/run_matrix_vies.py`：它生成每个用例的 AIXML、逐个校验并生成 VI、运行并汇总判定。
+3. 打开 `labview/labview.lvproj`：四个方案各有自己的 lvlib，用例 VI 的限定名形如 `<方案>.lvlib:<数据类型>.vi`。
 
 探针与规格：
 
