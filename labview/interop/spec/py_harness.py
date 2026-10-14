@@ -15,7 +15,7 @@
 用例声明的来源：LabVIEW 侧数据取 `labview/specs/*.json`（与生成 VI 的规格同一份），
 Python 侧数据取 `tests/labview_type_cases.py` 与 `tests/labview_*_samples.py` 的实测基线。
 
-用法：python labview/py_harness.py <action> <packing> <key>
+用法：python labview/interop/spec/py_harness.py <action> <packing> <key>
 """
 
 import json
@@ -25,8 +25,9 @@ import sys
 import threading
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)
-for _path in (os.path.join(_ROOT, "src"), os.path.join(_ROOT, "tests"), _HERE):
+_LABVIEW = os.path.dirname(os.path.dirname(_HERE))
+_ROOT = os.path.dirname(_LABVIEW)
+for _path in (os.path.join(_ROOT, "src"), os.path.join(_ROOT, "tests"), _LABVIEW, _HERE):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
@@ -61,6 +62,8 @@ ENCODE_DIVERGENCES = {
 
 #: 方向 B：Python 编码出的文本经 LabVIEW 解码后的已知差异
 DECODE_DIVERGENCES = {
+    ("safestr", "py_safe_marker_input"): "文本自身以 <SafeStr> 开头：编码加标记后还原只能剥掉一个标记，"
+                                           "该前缀在往返中丢失（LabVIEW 与 Python 两侧一致）",
     ("api", "py_api_enum_u64"): "LabVIEW 的类型原型不是 uint64 枚举，解不出枚举文本",
     ("api", "py_api_timestamp"): "LabVIEW 解出的时间戳与 Python 写出的 RFC3339 文本对不上",
     ("hexstr", "py_hex_enum_u64"): "LabVIEW 的 variant 不支持 uint64 枚举",

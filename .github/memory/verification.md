@@ -19,6 +19,15 @@ spec、生成脚本与生成出的探针 VI 提交。`labview/probes/` 是中间
 - AIXML 类型语法没有复数类型（`complex single` / `complex double` / `csg` / `cdb` 都被 `Constant` 拒绝），CSG 无法用探针送出常量，见 issue #3。
 - 枚举类型写作 `uint8{标签,标签}`，标签可含正则元字符。
 - 放完注释要看渲染图：它是唯一能看见注释是否被裁掉、是否压在结构上的手段。
+- **线名（`端子:线名` 里的线名）不能含空格**：`Control Name:python code` 会报 `Contains unwired or bad terminal`，改用一个无空格的常量线名即可。端子名本身可以含空格（`error in (no error)` 正常）。
+- 没有输入端子的元素**不要写 `inputs=""`**：`Temporary Directory` 写了会报 `Object terminal not found for input: :`。
+- **`Equal?` 在 AIXML 里不能比较簇**（`The type of the source is cluster of 3 elements. The type of the sink is boolean.`）；比较标量、字符串、变体正常。要比较簇只能在框图外做，或改比字符串形态。
+- 各 VI 的 error 端子名不统一，得逐个查：`Convert API String Arguments to Data(variant).vi` 是 `error`，`Data To API String Arguments.vi` / `Convert HexStr to Data.vi` 是 `error out`，而 `Make String Arguments Safe` / `Revert Arguments-Safe String` / `Convert Error↔Argument` / `Convert Data to HexStr` **没有** error 端子，error 线不能串过它们。
+- 规格里 `literal: true` 的常量值是 **LabVIEW 转义写法**（`a\0Ab` 是含换行的字符串），不能再按普通字符串做反斜杠双写；只有普通值才双写反斜杠并写 `\0A` 表示换行。
+- 生成的 VI 不能 `Call` 仓库内的子 VI（`Error 53`）。要调自己的子 VI，用 `Open VI Reference`（路径常量）→ `Invoke Node`(`Ctrl Val.Set`, `type="{LV.VI}"`) → `Invoke Node`(`Run VI`) → `Close Reference`；读回结果用 `Ctrl Val.Get All`（**没有 `Ctrl Val.Get`**）或让被调 VI 把结果写进文件。
+- 同一个 VI 已在内存里时 `ConvertAIXMLToVI` 报 `Error 1357`；`lvai_close_vi` 需要 VI 属于活动工程且面板可见，不一定能用，改用 `RunVIAndReadValues` 读（它只开引用、不占路径）或在新的路径名下生成。
+- 跨语言传数据用临时文件时，两侧的临时目录要一致（LabVIEW `Temporary Directory` ↔ Python `tempfile.gettempdir()`），Python 侧写文件用「临时名 + `os.replace`」，调用方在运行前把文件写成哨兵值，避免读到写一半的内容或读到上一轮的结论。
+- LabVIEW 弹出模态窗口（例如内部告警 `TD80ReadWrite.cpp`）期间 **lvai 服务不可达**，所有 RPC 报 `Could not find a port serving lvai.LVAI`（表现为整组用例 `stage: run` 且没有值）。用 P/Invoke `EnumWindows` 找窗口 + `PostMessage(WM_CLOSE)` 关掉即恢复；`-File` 跑的 PS 脚本里写死的中文会被按 ANSI 解码，标题要作为参数从命令行传。
 
 ## 主动自查
 

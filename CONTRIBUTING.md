@@ -27,7 +27,8 @@ python -m pytest
 | `tests/labview_*_samples.py` | 按编码方案成套的 LabVIEW 实测基线，改动前先确认基线本身是否需要更新 |
 | `tests/test_robustness.py`、`test_variant_codec.py`、`test_variant_bounds.py`、`test_type_coverage.py`、`test_enum_matching.py`、`test_review_*.py` | 专项测试：输入校验与解析边界、variant 字节级样本、类型覆盖清单、枚举匹配、评审项回归 |
 | `tests/labview_type_cases.py`、`labview_api_string_cases.py` | 用例表：前者是 HEXSTR 与 API String 共用的类型矩阵，后者是 API String 的文本形式 |
-| `tests/test_interop_harness.py` | 在线互检判定逻辑的测试：用实测基线驱动 `labview/py_harness.py`，两个方向逐用例校验 |
+| `tests/test_interop_harness.py` | 在线互检判定逻辑的测试：用实测基线驱动 `labview/interop/spec/py_harness.py`，两个方向逐用例校验 |
+| `tests/test_interop_matrix.py` | 用例矩阵的自检：逐用例跑 AIXML 接线一致性（每个线名恰好一个生产者）、临时文件名与判定入口 |
 
 新增数据类型或编码方案时，先在 `labview/` 加规格、跑出实测值，再更新基线与测试。
 
@@ -39,12 +40,16 @@ python -m pytest
 python labview/gen_probe.py <spec.json> <out.xml> <vi-name>
 python labview/gen_call_probe.py <spec.json> <out.xml> <vi-name>
 python labview/gen_roundtrip_specs.py <out.json>
-python labview/gen_interop_vies.py labview/probes [<python-exe>]
+python labview/interop/spec/gen_interop_vies.py labview/probes [<python-exe>]
 ```
 
-最后一个脚本按同一批规格生成 `interop_a.xml` / `interop_b.xml`，对应两张互检 VI：
-每个用例一条链路，LabVIEW 侧做本编码方案的编解码，判定由 `labview/py_harness.py`
-给出。运行方式与实测结果见 `labview/MEASUREMENTS.md` 的「LabVIEW ↔ Python 在线互检」。
+`spec/gen_interop_vies.py` 按同一批规格生成 `interop_a.xml` / `interop_b.xml`，对应
+`labview/interop/spec/` 下两张规格驱动的互检 VI：每个用例一条链路，LabVIEW 侧做本编码方案的
+编解码，判定由同目录的 `py_harness.py` 给出（经 `System Exec.vi` 调用）。
+
+`labview/interop/` 下另有一套按「编码方案 × 数据类型」拆分的用例 VI（生成器
+`gen_matrix_vies.py`、Runner `run_matrix_vies.py`、判定入口 `check.py`），每个用例一个 VI，
+同一 VI 里接两个方向，详见 `labview/MEASUREMENTS.md` 的「按数据类型拆分的互检矩阵」。
 
 生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
 把读回的值与 Python 输出比对。方法与结论见 `docs/labview-verification.md`。

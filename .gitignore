@@ -27,6 +27,7 @@ Desktop.ini
 *.vi.bak
 .variant-inspector.UserState/
 *.UserState/
+*.lvcsm
 
 # 探针生成的 VI 与中间产物
 labview/probes/

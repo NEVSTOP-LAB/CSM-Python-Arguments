@@ -421,12 +421,13 @@ AIXML 的类型语法没有复数类型，`complex single` / `complex double` / 
 
 完整 blob 记录在 `tests/labview_api_string_samples.py` 的 `ENUM_MATCH_BLOBS`。
 
-## LabVIEW ↔ Python 在线互检
+## LabVIEW ↔ Python 在线互检（规格驱动）
 
-`labview/interop_labview_to_python.vi` 与 `labview/interop_python_to_labview.vi`
-把规格里的每个数据用例单独接成一条链路：LabVIEW 侧做本打包方式的编解码，
-再用 `System Exec.vi` 调 `labview/py_harness.py` 完成判定，判定文案落在
-`<打包方式> <用例键>` 指示器上。
+`labview/interop/spec/interop_labview_to_python.vi` 与
+`labview/interop/spec/interop_python_to_labview.vi`
+把规格里的每个数据用例单独接成一条链路：LabVIEW 侧做本编码方案的编解码，
+再用 `System Exec.vi` 调同目录的 `py_harness.py` 完成判定，判定文案落在
+`<编码方案> <用例键>` 指示器上。
 
 | 方向 | VI | 用例 | 判定 |
 | --- | --- | --- | --- |
@@ -450,3 +451,79 @@ DIVERGE 与 `py_harness.py` 里登记的差异一致：方向 A 为 `hex_enum_u6
   unsupported 列表也包含 Python / C# 互操作封装，因此这里用 `System Exec.vi` 搭桥。
 - 解释器不能用 Microsoft Store 的 `python.exe` 别名：从 `System Exec.vi` 启动的
   子进程会挂住；互检 VI 的命令常量指向 `.venv\Scripts\python.exe`。
+
+## 按数据类型拆分的互检矩阵
+
+`labview/interop/<编码方案>/<数据类型>.vi` 把一个数据类型接成一个用例 VI，同一个 VI 里接两个方向。
+生成器 `labview/interop/gen_matrix_vies.py`，Runner `labview/interop/run_matrix_vies.py`，
+VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判定复用 `spec/py_harness.py`）。
+
+| 编码方案 | 子文件夹 | 用例数 | 一个用例对应 |
+| --- | --- | --- | --- |
+| SAFESTR | `safestr/` | 26 | 一种字符串形态 |
+| ERRSTR | `errstr/` | 22 | 一种错误簇形态 |
+| HEXSTR | `hexstr/` | 43 | 一个数据类型（含 LabVIEW 常量表达不出的） |
+| API String | `api_string/` | 35 | 一个数据类型（有 LV 常量与 Python 侧原型） |
+
+两个方向的链路：
+
+- 方向 A（指示器 `lv2py`）：LabVIEW 常量 → 本方案的编码 VI → 参数字符串交给
+  `py.Check CSM Argument.vi`；Python 用仓库代码解码并与声明数据比对，判定文案写到
+  `<临时目录>/csm_interop.<编码方案>.<用例>.verdict.txt`；VI 读回该文件与 `PASS` 比对。
+- 方向 B（指示器 `py2lv`）：`py.Generate CSM Argument.vi` 让 Python 编出参数字符串并写到
+  `<临时目录>/csm_interop.<编码方案>.<用例>.text.txt`；VI 读回后经解码 VI 解出数据，再与声明数据比对。
+  比对方式由 `gen_matrix_vies.py` 的 `compare` 声明：`const` 用 `Equal?` 直接比解码结果与方向 A 规格的第一个常量，
+  `reencode` 把解码结果编回文本再与 Python 写出的文本逐字符比。
+
+运行：`python labview/interop/run_matrix_vies.py [--only <编码方案> ...] [--suffix <数据类型> ...]`。
+
+### 链路事实
+
+- AIXML 生成的 VI **不能 `Call` 仓库内的子 VI**（`Error 53 Unsupported SubVI`）。两个子 VI 只能按路径打开引用调用：
+  `Open VI Reference`（`vi path` 接路径常量）→ `Ctrl Val.Set`（写 `python code` / `function name` / `CSM Argument`）
+  → `Run VI`（`Wait until done`=T，`Auto Dispose Ref` 留空）→ `Close Reference`。
+- `py.Check CSM Argument.vi` 里 `Open Python Session` 的 `Python version` 枚举默认值是 `3.9`，
+  对应的解释器装在 `%LOCALAPPDATA%\Programs\Python\Python39`（python.org 3.9.13）。
+- 跨语言只有两个通道：子 VI 的 `CSM Argument` 输入（VI → Python）与临时目录文件（Python → VI）。
+- 临时文件名由 VI 的 `Temporary Directory` + `Build Path` 与 Python 的 `tempfile.gettempdir()` 两侧各自拼出，
+  必须落在一起；Python 侧先写临时文件再 `os.replace`，读侧不会看到写一半的内容。
+- Runner 每个用例运行前把两个中间文件写成 `PENDING`：VI 既不会读到上一轮的判定，也不会读不存在的文件。
+- 读出指示器的是 helper 自己的 `error out`：`RunVIAndReadValues` 返回的 `errorCode` 不是被测 VI 的。
+
+### 结果（LabVIEW 2026，126 个用例，无 FAIL）
+
+| 编码方案 | 方向 A（`lv2py`） | 方向 B（`py2lv`） |
+| --- | --- | --- |
+| SAFESTR | 26 PASS | 25 PASS、1 DIVERGE |
+| ERRSTR | 22 PASS | 22 PASS |
+| HEXSTR | 34 PASS、1 DIVERGE | 40 PASS、3 DIVERGE |
+| API String | 31 PASS、4 DIVERGE | 24 PASS、10 DIVERGE |
+
+- 方向 A 少 8 个用例：HEXSTR 的 `cdb` / `csg` / `null` / `picture` / `refnum` / `timestamp_frac` /
+  `variant` / `waveform`——LabVIEW 的常量语法表达不出这些类型。
+- 方向 B 少 1 个用例：API String 的 `array_u8_3d`——API String 解不出三维数组。
+- 发散共 19 处，全部是已登记的 LabVIEW 侧或格式差异，没有本仓库缺陷：
+  - 方向 A 5 处：`hexstr/enum_u64`（uint64 枚举不可表达）、`api_string/enum_u64`（同上）、
+    `api_string/timestamp`（LabVIEW 对任何时间戳都输出当前时间）、`api_string/array_empty`
+    （LabVIEW 输出空串，Python 输出 `[]`）、`api_string/array_u8_3d`（LabVIEW 报 `Array Dim > 2`）。
+  - 方向 B 共 14 处：与方向 A 共有的 4 处（`hexstr/enum_u64`、`api_string/enum_u64`、
+    `api_string/timestamp`、`api_string/array_empty`），另有
+    `safestr/marker_input`（文本自身以 `<SafeStr>` 开头，往返丢一个标记）、
+    `hexstr/refnum`（variant 不支持引用号）、`hexstr/null`（空变体编不回十六进制），
+    以及 API String 含簇的 7 个用例（`cluster` / `error` / `error_ok` / `array_cluster` /
+    `array_cluster_2d` / `cluster_nested` / `cluster_array2d`，都是解码丢簇字段名）。
+
+### 本轮测到的 LabVIEW 侧行为
+
+- **API String 解码丢簇字段名**：`Convert API String Arguments to Data(variant).vi` 解出的簇，字段名是类型名
+  （`Numeric` / `Boolean` / `Origin Argument String`），不是 `Type` 原型里的字段名。取值一致，所以方向 A 通过；
+  方向 B 的「解码再编回」文本与 Python 写出的文本不同（`{a:1;b:x}` → `{Numeric:1;Origin Argument String:x}`）。
+  这条只在比对编码文本时可见：规格驱动的互检比的是展平后的字节与取值，看不到字段名。
+- **空变体编不回十六进制**：`CSM - Convert HexStr to Data.vi` 解出的空变体交给 `CSM - Convert Data to HexStr.vi` 得到空串。
+- **AIXML 的 `Equal?` 不能比较簇**：比较簇报
+  `The type of the source is cluster of 3 elements. The type of the sink is boolean.`；
+  比较字符串与变体正常。ERRSTR 的方向 B 因此走 `reencode`。
+- **内部告警弹窗会卡住 lvai 服务**：一次运行中出现 `TD80ReadWrite.cpp` line 1402 的 LabVIEW 内部告警窗口，
+  弹窗期间所有 RPC 失败（表现为整组用例 `stage: run`、没有指示器值）；关掉窗口即恢复。
+  Runner 对「找不到 lvai 端口」等 15 秒后重试一次。
+- 同一个 VI 在内存里时 `ConvertAIXMLToVI` 报 `Error 1357`；Runner 遇到 1357 就沿用磁盘上的版本继续跑。

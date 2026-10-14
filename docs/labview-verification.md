@@ -115,7 +115,25 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 数组元素是变体），因此解码方向只能比对取值。差异清单与原因写在
 `tests/test_api_string.py` 的 `*_DIVERGENCES`，实测记录在 `labview/MEASUREMENTS.md`。
 
-### 8. 回归基线
+### 8. 按数据类型拆分的互检矩阵
+
+`labview/interop/<编码方案>/<数据类型>.vi` 把每个数据类型接成一个用例 VI，同一个 VI 里同时跑两个方向，
+并用两个子 VI（`labview/tempate/py.Check CSM Argument.vi` / `py.Generate CSM Argument.vi`）
+完成与仓库 Python 代码的对接：VI 里的常量经本方案的编码 VI 得到参数字符串交给 Python 解码（方向 A），
+Python 编出的参数字符串交给本方案的解码 VI 解出数据再与声明数据比对（方向 B）。
+
+| 编码方案 | 用例数 | 每个用例对应 |
+| --- | --- | --- |
+| SAFESTR（`safestr/`） | 26 | 一种字符串形态 |
+| ERRSTR（`errstr/`） | 22 | 一种错误簇形态 |
+| HEXSTR（`hexstr/`） | 43 | 一个数据类型 |
+| API String（`api_string/`） | 35 | 一个数据类型 |
+
+生成器 `labview/interop/gen_matrix_vies.py`，Runner `labview/interop/run_matrix_vies.py`，
+VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定复用 `labview/interop/spec/py_harness.py`）。
+逐用例的判定、登记的发散与 LabVIEW 侧行为见 `labview/MEASUREMENTS.md` 的「按数据类型拆分的互检矩阵」。
+
+### 9. 回归基线
 
 实测值按编码方案成套固化，一种编码方案一个样本模块。用例表与基线共用 `key`：
 
@@ -131,6 +149,13 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 `tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
 
 ## 复现步骤
+
+在线互检矩阵：
+
+1. 机器上装有 LabVIEW（带 AI 功能）、labview-mcp，以及 `Open Python Session` 枚举里那个版本的 CPython（3.9）。
+2. 运行 `python labview/interop/run_matrix_vies.py`：它生成每个用例的 AIXML、逐个校验并生成 VI、运行并汇总判定。
+
+探针与规格：
 
 1. 在装有 CSM 与 labview-mcp 的机器上打开 LabVIEW。
 2. 修改 `labview/specs/` 下的规格文件。
@@ -158,6 +183,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | 0x54 的 blob 记录 | 不含内层簇 TD |
 | Boolean 的 API String | LabVIEW 编码为 `TRUE` / `FALSE`，不是 `T` / `F` |
 | API String 的 String | 转义关键字但不加 `<SafeStr>` 标记 |
+| API String 解码的簇字段名 | 解出的簇字段名是类型名（`Numeric` / `Boolean` / `Origin Argument String`），不是 `Type` 原型里的字段名 |
 | 浮点 API String | 工程计数法 + SI 后缀，尾数 6 位小数去尾零（`0.1` → `100m`，`1e20` → `100E`） |
 | 数组的 API String | 始终带 `[]` 边界，2D 用 `;` 分行（`[1,2;3,4]`） |
 | 簇的 API String | 编码使用 Tag 模式并以 `{}` 包围（`{a:1;b:2}`） |
