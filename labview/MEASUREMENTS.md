@@ -507,6 +507,7 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
 `lvai_vi_terminals` 对生成器刚创建或已按裸文件加载的 VI 只报文件名、不显示 `库.lvlib:` 前缀，不能用它判断归属。
 `lvai_describe_project` 读的是内存里已加载的工程：磁盘改对后同一路径仍报旧结果，
 把工程复制成另一个 `.lvproj` 换个路径加载才能看到磁盘上的新内容。
+`tests/test_interop_matrix.py` 把「成员与用例表一致」「成员条目 URL 相对 lvlib」「工程按 `../interop/...` 引用四个库」固化成断言。
 
 ### 结果（LabVIEW 2026，126 个用例，无 FAIL）
 
