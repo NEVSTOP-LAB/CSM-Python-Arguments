@@ -1,11 +1,26 @@
 # LabVIEW 实测样本
 
-探针 VI（`labview/probe_core.vi`、`labview/probe_wf2.vi`）由 `labview/gen_probe.py` 生成，
-在 LabVIEW 2026 (64-bit) 上运行后读回的十六进制字符串。测试用这些样本做回归基线。
+探针 VI（`labview/interop/_backup/probe_core.vi`、`probe_wf2.vi` 等，全部归档在 `labview/interop/_backup/`）
+由 `labview/gen_probe.py` 生成，在 LabVIEW 2026 (64-bit) 上运行后读回的十六进制字符串。测试用这些样本做回归基线。
 
 - `blob`：`Flatten To String` 作用在 variant 上的完整 blob（CSM HEXSTR 的载荷）
 - `data`：`Variant To Flattened String` 的数据区，与 blob 的数据区一致
 - `td`：`Variant To Flattened String` 的类型描述符（独立形式）
+
+## 目录结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `README.md` | 本文件：LabVIEW 侧的实测样本与结论 |
+| `labview.lvproj` | 工程：引用四个方案的 lvlib，`My Computer` 下带 `labview` 磁盘文件夹 |
+| `gen_probe.py` / `gen_call_probe.py` / `gen_roundtrip_specs.py` | 探针与规格生成脚本 |
+| `specs/` | 用例规格（输入与期望输出） |
+| `probes/` | 生成的探针 `.xml`，不纳入版本管理 |
+| `interop/_backup/` | 归档的探针 VI（本文件里实测样本的来源） |
+| `interop/<方案>/` | 互检矩阵的用例 VI 与各自的 lvlib |
+| `interop/gen_matrix_vies.py` / `run_matrix_vies.py` / `check.py` / `bridge_install.py` | 矩阵的生成器、Runner、判定入口、桥子 VI 安装 |
+| `interop/spec/` | 规格驱动的两张互检 VI 与 `py_harness.py` |
+| `tempate/` | 两个 Python 桥子 VI 与两张模板 VI（桥子 VI 的唯一源） |
 
 ## core
 
@@ -50,7 +65,7 @@
 
 ## CSM 参数编解码
 
-探针 `labview/probe_csm_codec.vi`、`labview/probe_csm_codec2.vi` 由 `labview/gen_call_probe.py`
+探针 `labview/interop/_backup/probe_csm_codec.vi`、`probe_csm_codec2.vi` 由 `labview/gen_call_probe.py`
 生成，在 LabVIEW 2026 (64-bit) 上直接调用 CSM 库自身 VI。
 
 ### `CSM - Keywords.vi`
@@ -123,7 +138,7 @@
 
 ## CSM API String
 
-探针 `labview/probe_api_string.vi` 调用 `Data To API String Arguments.vi` 与
+探针 `labview/interop/_backup/probe_api_string.vi` 调用 `Data To API String Arguments.vi` 与
 `Convert API String Arguments to Data(variant).vi`。
 
 ### 编码

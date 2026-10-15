@@ -1,6 +1,6 @@
 """LabVIEW 实测样本：CSM 参数编解码。
 
-探针 `labview/probe_csm_codec.vi`、`labview/probe_csm_codec2.vi` 由
+探针 `labview/interop/_backup/probe_csm_codec.vi`、`probe_csm_codec2.vi` 由
 `labview/gen_call_probe.py` 生成，在 LabVIEW 2026 (64-bit) 上调用 CSM 库自身 VI 后读回。
 """
 

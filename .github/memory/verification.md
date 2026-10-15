@@ -8,9 +8,9 @@
    - 要读错误簇时加 `{"name": "error", "type": "cluster{bool.status,int32.code,string.source}", "raw": true}`
 2. `python labview/gen_call_probe.py labview/specs/<name>.json labview/probes/_<name>.xml <vi-name>`
 3. `lvai_generate_vi` 把 AIXML 转成 VI，`lvai_run_vi_and_read_values` 运行并读回。
-4. 结论写进 `labview/MEASUREMENTS.md`：**输入、输出、由此得到的结论**，让下一个能复核，而不只是记一句「实测通过」。
+4. 结论写进 `labview/README.md`：**输入、输出、由此得到的结论**，让下一个能复核，而不只是记一句「实测通过」。
 
-spec、生成脚本与生成出的探针 VI 提交。`labview/probes/` 是中间产物，已忽略。
+spec、生成脚本与生成出的探针 VI 提交。`labview/probes/` 是中间产物，已忽略；**归档的探针 VI 在 `labview/interop/_backup/`**（`labview/README.md` 里的实测样本就是它们跑出来的）。
 
 ### 陷阱
 

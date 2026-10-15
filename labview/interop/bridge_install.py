@@ -2,7 +2,7 @@
 """把两个 Python 桥子 VI 安装到 LabVIEW 的 `user.lib`。
 
 AIXML 的 `Call` 只认属于当前打开工程的 VI，或 `user.lib` 里安装的库 VI（实测，见
-`labview/MEASUREMENTS.md`）。用例 VI 要直接 `Call` 这两个桥子 VI，就把它们装进 `user.lib`。
+`labview/README.md`）。用例 VI 要直接 `Call` 这两个桥子 VI，就把它们装进 `user.lib`。
 
 - 安装位置：`<user.lib>/CSM Python Bridge/`，里面是 `CSM Python Bridge.lvlib` 与两个子 VI 的副本。
 - 副本是仓库 `labview/tempate/` 两个文件的逐字节拷贝，仓库仍是唯一源；`ensure_installed()` 在副本
@@ -55,7 +55,7 @@ def lvlib_xml():
 
 
 def stale_files(root):
-    """与仓库不一致（含缺失）的目标文件列表。"""
+    """与仓库不一致（含缺失）的目标文件列表：两个子 VI 与 lvlib 都算。"""
     directory = target_dir(root)
     stale = []
     for source, name in zip(source_paths(), SUBVIS):
@@ -66,6 +66,13 @@ def stale_files(root):
         with open(source, "rb") as left, open(target, "rb") as right:
             if left.read() != right.read():
                 stale.append(target)
+    library = os.path.join(directory, LIB_NAME)
+    if not os.path.exists(library):
+        stale.append(library)
+    else:
+        with open(library, encoding="utf-8") as handle:
+            if handle.read() != lvlib_xml():
+                stale.append(library)
     return stale
 
 

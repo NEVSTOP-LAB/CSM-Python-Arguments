@@ -9,7 +9,6 @@ AIXML 的连线模型是「同名线名即同一条线」，接线错误只有 L
 
 import os
 import sys
-import unicodedata
 import xml.etree.ElementTree as ElementTree
 
 import pytest
@@ -70,11 +69,15 @@ def test_wiring_is_consistent(case):
 
 
 @pytest.mark.parametrize("case", CASES, ids=_ids(CASES))
-def test_text_is_ascii(case):
-    """VI 里的字符串常量必须是 ASCII：LabVIEW 按本机代码页写文件，Python 按 UTF-8 读源码。"""
-    xml = gen.emit(case)
-    for char in xml:
-        assert unicodedata.category(char) != "Co", "用例 %s 含非 ASCII 字符" % case.suffix
+def test_python_code_constant_is_ascii(case):
+    """内嵌的 Python 源码必须是 ASCII：LabVIEW 按本机代码页把它交给 CPython，CPython 按 UTF-8 读。"""
+    root = ElementTree.fromstring(gen.emit(case))
+    for element in root:
+        if element.tag == "Constant" and element.get("_name") == "python code":
+            assert element.get("value").isascii(), \
+                "用例 %s 的内嵌 Python 源码含非 ASCII" % case.suffix
+            return
+    pytest.fail("用例 %s 里没有 python code 常量" % case.suffix)
 
 
 @pytest.mark.parametrize("case", CASES, ids=_ids(CASES))
@@ -148,13 +151,16 @@ def test_matrix_divergences_name_existing_cases():
 
 
 def test_check_writes_the_verdict_file():
-    """`run_check` 的判定落在约定的临时文件里，`cleanup` 能删掉。"""
+    """`run_check` 的判定落在约定的临时文件里（UTF-8），`cleanup` 能删掉。"""
     text = check.run_encode("hexstr", "py_hex_i32")
-    assert open(check.text_path("hexstr", "py_hex_i32")).read() == text
+    with open(check.text_path("hexstr", "py_hex_i32"), encoding="utf-8") as handle:
+        assert handle.read() == text
     assert check.run_check("hexstr", "hex_i32", text) is True
-    assert open(check.verdict_path("hexstr", "hex_i32")).read() == "PASS"
+    with open(check.verdict_path("hexstr", "hex_i32"), encoding="utf-8") as handle:
+        assert handle.read() == "PASS"
     assert check.run_check("hexstr", "hex_i32", "zz") is False
-    assert open(check.verdict_path("hexstr", "hex_i32")).read().startswith("FAIL")
+    with open(check.verdict_path("hexstr", "hex_i32"), encoding="utf-8") as handle:
+        assert handle.read().startswith("FAIL")
     check.cleanup("hexstr", "hex_i32")
     check.cleanup("hexstr", "py_hex_i32")
     assert not os.path.exists(check.verdict_path("hexstr", "hex_i32"))

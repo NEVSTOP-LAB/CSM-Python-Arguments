@@ -9,7 +9,7 @@
 3. `tests/labview_*.py` 里的实测样本。
 4. 公开文档与实现者的描述 —— **最低**。
 
-本项目实测与文档不一致的地方有十余处（标记大小写、关键字表含 `\t`、`%` 的处理、ERRSTR `code=0`、浮点工程计数法、单精度收窄、枚举匹配顺序），全部记在 `labview/MEASUREMENTS.md`。**新结论一律先实测、再写进该文件、最后才落到 `docs/`。**
+本项目实测与文档不一致的地方有十余处（标记大小写、关键字表含 `\t`、`%` 的处理、ERRSTR `code=0`、浮点工程计数法、单精度收窄、枚举匹配顺序），全部记在 `labview/README.md`。**新结论一律先实测、再写进该文件、最后才落到 `docs/`。**
 
 拿不到实测时，在文档里标注「未单独实测」，不要当成已确认。
 
@@ -18,7 +18,7 @@
 | 改了 | 必须一起 |
 | --- | --- |
 | `_lv_variant/` 的编解码 | `test_variant_codec.py` 里 24 个实测样本的字节级断言全绿 |
-| `api_string.py` 与 `_api_string/` 的文本格式 | `labview/MEASUREMENTS.md` 的对应表与 `tests/labview_api_string_samples.py` |
+| `api_string.py` 与 `_api_string/` 的文本格式 | `labview/README.md` 的对应表与 `tests/labview_api_string_samples.py` |
 | 新增或移除支持的类型码 | `docs/` 的支持范围、`README.md` 的支持范围、`test_type_coverage.py` 的清单 |
 | 任何拒绝路径 | 抛 `ArgumentFormatError`（继承 `ValueError`），不用 `struct.error` / `TypeError` / `OverflowError` 替代 |
 

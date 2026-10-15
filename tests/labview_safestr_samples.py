@@ -1,11 +1,11 @@
 """LabVIEW 实测样本：SAFESTR（安全字符串参数）。
 
-按打包方式成套：本模块是 SAFESTR 的全部实测基线。探针 `labview/probe_safestr.vi`、
+按打包方式成套：本模块是 SAFESTR 的全部实测基线。探针 `labview/interop/_backup/probe_safestr.vi`、
 `probe_safestr_detail.vi`、`probe_safestr_bytes.vi`、`probe_safestr_roundtrip.vi`
 由 `labview/gen_call_probe.py` 与 `labview/gen_roundtrip_specs.py` 生成，
 在 LabVIEW 2026 (64-bit) 上调用 CSM 库自身 VI 后读回。`REVERT_BYTES` 与
 `REVERT_ARGUMENTS_SAFE_STRING` 中的换行、制表符样本以字节形式读回，见
-`labview/MEASUREMENTS.md`。
+`labview/README.md`。
 """
 
 #: `CSM - Make String Arguments Safe.vi`：`(Argument String, Ignore Argument Type, Safe Argument String)`

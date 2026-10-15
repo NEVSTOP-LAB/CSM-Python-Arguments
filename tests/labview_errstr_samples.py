@@ -1,11 +1,11 @@
 """LabVIEW 实测样本：ERRSTR（错误参数）。
 
-按打包方式成套：本模块是 ERRSTR 的全部实测基线。探针 `labview/probe_errstr.vi`、
+按打包方式成套：本模块是 ERRSTR 的全部实测基线。探针 `labview/interop/_backup/probe_errstr.vi`、
 `probe_errstr_detail.vi`、`probe_errstr_marker.vi`、`probe_errstr_bytes.vi`、
 `probe_errstr_roundtrip.vi` 由 `labview/gen_call_probe.py` 与
 `labview/gen_roundtrip_specs.py` 生成，在 LabVIEW 2026 (64-bit) 上调用 CSM 库自身 VI
 后读回。`ARGUMENT_TO_ERROR_BYTES` 的样本由展平后的错误簇字节还原，见
-`labview/MEASUREMENTS.md`。
+`labview/README.md`。
 """
 
 #: `CSM - Convert Error to Argument.vi`：`((status, code, source), Argument)`

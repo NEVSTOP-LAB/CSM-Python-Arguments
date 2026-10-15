@@ -122,7 +122,7 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 - 无标签模式按顺序映射，元素不足时其余保留原型、多余时忽略。
 
 与 LabVIEW 实测不一致的地方（Python 取上游文档化的行为或更严格的校验，详见
-`labview/MEASUREMENTS.md`）：
+`labview/README.md`）：
 
 - 非零原型配空串时 LabVIEW 返回类型默认值。
 - 无法解析的标量文本 LabVIEW 返回 0 不报错。

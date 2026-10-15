@@ -340,7 +340,8 @@ class Emitter(object):
         target, spec, output, error_terminal = call
         entries = self.wire_decoded_input(spec, case, nets)
         entries.extend(extra_inputs)
-        if error_terminal:
+        if error_terminal and error_in:
+            # 没有上游 error 线时不写这条：线名为空会让 Call 多出一个未接线输入
             entries.append("error in (no error):%s" % error_in)
         outputs = "%s:%s" % (_term(output), role)
         err_net = None
@@ -400,6 +401,8 @@ def main(argv):
     out_dir = argv[1]
     only = argv[2:]
     os.makedirs(out_dir, exist_ok=True)
+    # 用例表可能刚变过：库成员跟着用例表走，不能只在生成器里写一次
+    write_lvlibs(_HERE)
     manifest = []
     for case in cases(only):
         path = os.path.join(out_dir, "%s.%s.xml" % (case.folder, case.suffix))

@@ -25,7 +25,7 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 可被类型表识别，编码与解码都拒绝，variant 层同样不实现。
 
 两个类型可以编解码但无法与 LabVIEW 2026 经 `HEXSTR` 互操作：Refnum（`0x70`）与 `uint64`
-枚举（`0x18`）。实测证据见 `labview/MEASUREMENTS.md`。
+枚举（`0x18`）。实测证据见 `labview/README.md`。
 
 ## 数据类型对应
 

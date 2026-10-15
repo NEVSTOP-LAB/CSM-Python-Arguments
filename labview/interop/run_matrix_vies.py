@@ -260,6 +260,7 @@ def main(argv=None):
     options = parser.parse_args(argv)
 
     os.makedirs(options.xml_dir, exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(options.out)), exist_ok=True)
     a_fail, b_fail = expected_failures()
     wanted = set(options.suffix) if options.suffix else None
     todo = [case for case in gen.cases(options.only)
@@ -271,6 +272,9 @@ def main(argv=None):
         print(str(error), flush=True)
         return 1
     print("桥子 VI 已就绪：%s" % installed, flush=True)
+    libraries = gen.write_lvlibs(_HERE)
+    print("已同步 lvlib：%s" % ", ".join(sorted(os.path.basename(path) for path in libraries)),
+          flush=True)
     server = Server(options.exe)
     results = []
     try:

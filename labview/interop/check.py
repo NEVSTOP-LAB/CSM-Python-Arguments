@@ -49,9 +49,13 @@ def text_path(packing, key):
 
 
 def _write(path, text):
-    """原子写出：先写临时文件再改名，读侧不会看到写一半的内容。"""
+    """原子写出：先写临时文件再改名，读侧不会看到写一半的内容。
+
+    显式 UTF-8：判定文案里可能带中文（用例值），按本机代码页写在代码页装不下的机器上会抛
+    `UnicodeEncodeError`，而该异常落在 `run_check` / `run_encode` 的 try 之外。
+    """
     temporary = path + ".tmp"
-    with open(temporary, "w", newline="") as handle:
+    with open(temporary, "w", newline="", encoding="utf-8") as handle:
         handle.write(text)
     os.replace(temporary, path)
 

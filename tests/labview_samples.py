@@ -1,7 +1,7 @@
 """LabVIEW 实测样本。
 
 样本由 `labview/gen_probe.py` 生成的探针 VI 在 LabVIEW 2026 (64-bit) 上运行后读回，
-汇总见 `labview/MEASUREMENTS.md`。字段含义：
+汇总见 `labview/README.md`。字段含义：
 
 - `lvtype`：类型
 - `value`：Python 值

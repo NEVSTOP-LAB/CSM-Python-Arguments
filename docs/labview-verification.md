@@ -113,7 +113,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 `Convert API String Arguments to Data(variant).vi` 会重建自己的变体类型（整数一律 U64、
 数组元素是变体），因此解码方向只能比对取值。差异清单与原因写在
-`tests/test_api_string.py` 的 `*_DIVERGENCES`，实测记录在 `labview/MEASUREMENTS.md`。
+`tests/test_api_string.py` 的 `*_DIVERGENCES`，实测记录在 `labview/README.md`。
 
 ### 8. 按数据类型拆分的互检矩阵
 
@@ -132,11 +132,11 @@ VI 里的常量经本方案的编码 VI 得到参数字符串，接 `py.Check CS
 
 生成器 `labview/interop/gen_matrix_vies.py`，Runner `labview/interop/run_matrix_vies.py`，
 VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定复用 `labview/interop/spec/py_harness.py`）。
-逐用例的判定、登记的发散与 LabVIEW 侧行为见 `labview/MEASUREMENTS.md` 的「按数据类型拆分的互检矩阵」。
+逐用例的判定、登记的发散与 LabVIEW 侧行为见 `labview/README.md` 的「按数据类型拆分的互检矩阵」。
 
 用例 VI 按方案分库：`labview/interop/<方案>/<方案>.lvlib` 收本文件夹的用例为成员（四个方案间有 34 个同名文件），
 `labview/labview.lvproj` 引用这四个库，LabVIEW 里的限定名因此是 `<方案>.lvlib:<数据类型>.vi`。
-库与工程条目的 URL 基准、核对方式见 `labview/MEASUREMENTS.md` 的「用例 VI 的命名空间（lvlib）」。
+库与工程条目的 URL 基准、核对方式见 `labview/README.md` 的「用例 VI 的命名空间（lvlib）」。
 
 ### 9. 回归基线
 

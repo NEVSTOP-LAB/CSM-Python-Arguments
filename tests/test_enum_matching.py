@@ -1,6 +1,6 @@
 """Enum 匹配顺序：完整匹配先于正则匹配（LabVIEW 实测）。
 
-探针 `labview/probe_enum_match.vi` 用标签含正则元字符的枚举
+探针 `labview/interop/_backup/probe_enum_match.vi` 用标签含正则元字符的枚举
 `uint8{A[B],Autumn,Run(1),C++,Plan Z}` 送入七种文本，实测结论：
 
 - `A[B]`、`Run(1)`、`C++` 命中与文本**字面相同**的标签，尽管它们作为正则分别失配、
