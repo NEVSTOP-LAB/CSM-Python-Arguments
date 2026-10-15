@@ -30,7 +30,7 @@ Desktop.ini
 *.lvcsm
 
 # 探针生成的 VI 与中间产物
-labview/probes/
+labview/interop/probes/
 
 # pytest 缓存临时目录
 pytest-cache-files-*/

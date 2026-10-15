@@ -13,7 +13,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | `gen_call_probe.py` | 生成调用 CSM 库自身 VI 的探针，把调用结果（含数组）转成文本读出 |
 | `gen_roundtrip_specs.py` | 用 Python 编码器的输出生成「Python 产 → LabVIEW 解」的规格，输入清单读编码侧规格 |
 
-规格文件位于 `labview/specs/`，生成的 `.xml` 写入 `labview/probes/`（不纳入版本管理）。
+规格文件位于 `labview/specs/`，生成的 `.xml` 写入 `labview/interop/probes/`（不纳入版本管理）。
 
 探针 VI 本身提交到 `labview/`，作为可复现的验证记录。
 
@@ -118,7 +118,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 ### 8. 按数据类型拆分的互检矩阵
 
 `labview/interop/<编码方案>/<数据类型>.vi` 把每个数据类型接成一个用例 VI，同一个 VI 里同时跑两个方向，
-两个方向都用 `Call` 直接调两个桥子 VI（`labview/tempate/py.Check CSM Argument.vi` / `py.Generate CSM Argument.vi`）：
+两个方向都用 `Call` 直接调两个桥子 VI（`labview/templates/py.Check CSM Argument.vi` / `py.Generate CSM Argument.vi`）：
 VI 里的常量经本方案的编码 VI 得到参数字符串，接 `py.Check CSM Argument.vi` 的 `CSM Argument`，该子 VI 的
 `matched` 输出就是方向 A 的判定；`py.Generate CSM Argument.vi` 的 `String` 输出是 Python 编出的参数字符串，
 交给本方案的解码 VI 解出数据，再与声明数据比对（方向 B）。

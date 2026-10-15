@@ -40,7 +40,7 @@ python -m pytest
 python labview/gen_probe.py <spec.json> <out.xml> <vi-name>
 python labview/gen_call_probe.py <spec.json> <out.xml> <vi-name>
 python labview/gen_roundtrip_specs.py <out.json>
-python labview/interop/spec/gen_interop_vies.py labview/probes [<python-exe>]
+python labview/interop/spec/gen_interop_vies.py labview/interop/probes [<python-exe>]
 ```
 
 `spec/gen_interop_vies.py` 按同一批规格生成 `interop_a.xml` / `interop_b.xml`，对应
@@ -50,10 +50,10 @@ python labview/interop/spec/gen_interop_vies.py labview/probes [<python-exe>]
 `labview/interop/` 下另有一套按「编码方案 × 数据类型」拆分的用例 VI（生成器
 `gen_matrix_vies.py`、Runner `run_matrix_vies.py`、判定入口 `check.py`），每个用例一个 VI，
 同一 VI 里接两个方向，详见 `labview/README.md` 的「按数据类型拆分的互检矩阵」。
-用例 VI 直接 `Call` `labview/tempate/` 的两个 Python 桥子 VI，而 `Call` 只认 `user.lib` 里安装的库 VI，
+用例 VI 直接 `Call` `labview/templates/` 的两个 Python 桥子 VI，而 `Call` 只认 `user.lib` 里安装的库 VI，
 所以先跑一次 `python labview/interop/bridge_install.py` 把它们装进 `user.lib`（Runner 启动时也会自动确保）。
 
-生成物写到 `labview/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
+生成物写到 `labview/interop/probes/`（不纳入版本管理），再用 labview-mcp 校验、生成并运行探针 VI，
 把读回的值与 Python 输出比对。方法与结论见 `docs/labview-verification.md`。
 
 `labview/specs/` 下的输入分两类：

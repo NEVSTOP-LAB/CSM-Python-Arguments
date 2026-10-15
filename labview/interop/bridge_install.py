@@ -5,7 +5,7 @@ AIXML 的 `Call` 只认属于当前打开工程的 VI，或 `user.lib` 里安装
 `labview/README.md`）。用例 VI 要直接 `Call` 这两个桥子 VI，就把它们装进 `user.lib`。
 
 - 安装位置：`<user.lib>/CSM Python Bridge/`，里面是 `CSM Python Bridge.lvlib` 与两个子 VI 的副本。
-- 副本是仓库 `labview/tempate/` 两个文件的逐字节拷贝，仓库仍是唯一源；`ensure_installed()` 在副本
+- 副本是仓库 `labview/templates/` 两个文件的逐字节拷贝，仓库仍是唯一源；`ensure_installed()` 在副本
   过期或缺失时重装。
 - user.lib 路径取 `LABVIEW_USER_LIB` 环境变量，缺省是本机 LabVIEW 2026 的 user.lib。
 
@@ -27,7 +27,7 @@ FOLDER_NAME = "CSM Python Bridge"
 LIB_NAME = "CSM Python Bridge.lvlib"
 #: 生成的 lvlib 的 LVVersion，与 `labview/labview.lvproj` 一致
 LVLIB_VERSION = "26008000"
-#: 要安装的子 VI（仓库 `labview/tempate/` 里的文件名）
+#: 要安装的子 VI（仓库 `labview/templates/` 里的文件名）
 SUBVIS = ("py.Check CSM Argument.vi", "py.Generate CSM Argument.vi")
 DEFAULT_USER_LIB = r"C:\Program Files\National Instruments\LabVIEW 2026\user.lib"
 
@@ -41,7 +41,7 @@ def target_dir(root):
 
 
 def source_paths():
-    return [os.path.join(_LABVIEW, "tempate", name) for name in SUBVIS]
+    return [os.path.join(_LABVIEW, "templates", name) for name in SUBVIS]
 
 
 def lvlib_xml():

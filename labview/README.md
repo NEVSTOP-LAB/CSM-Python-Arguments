@@ -15,12 +15,12 @@
 | `labview.lvproj` | 工程：引用四个方案的 lvlib，`My Computer` 下带 `labview` 磁盘文件夹 |
 | `gen_probe.py` / `gen_call_probe.py` / `gen_roundtrip_specs.py` | 探针与规格生成脚本 |
 | `specs/` | 用例规格（输入与期望输出） |
-| `probes/` | 生成的探针 `.xml`，不纳入版本管理 |
+| `interop/probes/` | 生成的探针 `.xml`，不纳入版本管理 |
 | `interop/_backup/` | 归档的探针 VI（本文件里实测样本的来源） |
 | `interop/<方案>/` | 互检矩阵的用例 VI 与各自的 lvlib |
 | `interop/gen_matrix_vies.py` / `run_matrix_vies.py` / `check.py` / `bridge_install.py` | 矩阵的生成器、Runner、判定入口、桥子 VI 安装 |
 | `interop/spec/` | 规格驱动的两张互检 VI 与 `py_harness.py` |
-| `tempate/` | 两个 Python 桥子 VI 与两张模板 VI（桥子 VI 的唯一源） |
+| `templates/` | 两个 Python 桥子 VI 与两张模板 VI（桥子 VI 的唯一源） |
 
 ## core
 
@@ -507,7 +507,7 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
   装到 `user.lib` 之后就不一样：裸名 `py.Check CSM Argument.vi` 立刻可以 `Call`，装的时候不必重启 LabVIEW；
   反之库限定名 `CSM Python Bridge.lvlib:py.Check CSM Argument.vi` 不行（CSM 自己的库是限定名可行，两者的登记方式不同）。
   两个桥子 VI 因此由 `labview/interop/bridge_install.py` 装到 `<user.lib>/CSM Python Bridge/`，
-  副本是仓库 `labview/tempate/` 两个文件的逐字节拷贝，Runner 启动时自动确保副本与仓库一致。
+  副本是仓库 `labview/templates/` 两个文件的逐字节拷贝，Runner 启动时自动确保副本与仓库一致。
 - `py.Check CSM Argument.vi` 里 `Open Python Session` 的 `Python version` 枚举默认值是 `3.9`，
   对应的解释器装在 `%LOCALAPPDATA%\Programs\Python\Python39`（python.org 3.9.13）。
 - 跨语言的数据通道就是子 VI 的端子：`CSM Argument` / `python code` / `function name` 进，`matched` / `String` 出；

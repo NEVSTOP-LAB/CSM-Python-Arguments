@@ -102,8 +102,8 @@ METHODS = {
 }
 
 #: 两个桥子 VI 的安装目录（`bridge_install.py` 装到 user.lib 下），VI 名字即 `Call` 的 target
-SUBVI_CHECK = os.path.join(_LABVIEW, "tempate", "py.Check CSM Argument.vi")
-SUBVI_GEN = os.path.join(_LABVIEW, "tempate", "py.Generate CSM Argument.vi")
+SUBVI_CHECK = os.path.join(_LABVIEW, "templates", "py.Check CSM Argument.vi")
+SUBVI_GEN = os.path.join(_LABVIEW, "templates", "py.Generate CSM Argument.vi")
 SUBVI_CHECK_NAME = os.path.basename(SUBVI_CHECK)
 SUBVI_GEN_NAME = os.path.basename(SUBVI_GEN)
 
