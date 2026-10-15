@@ -1,10 +1,11 @@
 #!/usr/bin/env python
 """驱动 LabVIEW 跑全部互检用例 VI，并汇总两个方向的判定。
 
-流程：`gen_matrix_vies.py` 的用例表 → 逐个 `ValidateAIXML` → `ConvertAIXMLToVI` 生成到
-`labview/interop/<方案>/<数据类型>.vi` → 读出指示器 → 汇总。
+流程：`gen_matrix_vies.py` 的用例表 → 确保两个桥子 VI 已装进 `user.lib`（用例 VI 要直接 `Call` 它们）
+→ 逐个 `ValidateAIXML` → `ConvertAIXMLToVI` 生成到 `labview/interop/<方案>/<数据类型>.vi`
+→ 读出指示器 → 汇总。
 
-判定由 VI 给出，本脚本只比对「实际」与「登记」：
+判定由 VI 给出（方向 A 是桥子 VI的 `matched`），本脚本只比对「实际」与「登记」：
 
 - 方向 A（`lv2py`）预期为真，除非该用例在 `spec/py_harness.py` 的 `ENCODE_DIVERGENCES` 里。
 - 方向 B（`py2lv`）预期为真，除非该用例在 `ENCODE_DIVERGENCES` 或 `DECODE_DIVERGENCES` 里。
@@ -18,6 +19,7 @@
 
 import argparse
 import json
+import locale
 import os
 import subprocess
 import sys
@@ -31,6 +33,7 @@ _ROOT = os.path.dirname(_LABVIEW)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
+import bridge_install                                                  # noqa: E402
 import check                                                             # noqa: E402
 import gen_matrix_vies as gen                                            # noqa: E402
 import py_harness as harness                                             # noqa: E402
@@ -163,6 +166,29 @@ def _prepare(case):
             handle.write("PENDING")
 
 
+def _verdict_text(case):
+    """方向 A 的判定原因：`check.py` 写的判定文件（VI 不读它，汇总时带出来供排查）。
+
+    `check.py` 在 LabVIEW 的 Python 里按本机代码页写这个文件，所以先试 UTF-8、失败再按本机代码页解。
+    """
+    if not case.key_a:
+        return ""
+    try:
+        with open(check.verdict_path(case.method, case.key_a), "rb") as handle:
+            raw = handle.read()
+    except OSError:
+        return ""
+    for encoding in ("utf-8", locale.getpreferredencoding(False)):
+        try:
+            text = raw.decode(encoding).strip()
+            break
+        except (UnicodeDecodeError, LookupError):
+            continue
+    else:
+        text = raw.decode("utf-8", "replace").strip()
+    return "" if text == "PENDING" else text
+
+
 def _fail(stage, payload):
     """把工具级错误（如端口失联）连同 `errorKind` 一起报出来。"""
     reason = payload.get("errorMessage") or payload.get("error") or payload.get("raw", "")
@@ -179,6 +205,7 @@ def run_case(server, case, xml_dir, skip_generate):
     vi_dir = os.path.join(_HERE, case.folder)
     vi_path = os.path.join(vi_dir, "%s.vi" % case.suffix)
     os.makedirs(vi_dir, exist_ok=True)
+    reused = False
 
     if not skip_generate:
         verdict = server.tool("lvai_validate_aixml", {"aiXmlFilePath": xml_path})
@@ -189,7 +216,8 @@ def run_case(server, case, xml_dir, skip_generate):
         if made.get("errorCode"):
             if "1357" not in str(made.get("errorMessage", "")):
                 return _fail("generate", made)
-
+            # 1357：同名 VI 已在内存里，磁盘上还是上一版的框图——记下来，别当成已重新生成
+            reused = True
     _prepare(case)
     values = server.tool("lvai_run_vi_and_read_values",
                          {"viPath": vi_path, "timeoutSeconds": 300})
@@ -207,7 +235,8 @@ def run_case(server, case, xml_dir, skip_generate):
                 return _fail("run", values)
         if not items:
             return failure
-    return {"ok": True, "values": dict((name, item.get("value")) for name, item in items.items())}
+    return {"ok": True, "reused": reused,
+            "values": dict((name, item.get("value")) for name, item in items.items())}
 
 
 def judge(expect_pass, got):
@@ -236,6 +265,12 @@ def main(argv=None):
     todo = [case for case in gen.cases(options.only)
             if wanted is None or case.suffix in wanted]
     print("用例 %d 个，开始驱动 LabVIEW" % len(todo), flush=True)
+    try:
+        installed = bridge_install.ensure_installed()
+    except RuntimeError as error:
+        print(str(error), flush=True)
+        return 1
+    print("桥子 VI 已就绪：%s" % installed, flush=True)
     server = Server(options.exe)
     results = []
     try:
@@ -243,6 +278,8 @@ def main(argv=None):
             outcome = run_case(server, case, options.xml_dir, options.skip_generate)
             record = {"method": case.method, "folder": case.folder, "suffix": case.suffix,
                       "key_a": case.key_a, "key_b": case.key_b}
+            if outcome.get("reused"):
+                record["reused"] = True
             if not outcome["ok"]:
                 record["verdicts"] = dict((side, "FAIL") for side, key in
                                           (("a", case.key_a), ("b", case.key_b)) if key)
@@ -258,6 +295,9 @@ def main(argv=None):
                     verdicts["b"] = judge(_expected(b_fail, case.folder, case.suffix),
                                           values.get("py2lv") == "1")
                 record["verdicts"] = verdicts
+                reason = _verdict_text(case)
+                if reason:
+                    record["verdict"] = reason
                 for name, value in sorted(values.items()):
                     if isinstance(value, str) and value:
                         record[name] = value
@@ -267,7 +307,7 @@ def main(argv=None):
             print("[%3d/%3d] %-10s %-20s A=%-10s B=%-10s %s" % (
                 index, len(todo), case.folder, case.suffix,
                 record["verdicts"].get("a", "-"), record["verdicts"].get("b", "-"),
-                record.get("message", "") or record.get("lv2py result", "") or
+                record.get("message", "") or record.get("verdict", "") or
                 record.get("py2lv text", "") or ""), flush=True)
     finally:
         server.proc.kill()
@@ -284,9 +324,13 @@ def main(argv=None):
         print("  %-11s 方向 %s %-10s %d" % (key[0], key[1].upper(), key[2], counter[key]))
     failed = [r for r in results if "FAIL" in r["verdicts"].values()]
     print("  FAIL %d 个" % len(failed))
+    reused = [r for r in results if r.get("reused")]
+    if reused:
+        print("  沿用磁盘旧框图 %d 个（生成时报 1357，VI 已在内存）：%s" % (
+            len(reused), ", ".join("%s/%s" % (r["folder"], r["suffix"]) for r in reused[:8])))
     for record in failed:
         print("    - %s/%s %s" % (record["folder"], record["suffix"],
-                                  (record.get("message") or record.get("lv2py result") or
+                                  (record.get("message") or record.get("verdict") or
                                    record.get("py2lv text") or "")[:200]))
     for record in results:
         for side, verdict in record["verdicts"].items():

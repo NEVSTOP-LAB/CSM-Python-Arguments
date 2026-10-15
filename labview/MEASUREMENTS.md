@@ -467,33 +467,39 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
 
 两个方向的链路：
 
-- 方向 A（指示器 `lv2py`）：LabVIEW 常量 → 本方案的编码 VI → 参数字符串交给
-  `py.Check CSM Argument.vi`；Python 用仓库代码解码并与声明数据比对，判定文案写到
-  `<临时目录>/csm_interop.<编码方案>.<用例>.verdict.txt`；VI 读回该文件与 `PASS` 比对。
-- 方向 B（指示器 `py2lv`）：`py.Generate CSM Argument.vi` 让 Python 编出参数字符串并写到
-  `<临时目录>/csm_interop.<编码方案>.<用例>.text.txt`；VI 读回后经解码 VI 解出数据，再与声明数据比对。
+- 方向 A（指示器 `lv2py`）：LabVIEW 常量 → 本方案的编码 VI → 参数字符串接 `py.Check CSM Argument.vi` 的
+  `CSM Argument`；Python 用仓库代码解码并与声明数据比对，该子 VI 的 `matched` 输出就是判定。
+  Python 侧同时把判定文案写进 `<临时目录>/csm_interop.<编码方案>.<用例>.verdict.txt`，VI 不读它，
+  Runner 只在汇总里带出来供排查。
+- 方向 B（指示器 `py2lv`）：`py.Generate CSM Argument.vi` 的 `String` 输出就是 Python 编出的参数字符串，
+  VI 拿它经解码 VI 解出数据，再与声明数据比对。
   比对方式由 `gen_matrix_vies.py` 的 `compare` 声明：`const` 用 `Equal?` 直接比解码结果与方向 A 规格的第一个常量，
   `reencode` 把解码结果编回文本再与 Python 写出的文本逐字符比。
 
 运行：`python labview/interop/run_matrix_vies.py [--only <编码方案> ...] [--suffix <数据类型> ...]`。
 
+跑全量要分批：同一个 LabVIEW 实例里累积到约 100 个用例后 lvai 服务会卡成 `Error 1018`（见「链路事实」），
+分批（每批 40~80 个）跑，卡住就重启 LabVIEW 再继续；`--out` 每批写一个文件，汇总时把它们合起来看。
+每个用例的 `reused` 标记表示生成时报了 `Error 1357`（同名 VI 已在内存），磁盘上还是上一版框图，需要重启 LabVIEW 后重跑。
+
 ### 链路事实
 
-- AIXML 的 `Call` 只认**属于当前打开工程**的 VI（`lvai_describe_vi` 的 `owningProjectName` 非空）：
-  仓库内的两个子 VI 只在磁盘上时编译报 `Error 53`，裸文件名、绕对路径、`库.lvlib:VI.vi` 三种写法都一样；
-  `lvai_open_file` 打开它、把它运行一次、把库挂进一份工程副本，都只够 `ValidateAIXML` 通过，
-  `ConvertAIXMLToVI`（存盘）仍旧报 53。这个归属是运行时状态：换一份打开的工程副本后，
-  原本能解析的 `py.Check CSM Argument.vi` 也立刻变成 53。
-  `user.lib` 里安装的库 VI（CSM）与 NI 内置 VI 不需要工程归属，一直可以 `Call`，所以编码 / 解码 VI 是直接 `Call` 的。
-  两个桥子 VI 因此走按路径打开引用调用，不依赖加载状态：
-  `Open VI Reference`（`vi path` 接路径常量）→ `Ctrl Val.Set`（写 `python code` / `function name` / `CSM Argument`）
-  → `Run VI`（`Wait until done`=T，`Auto Dispose Ref` 留空）→ `Close Reference`。
+- 两个桥子 VI 用 `Call` 直接调用，`target` 写 VI 名字。`Call` 只认**属于当前打开工程**的 VI
+  （`lvai_describe_vi` 的 `owningProjectName` 非空），或 **`user.lib` 里安装的库 VI**。
+  只把仓库里的 VI 放到磁盘上时（打开它、把它运行一次、把库挂进一份工程副本都不算），
+  `ValidateAIXML` 可能过，`ConvertAIXMLToVI`（存盘）报 `Error 53`；而且这个工程归属是运行时状态，
+  换一份打开的工程副本后原本能解析的 VI 立刻失效。
+  装到 `user.lib` 之后就不一样：裸名 `py.Check CSM Argument.vi` 立刻可以 `Call`，装的时候不必重启 LabVIEW；
+  反之库限定名 `CSM Python Bridge.lvlib:py.Check CSM Argument.vi` 不行（CSM 自己的库是限定名可行，两者的登记方式不同）。
+  两个桥子 VI 因此由 `labview/interop/bridge_install.py` 装到 `<user.lib>/CSM Python Bridge/`，
+  副本是仓库 `labview/tempate/` 两个文件的逐字节拷贝，Runner 启动时自动确保副本与仓库一致。
 - `py.Check CSM Argument.vi` 里 `Open Python Session` 的 `Python version` 枚举默认值是 `3.9`，
   对应的解释器装在 `%LOCALAPPDATA%\Programs\Python\Python39`（python.org 3.9.13）。
-- 跨语言只有两个通道：子 VI 的 `CSM Argument` 输入（VI → Python）与临时目录文件（Python → VI）。
-- 临时文件名由 VI 的 `Temporary Directory` + `Build Path` 与 Python 的 `tempfile.gettempdir()` 两侧各自拼出，
-  必须落在一起；Python 侧先写临时文件再 `os.replace`，读侧不会看到写一半的内容。
-- Runner 每个用例运行前把两个中间文件写成 `PENDING`：VI 既不会读到上一轮的判定，也不会读不存在的文件。
+- 跨语言的数据通道就是子 VI 的端子：`CSM Argument` / `python code` / `function name` 进，`matched` / `String` 出；
+  临时目录文件只是 Python 侧留下的判定文案，不参与 VI 接线。
+- 临时文件名由 Python 的 `tempfile.gettempdir()` 拼出，Python 侧先写临时文件再 `os.replace`，读侧不会看到写一半的内容。
+  `check.py` 在 LabVIEW 的 Python 里按**本机代码页**写这个文件，Runner 读它时先试 UTF-8、失败再按本机代码页解。
+- Runner 每个用例运行前把判定文件写成 `PENDING`，汇总里带出来的原因就不会是被上一轮的结论冒充。
 - 读出指示器的是 helper 自己的 `error out`：`RunVIAndReadValues` 返回的 `errorCode` 不是被测 VI 的。
 
 ### 用例 VI 的命名空间（lvlib）

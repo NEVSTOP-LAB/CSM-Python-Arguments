@@ -118,9 +118,10 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 ### 8. 按数据类型拆分的互检矩阵
 
 `labview/interop/<编码方案>/<数据类型>.vi` 把每个数据类型接成一个用例 VI，同一个 VI 里同时跑两个方向，
-并用两个子 VI（`labview/tempate/py.Check CSM Argument.vi` / `py.Generate CSM Argument.vi`）
-完成与仓库 Python 代码的对接：VI 里的常量经本方案的编码 VI 得到参数字符串交给 Python 解码（方向 A），
-Python 编出的参数字符串交给本方案的解码 VI 解出数据再与声明数据比对（方向 B）。
+两个方向都用 `Call` 直接调两个桥子 VI（`labview/tempate/py.Check CSM Argument.vi` / `py.Generate CSM Argument.vi`）：
+VI 里的常量经本方案的编码 VI 得到参数字符串，接 `py.Check CSM Argument.vi` 的 `CSM Argument`，该子 VI 的
+`matched` 输出就是方向 A 的判定；`py.Generate CSM Argument.vi` 的 `String` 输出是 Python 编出的参数字符串，
+交给本方案的解码 VI 解出数据，再与声明数据比对（方向 B）。
 
 | 编码方案 | 用例数 | 每个用例对应 |
 | --- | --- | --- |
@@ -157,8 +158,10 @@ VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定
 在线互检矩阵：
 
 1. 机器上装有 LabVIEW（带 AI 功能）、labview-mcp，以及 `Open Python Session` 枚举里那个版本的 CPython（3.9）。
-2. 运行 `python labview/interop/run_matrix_vies.py`：它生成每个用例的 AIXML、逐个校验并生成 VI、运行并汇总判定。
-3. 打开 `labview/labview.lvproj`：四个方案各有自己的 lvlib，用例 VI 的限定名形如 `<方案>.lvlib:<数据类型>.vi`。
+2. 运行 `python labview/interop/bridge_install.py` 把两个桥子 VI 装到 `user.lib`：用例 VI 直接 `Call` 它们，
+   而 `Call` 只认属于当前打开工程的 VI 或 `user.lib` 里安装的库 VI（Runner 启动时也会自动确保副本与仓库一致）。
+3. 运行 `python labview/interop/run_matrix_vies.py`：它生成每个用例的 AIXML、逐个校验并生成 VI、运行并汇总判定。
+4. 打开 `labview/labview.lvproj`：四个方案各有自己的 lvlib，用例 VI 的限定名形如 `<方案>.lvlib:<数据类型>.vi`。
 
 探针与规格：
 

@@ -17,6 +17,7 @@ import pytest
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "labview", "interop"))
 
+import bridge_install                                                    # noqa: E402
 import check                                                             # noqa: E402
 import gen_matrix_vies as gen                                            # noqa: E402
 import py_harness as harness                                             # noqa: E402
@@ -76,8 +77,35 @@ def test_text_is_ascii(case):
         assert unicodedata.category(char) != "Co", "用例 %s 含非 ASCII 字符" % case.suffix
 
 
+@pytest.mark.parametrize("case", CASES, ids=_ids(CASES))
+def test_bridge_subvi_is_called_directly(case):
+    """桥子 VI 直接 `Call`（不按路径打开引用调用），用例 VI 不做文件读写。"""
+    root = ElementTree.fromstring(gen.emit(case))
+    targets = [element.get("target") for element in root if element.tag == "Call"]
+    nodes = [element.get("_name") for element in root if element.tag == "Node"]
+    if case.case_a:
+        assert gen.SUBVI_CHECK_NAME in targets
+    if case.case_b:
+        assert gen.SUBVI_GEN_NAME in targets
+    for absent in ("Open VI Reference", "Close Reference", "Build Path",
+                   "Read from Text File", "Temporary Directory"):
+        assert absent not in nodes, "用例 VI 里不应再出现 %s" % absent
+
+
+def test_bridge_install_matches_the_generator():
+    """`Call` 的 target 与 `bridge_install.py` 装到 user.lib 的子 VI 是同一批文件。"""
+    assert set(bridge_install.SUBVIS) == {gen.SUBVI_CHECK_NAME, gen.SUBVI_GEN_NAME}
+    assert sorted(bridge_install.source_paths()) == sorted([gen.SUBVI_CHECK, gen.SUBVI_GEN])
+    library = ElementTree.fromstring(bridge_install.lvlib_xml())
+    assert library.tag == "Library"
+    members = dict((item.get("Name"), item.get("URL")) for item in library.findall("Item"))
+    assert set(members) == set(bridge_install.SUBVIS)
+    for name, url in sorted(members.items()):
+        assert url == "../%s" % name, "lvlib 成员的 URL 基准只能是 lvlib 所在文件夹"
+
+
 def test_temp_file_names_match_the_legacy_names():
-    """`check.py` 的临时文件名与 runner 的预期一致。"""
+    """`check.py` 的临时文件名与 Runner 读作判定原因时的预期一致。"""
     assert check.verdict_name("hexstr", "hex_i32") == "csm_interop.hexstr.hex_i32.verdict.txt"
     assert check.text_name("hexstr", "py_hex_i32") == "csm_interop.hexstr.py_hex_i32.text.txt"
     assert os.path.dirname(check.verdict_path("hexstr", "hex_i32")) == os.path.dirname(

@@ -3,15 +3,16 @@
 
 每个用例一个 VI，落在 `labview/interop/<方案>/<数据类型>.vi`，同一个 VI 里接两个方向：
 
-- 方向 A（LabVIEW 编码 → Python 解码）：LabVIEW 常量经本方案的编码 VI 得到参数字符串，
-  交给 `py.Check CSM Argument.vi`；Python 用本仓库代码解码并与声明数据比对，判定文案写到
-  `<临时目录>/csm_interop_<方案>.<用例>.verdict.txt`，VI 读回该文件与 `PASS` 比对。
-- 方向 B（Python 编码 → LabVIEW 解码）：`py.Generate CSM Argument.vi` 让 Python 编出参数字符串
-  并写到 `<临时目录>/csm_interop_<方案>.<用例>.text.txt`；LabVIEW 读回后经解码 VI 解出数据，
-  再用编码 VI 编回文本，与 Python 写出的文本逐字符比对。
+- 方向 A（LabVIEW 编码 → Python 解码）：LabVIEW 常量经本方案的编码 VI 得到参数字符串，接
+  `py.Check CSM Argument.vi` 的 `CSM Argument`；Python 用本仓库代码解码并与声明数据比对，
+  该子 VI 的 `matched` 输出就是判定。
+- 方向 B（Python 编码 → LabVIEW 解码）：`py.Generate CSM Argument.vi` 的 `String` 输出就是 Python 编出的
+  参数字符串，经解码 VI 解出数据，再用编码 VI 编回文本，与 Python 写出的文本逐字符比对。
 
-生成的 VI `Call` 只认内存里已加载的 VI，仓库里的两个子 VI 默认不在内存（报 `Error 53 Unsupported SubVI`），
-因此两个子 VI 用 `Open VI Reference`（路径常量）+ `Ctrl Val.Set` + `Run VI` + `Close Reference` 按路径调用。
+两个桥子 VI 都用 `Call` 直接调用，`target` 写 VI 名字。`Call` 只认属于当前打开工程的 VI，或 `user.lib` 里
+安装的库 VI；两个桥子 VI 因此由 `bridge_install.py` 装到 `<user.lib>/CSM Python Bridge/`，
+Runner 启动时自动确保副本与仓库一致。用例 VI 不做文件读写；`check.py` 仍把判定写进
+`<临时目录>/csm_interop_<方案>.<用例>.verdict.txt`，仅由 Runner 读作原因记录。
 
 用例声明与两侧数据取自 `labview/specs/*.json`（与规格驱动互检同一批），每个用例的判定逻辑
 在 `labview/interop/check.py`。
@@ -30,8 +31,6 @@ _SPECS = os.path.join(_LABVIEW, "specs")
 
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
-
-import check                                                             # noqa: E402
 
 #: 方案 → 接线声明
 #:
@@ -102,16 +101,17 @@ METHODS = {
     },
 }
 
-#: 子 VI 的绝对路径：按路径打开引用调用（`Call` 只认已载入内存的 VI）
+#: 两个桥子 VI 的安装目录（`bridge_install.py` 装到 user.lib 下），VI 名字即 `Call` 的 target
 SUBVI_CHECK = os.path.join(_LABVIEW, "tempate", "py.Check CSM Argument.vi")
 SUBVI_GEN = os.path.join(_LABVIEW, "tempate", "py.Generate CSM Argument.vi")
+SUBVI_CHECK_NAME = os.path.basename(SUBVI_CHECK)
+SUBVI_GEN_NAME = os.path.basename(SUBVI_GEN)
 
 #: 方案 → 用例 VI 所在子文件夹名（与 `check.py` 的 packing 名一致，api 用命名空间名）
 FOLDERS = {"safestr": "safestr", "errstr": "errstr", "hexstr": "hexstr", "api": "api_string"}
 
 ERROR_TYPE = "cluster{bool.status,int32.code,string.source}"
 ERROR_DEFAULT = "[false,0,]"
-VERDICT_PASS = "PASS"
 
 #: 内嵌进 VI 的 Python 代码：只做 import 与转发，具体判定在 `check.py`
 PYCODE = '''import sys
@@ -299,20 +299,12 @@ class Emitter(object):
 
     # ── 公共线路 ────────────────────────────────────────────────────────────
     def wire_constants(self, case):
-        """发出常量：子 VI 路径、内嵌 Python 代码、控件名、循环共用值。"""
-        self.constant("subvi.check", "path", SUBVI_CHECK)
-        self.constant("subvi.gen", "path", SUBVI_GEN)
+        """发出常量：内嵌 Python 代码与两个函数名。"""
         self.constant("pycode", "string", PYCODE % {
             "root": _ROOT, "method": case.method, "key_a": case.key_a or "", "key_b": case.key_b or ""},
             "python code")
         self.constant("fname.check", "string", "RunCheck", "function name")
         self.constant("fname.gen", "string", "RunEncode", "function name")
-        self.constant("ctl.pycode", "string", "python code")
-        self.constant("ctl.fname", "string", "function name")
-        self.constant("ctl.arg", "string", "CSM Argument")
-        self.constant("count", "int32", "-1")
-        self.constant("wait", "bool", "true")
-        self.constant("pass", "string", VERDICT_PASS)
 
     def wire_case_constants(self, side, case, nets):
         """发出方向 A / B 规格里的常量，登记到 `nets` 里。"""
@@ -366,7 +358,6 @@ def emit(case):
     description = "%s / %s：LabVIEW ↔ Python 双向互检" % (case.folder, case.suffix)
     out = Emitter("%s.%s.vi" % (case.folder, case.suffix), description)
     out.wire_constants(case)
-    out.node("Temporary Directory", "", "path:tmpdir")
     nets = {"a": {}, "b": {}}
     if case.case_a:
         out.wire_case_constants("a", case, nets)
@@ -375,57 +366,32 @@ def emit(case):
 
     if case.case_a:
         out.free_label("方向 A：LabVIEW 编码 → Python 解码")
-        text, _ = out.wire_call("a.text", spec["encode"], case, nets, "")
-        # 按路径调用 py.Check CSM Argument.vi：写入 python code / function name / CSM Argument
-        out.node("Open VI Reference", "vi path:subvi.check", "vi reference:check.ref,error out:a.e1")
-        out.invoke("Ctrl Val.Set", "reference:check.ref,error in (no error):a.e1,Control Name:ctl.pycode,"
-                                   "Value:pycode", "reference out:,error out:a.e2")
-        out.invoke("Ctrl Val.Set", "reference:check.ref,error in (no error):a.e2,Control Name:ctl.fname,"
-                                   "Value:fname.check", "reference out:,error out:a.e3")
-        out.invoke("Ctrl Val.Set", "reference:check.ref,error in (no error):a.e3,Control Name:ctl.arg,"
-                                   "Value:%s" % text, "reference out:,error out:a.e4")
-        out.invoke("Run VI", "reference:check.ref,error in (no error):a.e4,Wait until done:wait,"
-                             "Auto Dispose Ref:", "reference out:,error out:a.e5")
-        out.node("Close Reference", "reference:check.ref,error in (no error):a.e5", "error out:a.e6")
-        out.node("Build Path", "base path:tmpdir,name or relative path:%s" % out.constant(
-            "verdict.name", "string", check.verdict_name(method, case.key_a)),
-            "appended path:a.verdict.path")
-        out.node("Read from Text File",
-                 "file (use dialog):a.verdict.path,count:count,error in:a.e6,prompt (Open existing file):",
-                 "refnum out:,text:a.verdict,cancelled:,error out:a.e7")
-        out.node("Equal?", "x:a.verdict,y:pass", "x = y?:a.matched")
+        text, err = out.wire_call("a.text", spec["encode"], case, nets, "")
+        # 直接 Call 桥子 VI：编码结果接 CSM Argument，matched 就是 Python 侧的判定
+        entries = ["python code:pycode", "function name:fname.check", "CSM Argument:%s" % text]
+        if err:
+            entries.append("error in (no error):%s" % err)
+        out.call(SUBVI_CHECK_NAME, ",".join(entries), "matched:a.matched,error out:a.err")
         out.indicator("lv2py", "bool", "a.matched", value="false")
-        out.indicator("lv2py result", "string", "a.verdict", value="")
-        out.indicator("lv2py error", ERROR_TYPE, "a.e7", value=ERROR_DEFAULT)
+        out.indicator("lv2py error", ERROR_TYPE, "a.err", value=ERROR_DEFAULT)
 
     if case.case_b:
         out.free_label("方向 B：Python 编码 → LabVIEW 解码")
-        out.node("Open VI Reference", "vi path:subvi.gen", "vi reference:gen.ref,error out:b.e1")
-        out.invoke("Ctrl Val.Set", "reference:gen.ref,error in (no error):b.e1,Control Name:ctl.pycode,"
-                                   "Value:pycode", "reference out:,error out:b.e2")
-        out.invoke("Ctrl Val.Set", "reference:gen.ref,error in (no error):b.e2,Control Name:ctl.fname,"
-                                   "Value:fname.gen", "reference out:,error out:b.e3")
-        out.invoke("Run VI", "reference:gen.ref,error in (no error):b.e3,Wait until done:wait,"
-                             "Auto Dispose Ref:", "reference out:,error out:b.e4")
-        out.node("Close Reference", "reference:gen.ref,error in (no error):b.e4", "error out:b.e5")
-        out.node("Build Path", "base path:tmpdir,name or relative path:%s" % out.constant(
-            "text.name", "string", check.text_name(method, case.key_b)),
-            "appended path:b.text.path")
-        out.node("Read from Text File",
-                 "file (use dialog):b.text.path,count:count,error in:b.e5,prompt (Open existing file):",
-                 "refnum out:,text:py.text,cancelled:,error out:b.e6")
-        decoded, err = out.wire_call("b.decoded", spec["decode"], case, nets, "b.e6")
+        # 直接 Call 桥子 VI：String 输出是 Python 编出的参数字符串
+        out.call(SUBVI_GEN_NAME, "python code:pycode,function name:fname.gen",
+                 "String:py.text,error out:b.err")
+        decoded, err = out.wire_call("b.decoded", spec["decode"], case, nets, "b.err")
         mode = spec["compare"]
         if mode == "const" and case.case_a:
             # 解码结果直接与声明数据比对；LabVIEW 表达不了该类型的常量时退回「编回文本」
             out.node("Equal?", "x:%s,y:%s" % (decoded, nets["a"][0]), "x = y?:b.matched")
         else:
-            reencoded, err = out.wire_call("b.reencoded", spec["reencode"], case, nets, err or "b.e6")
+            reencoded, err = out.wire_call("b.reencoded", spec["reencode"], case, nets, err or "b.err")
             out.node("Equal?", "x:%s,y:py.text" % reencoded, "x = y?:b.matched")
             out.indicator("py2lv reencoded", "string", reencoded, value="")
         out.indicator("py2lv", "bool", "b.matched", value="false")
         out.indicator("py2lv text", "string", "py.text", value="")
-        out.indicator("py2lv error", ERROR_TYPE, err or "b.e6", value=ERROR_DEFAULT)
+        out.indicator("py2lv error", ERROR_TYPE, err or "b.err", value=ERROR_DEFAULT)
 
     return out.render()
 
