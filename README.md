@@ -201,6 +201,7 @@ api_string.convert_api_string_arguments_to_data(
 | `src/csm/arguments/protocol.py` | 参数编码类型标记 |
 | `tests/` | pytest 测试，含 LabVIEW 实测样本回归基线 |
 | `docs/` | 格式说明、接口文档与验证记录 |
+| `.github/workflows/` | 测试矩阵与 PyPI / TestPyPI 发布工作流 |
 | `labview/` | LabVIEW 验证探针的生成脚本、输入规格与实测记录 |
 
 ## 文档索引
