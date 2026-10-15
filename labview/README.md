@@ -505,7 +505,9 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
   `ValidateAIXML` 可能过，`ConvertAIXMLToVI`（存盘）报 `Error 53`；而且这个工程归属是运行时状态，
   换一份打开的工程副本后原本能解析的 VI 立刻失效。
   装到 `user.lib` 之后就不一样：裸名 `py.Check CSM Argument.vi` 立刻可以 `Call`，装的时候不必重启 LabVIEW；
-  反之库限定名 `CSM Python Bridge.lvlib:py.Check CSM Argument.vi` 不行（CSM 自己的库是限定名可行，两者的登记方式不同）。
+  两个桥子 VI 直接放在 `user.lib/CSM Python Bridge/` 下，不包 lvlib（我们自己的库装到 user.lib 后用「库限定名」
+  反而报 53，只有 CSM 那种已注册的库可以，两者登记方式不同）。旧版包过的 `CSM Python Bridge.lvlib`
+  由 `install()` 顺手删掉。
   两个桥子 VI 因此由 `labview/interop/bridge_install.py` 装到 `<user.lib>/CSM Python Bridge/`，
   副本是仓库 `labview/templates/` 两个文件的逐字节拷贝，Runner 启动时自动确保副本与仓库一致。
 - `py.Check CSM Argument.vi` 里 `Open Python Session` 的 `Python version` 枚举默认值是 `3.9`，

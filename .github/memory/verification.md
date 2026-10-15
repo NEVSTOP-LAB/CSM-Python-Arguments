@@ -25,7 +25,7 @@ spec、生成脚本与生成出的探针 VI 提交。`labview/interop/probes/` �
 - 各 VI 的 error 端子名不统一，得逐个查：`Convert API String Arguments to Data(variant).vi` 是 `error`，`Data To API String Arguments.vi` / `Convert HexStr to Data.vi` 是 `error out`，而 `Make String Arguments Safe` / `Revert Arguments-Safe String` / `Convert Error↔Argument` / `Convert Data to HexStr` **没有** error 端子，error 线不能串过它们。
 - 规格里 `literal: true` 的常量值是 **LabVIEW 转义写法**（`a\0Ab` 是含换行的字符串），不能再按普通字符串做反斜杠双写；只有普通值才双写反斜杠并写 `\0A` 表示换行。
 - AIXML 的 `Call` 只认**属于当前打开工程的 VI**（`lvai_describe_vi` 的 `owningProjectName` 非空），或 **`user.lib` 里安装的库 VI**。仓库里的子 VI 只在磁盘上时：`ValidateAIXML` 可能通过，但 `ConvertAIXMLToVI`（存盘）报 `Error 53`；裸文件名、绝对路径、`库.lvlib:VI.vi` 三种写法一样，`lvai_open_file` 打开它、把它运行一次、把库挂进一份工程副本都不解决。工程归属还是**运行时状态**：换一份打开的工程副本后，原本能解析的 VI 立刻变 53。
-- 要直接 `Call` 自己的子 VI，就把它装进 `user.lib`（`labview/interop/bridge_install.py` 的做法）：装完**裸名**可用（`py.Check CSM Argument.vi`），不必重启 LabVIEW；但**库限定名不行**（`CSM Python Bridge.lvlib:py.Check CSM Argument.vi` 仍报 53）——CSM 自己的库是限定名可行，两者的登记方式不同，所以定了装到 user.lib 的方案后要实测两种写法再定。
+- 要直接 `Call` 自己的子 VI，就把它拷进 `user.lib`（`labview/interop/bridge_install.py` 的做法）：**裸名**可用（`py.Check CSM Argument.vi`），不必重启 LabVIEW，也**不要包 lvlib**——我们自己的库装到 user.lib 后用「库限定名」反而报 `Error 53`，只有 CSM 那种已注册的库能用限定名。拷贝是逐字节的，仓库 `labview/templates/` 仍是唯一源。
 - 调不能装进 user.lib 的子 VI，用 `Open VI Reference`（路径常量）→ `Invoke Node`(`Ctrl Val.Set`, `type="{LV.VI}"`) → `Invoke Node`(`Run VI`) → `Close Reference`；读回结果用 `Ctrl Val.Get All`（**没有 `Ctrl Val.Get`**）或让被调 VI 把结果写进文件。
 - LabVIEW 会把「自动加进工程」的条目写回 `.lvproj`：在 LabVIEW 里开过工程并新建/打开过 VI 之后，`git status` 可能出现工程文件被改（多出探针 VI 条目、自己加的库条目被覆盖）。改动工程后必须重新核对这个文件。
 - LabVIEW 的 "Save changes before closing?" 对话框**没有可枚举的原生按钮**（`EnumChildWindows` 拿不到 `Button`），点不了；用 `WM_CLOSE` 发给对话框可以关掉（等于 Cancel）。

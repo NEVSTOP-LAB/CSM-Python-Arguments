@@ -1,10 +1,11 @@
 #!/usr/bin/env python
 """把两个 Python 桥子 VI 安装到 LabVIEW 的 `user.lib`。
 
-AIXML 的 `Call` 只认属于当前打开工程的 VI，或 `user.lib` 里安装的库 VI（实测，见
-`labview/README.md`）。用例 VI 要直接 `Call` 这两个桥子 VI，就把它们装进 `user.lib`。
+AIXML 的 `Call` 只认属于当前打开工程的 VI，或 `user.lib` 里的 VI（实测，见
+`labview/README.md`）。用例 VI 要直接 `Call` 这两个桥子 VI，就把它们拷进 `user.lib`。
 
-- 安装位置：`<user.lib>/CSM Python Bridge/`，里面是 `CSM Python Bridge.lvlib` 与两个子 VI 的副本。
+- 安装位置：`<user.lib>/CSM Python Bridge/`，直接放两个子 VI 的副本，不包 lvlib。
+- 旧版包过的 `CSM Python Bridge.lvlib` 由 `install()` 顺手删掉。
 - 副本是仓库 `labview/templates/` 两个文件的逐字节拷贝，仓库仍是唯一源；`ensure_installed()` 在副本
   过期或缺失时重装。
 - user.lib 路径取 `LABVIEW_USER_LIB` 环境变量，缺省是本机 LabVIEW 2026 的 user.lib。
@@ -22,11 +23,10 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _LABVIEW = os.path.dirname(_HERE)
 
-#: 装到 user.lib 下的子文件夹名与库文件名
+#: 装到 user.lib 下的子文件夹名
 FOLDER_NAME = "CSM Python Bridge"
-LIB_NAME = "CSM Python Bridge.lvlib"
-#: 生成的 lvlib 的 LVVersion，与 `labview/labview.lvproj` 一致
-LVLIB_VERSION = "26008000"
+#: 旧版把两个子 VI 包在这份 lvlib 里：现在不再需要，安装时顺手清掉
+LEGACY_LIB_NAME = "CSM Python Bridge.lvlib"
 #: 要安装的子 VI（仓库 `labview/templates/` 里的文件名）
 SUBVIS = ("py.Check CSM Argument.vi", "py.Generate CSM Argument.vi")
 DEFAULT_USER_LIB = r"C:\Program Files\National Instruments\LabVIEW 2026\user.lib"
@@ -44,18 +44,8 @@ def source_paths():
     return [os.path.join(_LABVIEW, "templates", name) for name in SUBVIS]
 
 
-def lvlib_xml():
-    """成员 URL 相对 lvlib 文件自身（`../<文件名>`）。"""
-    lines = ["<?xml version='1.0' encoding='UTF-8'?>",
-             '  <Library LVVersion="%s">' % LVLIB_VERSION]
-    for name in SUBVIS:
-        lines.append('    <Item Name="%s" Type="VI" URL="../%s"/>' % (name, name))
-    lines.append("  </Library>")
-    return "\n".join(lines) + "\n"
-
-
 def stale_files(root):
-    """与仓库不一致（含缺失）的目标文件列表：两个子 VI 与 lvlib 都算。"""
+    """与仓库不一致的目标文件列表：两个子 VI 缺失或内容不同，外加旧版留下的 lvlib。"""
     directory = target_dir(root)
     stale = []
     for source, name in zip(source_paths(), SUBVIS):
@@ -66,13 +56,9 @@ def stale_files(root):
         with open(source, "rb") as left, open(target, "rb") as right:
             if left.read() != right.read():
                 stale.append(target)
-    library = os.path.join(directory, LIB_NAME)
-    if not os.path.exists(library):
-        stale.append(library)
-    else:
-        with open(library, encoding="utf-8") as handle:
-            if handle.read() != lvlib_xml():
-                stale.append(library)
+    legacy = os.path.join(directory, LEGACY_LIB_NAME)
+    if os.path.exists(legacy):
+        stale.append(legacy)
     return stale
 
 
@@ -81,8 +67,9 @@ def install(root):
     os.makedirs(directory, exist_ok=True)
     for source, name in zip(source_paths(), SUBVIS):
         shutil.copyfile(source, os.path.join(directory, name))
-    with open(os.path.join(directory, LIB_NAME), "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(lvlib_xml())
+    legacy = os.path.join(directory, LEGACY_LIB_NAME)
+    if os.path.exists(legacy):
+        os.remove(legacy)
     return directory
 
 
@@ -120,7 +107,7 @@ def main(argv=None):
 
     directory = install(root)
     print("已安装：%s" % directory)
-    for name in SUBVIS + (LIB_NAME,):
+    for name in SUBVIS:
         print("  %s" % os.path.join(directory, name))
     return 0
 

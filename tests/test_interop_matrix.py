@@ -96,15 +96,9 @@ def test_bridge_subvi_is_called_directly(case):
 
 
 def test_bridge_install_matches_the_generator():
-    """`Call` 的 target 与 `bridge_install.py` 装到 user.lib 的子 VI 是同一批文件。"""
+    """`Call` 的 target 与 `bridge_install.py` 拷到 user.lib 的子 VI 是同一批文件。"""
     assert set(bridge_install.SUBVIS) == {gen.SUBVI_CHECK_NAME, gen.SUBVI_GEN_NAME}
     assert sorted(bridge_install.source_paths()) == sorted([gen.SUBVI_CHECK, gen.SUBVI_GEN])
-    library = ElementTree.fromstring(bridge_install.lvlib_xml())
-    assert library.tag == "Library"
-    members = dict((item.get("Name"), item.get("URL")) for item in library.findall("Item"))
-    assert set(members) == set(bridge_install.SUBVIS)
-    for name, url in sorted(members.items()):
-        assert url == "../%s" % name, "lvlib 成员的 URL 基准只能是 lvlib 所在文件夹"
 
 
 def test_temp_file_names_match_the_legacy_names():
