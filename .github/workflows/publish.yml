@@ -2,18 +2,12 @@
 # - 任意分支 push / 手动触发：推送 dev 版本到 TestPyPI
 # - 打 v* tag：推送该 tag 对应的版本到 PyPI
 #
-# 认证走 Trusted Publisher（OIDC），不需要 API token。
-# 发布前需在 PyPI 侧登记本工作流：
-# 1) TestPyPI（项目：csm-arguments）
-#    Owner:       NEVSTOP-LAB
-#    Repository:  CSM-Python-Arguments
-#    Workflow:    publish.yml
-#    Environment: testpypi
-# 2) PyPI（项目：csm-arguments）
-#    Owner:       NEVSTOP-LAB
-#    Repository:  CSM-Python-Arguments
-#    Workflow:    publish.yml
-#    Environment: pypi
+# 认证走 PyPI API token，从仓库 secret 读取：
+#   TESTPYPI_API_TOKENS —— TestPyPI token（https://test.pypi.org/manage/account/token/）
+#   PYPI_API_TOKENS     —— PyPI token（https://pypi.org/manage/account/token/）
+# 两个 secret 放仓库级，或分别放对应 environment（testpypi / pypi）下都可以。
+# 用 token 认证时 `attestations` 不可用，两条发布通道都关掉。
+# 未配置 `TESTPYPI_API_TOKENS` 时只跳过 TestPyPI 发布并给出告警；缺少 `PYPI_API_TOKENS` 则报错。
 
 name: Publish to PyPI
 
@@ -180,7 +174,7 @@ jobs:
       name: pypi
       url: https://pypi.org/p/csm-arguments
     permissions:
-      id-token: write  # Trusted Publisher（OIDC）所需
+      contents: read
 
     steps:
       - name: Download distribution packages
@@ -192,7 +186,9 @@ jobs:
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          attestations: true
+          user: __token__
+          password: ${{ secrets.PYPI_API_TOKENS }}
+          attestations: false
 
   publish-to-testpypi:
     name: Publish to TestPyPI
@@ -202,7 +198,7 @@ jobs:
       name: testpypi
       url: https://test.pypi.org/p/csm-arguments
     permissions:
-      id-token: write  # Trusted Publisher（OIDC）所需
+      contents: read
 
     steps:
       - name: Download distribution packages
@@ -211,8 +207,23 @@ jobs:
           name: python-package-distributions-testpypi
           path: dist/
 
+      - name: Check TestPyPI token
+        id: token
+        env:
+          TESTPYPI_API_TOKENS: ${{ secrets.TESTPYPI_API_TOKENS }}
+        run: |
+          if [ -n "$TESTPYPI_API_TOKENS" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置 TESTPYPI_API_TOKENS，跳过 TestPyPI 发布"
+          fi
+
       - name: Publish to TestPyPI
+        if: steps.token.outputs.present == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          user: __token__
+          password: ${{ secrets.TESTPYPI_API_TOKENS }}
           repository-url: https://test.pypi.org/legacy/
           attestations: false
