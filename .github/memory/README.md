@@ -21,6 +21,7 @@
 | `api_string.py` 与 `_api_string/` 的文本格式 | `labview/README.md` 的对应表与 `tests/labview_api_string_samples.py` |
 | 新增或移除支持的类型码 | `docs/` 的支持范围、`README.md` 的支持范围、`test_type_coverage.py` 的清单 |
 | 任何拒绝路径 | 抛 `ArgumentFormatError`（继承 `ValueError`），不用 `struct.error` / `TypeError` / `OverflowError` 替代 |
+| `conftest.py` 的会话时区 | `tests/labview_api_string_samples.py` 里带格式串的时间样本在 UTC+8 录制 |
 
 ## 铁律
 
@@ -44,3 +45,12 @@
 ```bash
 python -m pytest        # 1809 passed, 7 skipped
 ```
+
+## 测试环境
+
+- CI 跑 3.9 – 3.13（`ci.yml` 的矩阵）与一次分发包构建校验。
+- `conftest.py` 把会话时区固定为 `CST-8`。带格式串的时间文本按本机时区解释，而实测样本在 UTC+8 录制：
+  不固定时区，`test_documented_formats_match_labview[ts_02]` 在 UTC runner 上必红、在 UTC+8 上必绿。
+- 时区名写 POSIX 形式的 `CST-8`：Windows 的 CRT 认不出 `Asia/Shanghai` 这类时区名（实测把它算成 +1 时）。
+- Windows 没有 `time.tzset`，且 CRT 会缓存 `TZ`，要显式调 `ucrtbase._tzset()` 才重读；
+  因此固定时区后要回读一次偏移确认生效。
