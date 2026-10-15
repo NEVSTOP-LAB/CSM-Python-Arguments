@@ -479,11 +479,13 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
 
 ### 链路事实
 
-- AIXML 的 `Call` **只认内存里已加载的 VI**：仓库内的两个子 VI 没进内存时编译报
-  `Error 53 Unsupported SubVI: <名字>`，裸文件名、绝对路径、`库.lvlib:VI.vi` 三种写法都一样（文案误导，实为解析不到）；
-  先用 `lvai_open_file` 把子 VI 载入内存，同一个 `Call` 就能编译（报错只剩「required input 未接线」这类常规问题）。
-  user.lib 库里的 VI（CSM）与 NI 内置 VI 不需要预加载，所以编码 VI 一直是直接 `Call` 的。
-  两个桥子 VI 走按路径打开引用调用，不依赖加载状态：
+- AIXML 的 `Call` 只认**属于当前打开工程**的 VI（`lvai_describe_vi` 的 `owningProjectName` 非空）：
+  仓库内的两个子 VI 只在磁盘上时编译报 `Error 53`，裸文件名、绕对路径、`库.lvlib:VI.vi` 三种写法都一样；
+  `lvai_open_file` 打开它、把它运行一次、把库挂进一份工程副本，都只够 `ValidateAIXML` 通过，
+  `ConvertAIXMLToVI`（存盘）仍旧报 53。这个归属是运行时状态：换一份打开的工程副本后，
+  原本能解析的 `py.Check CSM Argument.vi` 也立刻变成 53。
+  `user.lib` 里安装的库 VI（CSM）与 NI 内置 VI 不需要工程归属，一直可以 `Call`，所以编码 / 解码 VI 是直接 `Call` 的。
+  两个桥子 VI 因此走按路径打开引用调用，不依赖加载状态：
   `Open VI Reference`（`vi path` 接路径常量）→ `Ctrl Val.Set`（写 `python code` / `function name` / `CSM Argument`）
   → `Run VI`（`Wait until done`=T，`Auto Dispose Ref` 留空）→ `Close Reference`。
 - `py.Check CSM Argument.vi` 里 `Open Python Session` 的 `Python version` 枚举默认值是 `3.9`，
@@ -512,6 +514,9 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
 `lvai_describe_project` 读的是内存里已加载的工程：磁盘改对后同一路径仍报旧结果，
 把工程复制成另一个 `.lvproj` 换个路径加载才能看到磁盘上的新内容。
 `tests/test_interop_matrix.py` 把「成员与用例表一致」「成员条目 URL 相对 lvlib」「工程按 `../interop/...` 引用四个库」固化成断言。
+
+LabVIEW 会把自动加进工程的条目写回 `.lvproj`：只要打开过工程并在里面新建 / 打开过 VI，
+`git status` 就可能出现工程文件被改（多出一条探针 VI 条目、自己的库条目被覆盖）。改动工程后要重新核对这个文件。
 
 ### 结果（LabVIEW 2026，126 个用例，无 FAIL）
 
