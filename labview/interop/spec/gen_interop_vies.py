@@ -4,15 +4,15 @@
 每个用例一个独立数据块，共用一条链路：
 
 - 方向 A（`interop_labview_to_python.vi`）：LabVIEW 常量 → 打包方式的编码 VI →
-  文本经 `System Exec.vi` 交给 `labview/py_harness.py check-decode` 判定。
+  文本经 `System Exec.vi` 交给同目录的 `py_harness.py check-decode` 判定。
 - 方向 B（`interop_python_to_labview.vi`）：`System Exec.vi` 调
-  `labview/py_harness.py encode` 取 Python 写出的文本 → LabVIEW 的解码 VI →
+  `py_harness.py encode` 取 Python 写出的文本 → LabVIEW 的解码 VI →
   `Flatten To String` → 交回 `check-labview-decode` 判定。
 
 用例与常量取自 `labview/specs/` 的规格（与实测基线同一批），每个用例的判定结果
 单独落在 `<打包方式> <用例键>` 指示器上。
 
-用法：python labview/gen_interop_vies.py <out-dir> [<python-exe>]
+用法：python labview/interop/spec/gen_interop_vies.py <out-dir> [<python-exe>]
 """
 
 import json
@@ -20,8 +20,9 @@ import os
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)
-sys.path.insert(0, _HERE)
+_LABVIEW = os.path.dirname(os.path.dirname(_HERE))
+_ROOT = os.path.dirname(_LABVIEW)
+sys.path.insert(0, _LABVIEW)
 
 from gen_call_probe import (Emitter, ORD_NAME, ORD_TYPE, _escape,   # noqa: E402
                             _escape_term, _escape_value)

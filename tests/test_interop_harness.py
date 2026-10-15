@@ -1,7 +1,7 @@
 """LabVIEW 与 Python 在线互检的判定逻辑测试。
 
 不依赖 LabVIEW：用实测基线里的 LabVIEW 侧数据（编码文本、解码 blob）驱动
-`labview/py_harness.py` 的判定函数，检查两侧数据的一致性结论。
+`labview/interop/spec/py_harness.py` 的判定函数，检查两侧数据的一致性结论。
 """
 
 import os
@@ -10,7 +10,7 @@ import sys
 import pytest
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(_ROOT, "labview"))
+sys.path.insert(0, os.path.join(_ROOT, "labview", "interop", "spec"))
 
 import labview_api_string_samples as api_samples        # noqa: E402
 import labview_errstr_samples as errstr_samples         # noqa: E402
@@ -22,7 +22,7 @@ from csm.arguments import lv_variant                       # noqa: E402
 # 分组：打包方式 × 方向
 #   方向 A：LabVIEW 数据 + 编码函数 → Python 解码 → 与声明的 Python 侧数据比对
 #   方向 B：Python 数据 + 编码函数 → LabVIEW 解码 → 与声明的 LabVIEW 侧数据比对
-# 每个用例单独判定，判定文案由 `labview/py_harness.py` 给出。
+# 每个用例单独判定，判定文案由 `labview/interop/spec/py_harness.py` 给出。
 
 _ERRSTR_TYPE = lv_variant.cluster_of([("status", lv_variant.Boolean), ("code", lv_variant.I32),
                                    ("source", lv_variant.String)])

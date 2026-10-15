@@ -13,7 +13,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | `gen_call_probe.py` | 生成调用 CSM 库自身 VI 的探针，把调用结果（含数组）转成文本读出 |
 | `gen_roundtrip_specs.py` | 用 Python 编码器的输出生成「Python 产 → LabVIEW 解」的规格，输入清单读编码侧规格 |
 
-规格文件位于 `labview/specs/`，生成的 `.xml` 写入 `labview/probes/`（不纳入版本管理）。
+规格文件位于 `labview/specs/`，生成的 `.xml` 写入 `labview/interop/probes/`（不纳入版本管理）。
 
 探针 VI 本身提交到 `labview/`，作为可复现的验证记录。
 
@@ -113,9 +113,31 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 
 `Convert API String Arguments to Data(variant).vi` 会重建自己的变体类型（整数一律 U64、
 数组元素是变体），因此解码方向只能比对取值。差异清单与原因写在
-`tests/test_api_string.py` 的 `*_DIVERGENCES`，实测记录在 `labview/MEASUREMENTS.md`。
+`tests/test_api_string.py` 的 `*_DIVERGENCES`，实测记录在 `labview/README.md`。
 
-### 8. 回归基线
+### 8. 按数据类型拆分的互检矩阵
+
+`labview/interop/<编码方案>/<数据类型>.vi` 把每个数据类型接成一个用例 VI，同一个 VI 里同时跑两个方向，
+两个方向都用 `Call` 直接调两个桥子 VI（`labview/templates/py.Check CSM Argument.vi` / `py.Generate CSM Argument.vi`）：
+VI 里的常量经本方案的编码 VI 得到参数字符串，接 `py.Check CSM Argument.vi` 的 `CSM Argument`，该子 VI 的
+`matched` 输出就是方向 A 的判定；`py.Generate CSM Argument.vi` 的 `String` 输出是 Python 编出的参数字符串，
+交给本方案的解码 VI 解出数据，再与声明数据比对（方向 B）。
+
+| 编码方案 | 用例数 | 每个用例对应 |
+| --- | --- | --- |
+| SAFESTR（`safestr/`） | 26 | 一种字符串形态 |
+| ERRSTR（`errstr/`） | 22 | 一种错误簇形态 |
+| HEXSTR（`hexstr/`） | 43 | 一个数据类型 |
+| API String（`api_string/`） | 35 | 一个数据类型 |
+
+生成器 `labview/interop/gen_matrix_vies.py`，Runner `labview/interop/run_matrix_vies.py`，
+VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定复用 `labview/interop/spec/py_harness.py`）。
+逐用例的判定、登记的发散与 LabVIEW 侧行为见 `labview/README.md` 的「按数据类型拆分的互检矩阵」。
+
+用例 VI 的命名把方案名写进名字（`<方案>_<数据类型>.vi`），所以四个方案间同名的数据类型不会撞名，
+不需要 lvlib 承载限定名；命名规则与取舍见 `labview/README.md` 的「用例 VI 的命名」。
+
+### 9. 回归基线
 
 实测值按编码方案成套固化，一种编码方案一个样本模块。用例表与基线共用 `key`：
 
@@ -131,6 +153,16 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 `tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
 
 ## 复现步骤
+
+在线互检矩阵：
+
+1. 机器上装有 LabVIEW（带 AI 功能）、labview-mcp，以及 `Open Python Session` 枚举里那个版本的 CPython（3.9）。
+2. 运行 `python labview/interop/bridge_install.py` 把两个桥子 VI 装到 `user.lib`：用例 VI 直接 `Call` 它们，
+   而 `Call` 只认属于当前打开工程的 VI 或 `user.lib` 里安装的库 VI（Runner 启动时也会自动确保副本与仓库一致）。
+3. 运行 `python labview/interop/run_matrix_vies.py`：它生成每个用例的 AIXML、逐个校验并生成 VI、运行并汇总判定。
+4. 打开 `labview/labview.lvproj`：用例 VI 形如 `labview/interop/<方案>/<方案>_<数据类型>.vi`。
+
+探针与规格：
 
 1. 在装有 CSM 与 labview-mcp 的机器上打开 LabVIEW。
 2. 修改 `labview/specs/` 下的规格文件。
@@ -158,6 +190,7 @@ Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：�
 | 0x54 的 blob 记录 | 不含内层簇 TD |
 | Boolean 的 API String | LabVIEW 编码为 `TRUE` / `FALSE`，不是 `T` / `F` |
 | API String 的 String | 转义关键字但不加 `<SafeStr>` 标记 |
+| API String 解码的簇字段名 | 解出的簇字段名是类型名（`Numeric` / `Boolean` / `Origin Argument String`），不是 `Type` 原型里的字段名 |
 | 浮点 API String | 工程计数法 + SI 后缀，尾数 6 位小数去尾零（`0.1` → `100m`，`1e20` → `100E`） |
 | 数组的 API String | 始终带 `[]` 边界，2D 用 `;` 分行（`[1,2;3,4]`） |
 | 簇的 API String | 编码使用 Tag 模式并以 `{}` 包围（`{a:1;b:2}`） |

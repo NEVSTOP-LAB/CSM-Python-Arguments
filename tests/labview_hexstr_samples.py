@@ -1,12 +1,12 @@
 """LabVIEW 实测样本：HEXSTR（任意数据的十六进制参数）。
 
-探针 `labview/probe_hexstr_encode.vi`、`labview/probe_hexstr_decode.vi` 由
+探针 `labview/interop/_backup/probe_hexstr_encode.vi`、`probe_hexstr_decode.vi` 由
 `labview/gen_roundtrip_specs.py` 生成规格、`labview/gen_call_probe.py` 生成 AIXML，
 在 LabVIEW 2026 (64-bit) 上调用 CSM 库自身 VI 后读回。类型表见
 `tests/labview_type_cases.py`，两处键一一对应。
 
 `DECODE` 的第二个元素是该 VI 自己的 `error out`；实测只有 `refnum` 与 `enum_u64`
-报错，见 `labview/MEASUREMENTS.md`。
+报错，见 `labview/README.md`。
 """
 
 #: LabVIEW 产 → Python 解：`Convert Data to HexStr` 的输出，键与

@@ -12,7 +12,7 @@
 
 `FORMATS` / `ROUNDTRIP` 的字节是 LabVIEW 解出的 variant 展平结果：该 VI 会重建自己的变体类型
 （整数一律 U64、数组元素是变体），与 Python 侧声明的类型不同字节，因此只比对取值。
-每个用例的 `error` 是该 VI 自己的 error 输出。逐条实测记录见 `labview/MEASUREMENTS.md`。
+每个用例的 `error` 是该 VI 自己的 error 输出。逐条实测记录见 `labview/README.md`。
 """
 #: LabVIEW 产 → Python 解：`Data To API String Arguments.vi` 的输出与该 VI 的 error out
 ENCODE = {
@@ -309,7 +309,7 @@ DECODE_BLOB_VALUES = {
     "string": "a,b;c",
 }
 
-#: Enum 匹配顺序探针 `labview/probe_enum_match.vi` 使用的枚举项
+#: Enum 匹配顺序探针 `labview/interop/_backup/probe_enum_match.vi` 使用的枚举项
 ENUM_MATCH_ITEMS = ["A[B]", "Autumn", "Run(1)", "C++", "Plan Z"]
 
 #: `(输入文本, LabVIEW 解码出的下标)`：完整匹配先于正则匹配

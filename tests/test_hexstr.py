@@ -17,7 +17,7 @@ from csm.arguments.errors import ArgumentFormatError
 # 两个方向都按 types/labview_type_cases.py 里的 44 个数据类型参数化。
 
 #: LabVIEW 2026 的 variant 不支持、因而无法经 HEXSTR 互操作的类型；
-#: `DECODE` 里对应样本的 `error out` 记录了 VI 的报错，见 labview/MEASUREMENTS.md
+#: `DECODE` 里对应样本的 `error out` 记录了 VI 的报错，见 labview/README.md
 LABVIEW_UNSUPPORTED = ("refnum", "enum_u64")
 
 _BUILDERS = {
@@ -49,7 +49,7 @@ def test_samples_cover_every_type_in_the_table():
 def test_encode_matches_labview_for_every_type(key):
     """LabVIEW 产出的 HEXSTR 与 Python 逐字节一致（`Convert Data to HexStr.vi`）。"""
     if key in LABVIEW_UNSUPPORTED:
-        pytest.skip("LabVIEW 的 variant 不支持该类型，见 labview/MEASUREMENTS.md")
+        pytest.skip("LabVIEW 的 variant 不支持该类型，见 labview/README.md")
     lvtype, value = _EXPRESSIBLE[key]
     assert HexStr.convert_data_to_hexstr(value, lvtype) == hexstr_samples.ENCODE[key]
 

@@ -1,11 +1,26 @@
 # LabVIEW 实测样本
 
-探针 VI（`labview/probe_core.vi`、`labview/probe_wf2.vi`）由 `labview/gen_probe.py` 生成，
-在 LabVIEW 2026 (64-bit) 上运行后读回的十六进制字符串。测试用这些样本做回归基线。
+探针 VI（`labview/interop/_backup/probe_core.vi`、`probe_wf2.vi` 等，全部归档在 `labview/interop/_backup/`）
+由 `labview/gen_probe.py` 生成，在 LabVIEW 2026 (64-bit) 上运行后读回的十六进制字符串。测试用这些样本做回归基线。
 
 - `blob`：`Flatten To String` 作用在 variant 上的完整 blob（CSM HEXSTR 的载荷）
 - `data`：`Variant To Flattened String` 的数据区，与 blob 的数据区一致
 - `td`：`Variant To Flattened String` 的类型描述符（独立形式）
+
+## 目录结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `README.md` | 本文件：LabVIEW 侧的实测样本与结论 |
+| `labview.lvproj` | 工程：引用四个方案的 lvlib，`My Computer` 下带 `labview` 磁盘文件夹 |
+| `gen_probe.py` / `gen_call_probe.py` / `gen_roundtrip_specs.py` | 探针与规格生成脚本 |
+| `specs/` | 用例规格（输入与期望输出） |
+| `interop/probes/` | 生成的探针 `.xml`，不纳入版本管理 |
+| `interop/_backup/` | 归档的探针 VI（本文件里实测样本的来源） |
+| `interop/<方案>/` | 互检矩阵的用例 VI，名字形如 `<方案>_<数据类型>.vi` |
+| `interop/gen_matrix_vies.py` / `run_matrix_vies.py` / `check.py` / `bridge_install.py` | 矩阵的生成器、Runner、判定入口、桥子 VI 安装 |
+| `interop/spec/` | 规格驱动的两张互检 VI 与 `py_harness.py` |
+| `templates/` | 两个 Python 桥子 VI 与两张模板 VI（桥子 VI 的唯一源） |
 
 ## core
 
@@ -50,7 +65,7 @@
 
 ## CSM 参数编解码
 
-探针 `labview/probe_csm_codec.vi`、`labview/probe_csm_codec2.vi` 由 `labview/gen_call_probe.py`
+探针 `labview/interop/_backup/probe_csm_codec.vi`、`probe_csm_codec2.vi` 由 `labview/gen_call_probe.py`
 生成，在 LabVIEW 2026 (64-bit) 上直接调用 CSM 库自身 VI。
 
 ### `CSM - Keywords.vi`
@@ -123,7 +138,7 @@
 
 ## CSM API String
 
-探针 `labview/probe_api_string.vi` 调用 `Data To API String Arguments.vi` 与
+探针 `labview/interop/_backup/probe_api_string.vi` 调用 `Data To API String Arguments.vi` 与
 `Convert API String Arguments to Data(variant).vi`。
 
 ### 编码
@@ -421,12 +436,13 @@ AIXML 的类型语法没有复数类型，`complex single` / `complex double` / 
 
 完整 blob 记录在 `tests/labview_api_string_samples.py` 的 `ENUM_MATCH_BLOBS`。
 
-## LabVIEW ↔ Python 在线互检
+## LabVIEW ↔ Python 在线互检（规格驱动）
 
-`labview/interop_labview_to_python.vi` 与 `labview/interop_python_to_labview.vi`
-把规格里的每个数据用例单独接成一条链路：LabVIEW 侧做本打包方式的编解码，
-再用 `System Exec.vi` 调 `labview/py_harness.py` 完成判定，判定文案落在
-`<打包方式> <用例键>` 指示器上。
+`labview/interop/spec/interop_labview_to_python.vi` 与
+`labview/interop/spec/interop_python_to_labview.vi`
+把规格里的每个数据用例单独接成一条链路：LabVIEW 侧做本编码方案的编解码，
+再用 `System Exec.vi` 调同目录的 `py_harness.py` 完成判定，判定文案落在
+`<编码方案> <用例键>` 指示器上。
 
 | 方向 | VI | 用例 | 判定 |
 | --- | --- | --- | --- |
@@ -450,3 +466,112 @@ DIVERGE 与 `py_harness.py` 里登记的差异一致：方向 A 为 `hex_enum_u6
   unsupported 列表也包含 Python / C# 互操作封装，因此这里用 `System Exec.vi` 搭桥。
 - 解释器不能用 Microsoft Store 的 `python.exe` 别名：从 `System Exec.vi` 启动的
   子进程会挂住；互检 VI 的命令常量指向 `.venv\Scripts\python.exe`。
+
+## 按数据类型拆分的互检矩阵
+
+`labview/interop/<编码方案>/<数据类型>.vi` 把一个数据类型接成一个用例 VI，同一个 VI 里接两个方向。
+生成器 `labview/interop/gen_matrix_vies.py`，Runner `labview/interop/run_matrix_vies.py`，
+VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判定复用 `spec/py_harness.py`）。
+
+| 编码方案 | 子文件夹 | 用例数 | 一个用例对应 |
+| --- | --- | --- | --- |
+| SAFESTR | `safestr/` | 26 | 一种字符串形态 |
+| ERRSTR | `errstr/` | 22 | 一种错误簇形态 |
+| HEXSTR | `hexstr/` | 43 | 一个数据类型（含 LabVIEW 常量表达不出的） |
+| API String | `api_string/` | 35 | 一个数据类型（有 LV 常量与 Python 侧原型） |
+
+两个方向的链路：
+
+- 方向 A（指示器 `lv2py`）：LabVIEW 常量 → 本方案的编码 VI → 参数字符串接 `py.Check CSM Argument.vi` 的
+  `CSM Argument`；Python 用仓库代码解码并与声明数据比对，该子 VI 的 `matched` 输出就是判定。
+  Python 侧同时把判定文案写进 `<临时目录>/csm_interop.<编码方案>.<用例>.verdict.txt`，VI 不读它，
+  Runner 只在汇总里带出来供排查。
+- 方向 B（指示器 `py2lv`）：`py.Generate CSM Argument.vi` 的 `String` 输出就是 Python 编出的参数字符串，
+  VI 拿它经解码 VI 解出数据，再与声明数据比对。
+  比对方式由 `gen_matrix_vies.py` 的 `compare` 声明：`const` 用 `Equal?` 直接比解码结果与方向 A 规格的第一个常量，
+  `reencode` 把解码结果编回文本再与 Python 写出的文本逐字符比。
+
+运行：`python labview/interop/run_matrix_vies.py [--only <编码方案> ...] [--suffix <数据类型> ...]`。
+
+跑全量要分批：同一个 LabVIEW 实例里累积到约 100 个用例后 lvai 服务会卡成 `Error 1018`（见「链路事实」），
+分批（每批 40~80 个）跑，卡住就重启 LabVIEW 再继续；`--out` 每批写一个文件，汇总时把它们合起来看。
+每个用例的 `reused` 标记表示生成时报了 `Error 1357`（同名 VI 已在内存），磁盘上还是上一版框图，需要重启 LabVIEW 后重跑。
+
+### 链路事实
+
+- 两个桥子 VI 用 `Call` 直接调用，`target` 写 VI 名字。`Call` 只认**属于当前打开工程**的 VI
+  （`lvai_describe_vi` 的 `owningProjectName` 非空），或 **`user.lib` 里安装的库 VI**。
+  只把仓库里的 VI 放到磁盘上时（打开它、把它运行一次、把库挂进一份工程副本都不算），
+  `ValidateAIXML` 可能过，`ConvertAIXMLToVI`（存盘）报 `Error 53`；而且这个工程归属是运行时状态，
+  换一份打开的工程副本后原本能解析的 VI 立刻失效。
+  装到 `user.lib` 之后就不一样：裸名 `py.Check CSM Argument.vi` 立刻可以 `Call`，装的时候不必重启 LabVIEW；
+  两个桥子 VI 直接放在 `user.lib/CSM Python Bridge/` 下，不包 lvlib（我们自己的库装到 user.lib 后用「库限定名」
+  反而报 53，只有 CSM 那种已注册的库可以，两者登记方式不同）。旧版包过的 `CSM Python Bridge.lvlib`
+  由 `install()` 顺手删掉。
+  两个桥子 VI 因此由 `labview/interop/bridge_install.py` 装到 `<user.lib>/CSM Python Bridge/`，
+  副本是仓库 `labview/templates/` 两个文件的逐字节拷贝，Runner 启动时自动确保副本与仓库一致。
+- `py.Check CSM Argument.vi` 里 `Open Python Session` 的 `Python version` 枚举默认值是 `3.9`，
+  对应的解释器装在 `%LOCALAPPDATA%\Programs\Python\Python39`（python.org 3.9.13）。
+- 跨语言的数据通道就是子 VI 的端子：`CSM Argument` / `python code` / `function name` 进，`matched` / `String` 出；
+  临时目录文件只是 Python 侧留下的判定文案，不参与 VI 接线。
+- 临时文件名由 Python 的 `tempfile.gettempdir()` 拼出，Python 侧先写临时文件再 `os.replace`，读侧不会看到写一半的内容。
+  `check.py` 在 LabVIEW 的 Python 里按**本机代码页**写这个文件，Runner 读它时先试 UTF-8、失败再按本机代码页解。
+- Runner 每个用例运行前把判定文件写成 `PENDING`，汇总里带出来的原因就不会是被上一轮的结论冒充。
+- 读出指示器的是 helper 自己的 `error out`：`RunVIAndReadValues` 返回的 `errorCode` 不是被测 VI 的。
+
+### 用例 VI 的命名
+
+四个方案之间有 34 个同名数据类型（`i32.vi`、`string.vi`、`cluster.vi` 等），直接放在一起会撞名。
+用例 VI 因此把方案名写进名字：`labview/interop/<方案>/<方案>_<数据类型>.vi`（如 `hexstr/hexstr_i32.vi`）。
+名字里用**下划线**而不是点：`hexstr.i32.vi` 这种写法 LabVIEW 会按「库 + VI」解析，反而更易撞名。
+
+试过用 lvlib 承载限定名（四个 `<方案>.lvlib`，成员是该文件夹的用例 VI），放弃的原因是每增删一个用例
+都要更新库成员，而工程里的库条目还会被 LabVIEW 自己的保存动作覆盖掉，维护成本高于收益。
+现在就一条约束：**用例 VI 名字全局唯一**，由 `tests/test_interop_matrix.py` 的
+`test_case_vi_names_are_unique_and_prefixed` 与 `test_no_case_libraries_left` 守住。
+
+工程文件还有两条与 LabVIEW 打交道的经验（与 lvlib 无关，留给以后用）：
+
+- `labview/labview.lvproj` 的条目 URL 相对**工程节点**（比工程文件所在目录多一层）：与工程同目录的文件写
+  `URL="../x.vi"`。写成 `URL="x.vi"` 会被解析到 `<...>.lvproj/x.vi`：工程照常打开（`errorCode 0`），
+  但条目落进 `missingFiles`（`Invalid file/path`）。
+- LabVIEW 会把自动加进工程的条目写回 `.lvproj`（多出探针 VI 条目、覆盖掉手工加的条目）。
+  只要打开过工程并在里面新建 / 打开过 VI，`git status` 就可能出现工程文件被改，改动工程后要重新核对这个文件。
+
+### 结果（LabVIEW 2026，126 个用例，无 FAIL）
+
+| 编码方案 | 方向 A（`lv2py`） | 方向 B（`py2lv`） |
+| --- | --- | --- |
+| SAFESTR | 26 PASS | 25 PASS、1 DIVERGE |
+| ERRSTR | 22 PASS | 22 PASS |
+| HEXSTR | 34 PASS、1 DIVERGE | 40 PASS、3 DIVERGE |
+| API String | 31 PASS、4 DIVERGE | 24 PASS、10 DIVERGE |
+
+- 方向 A 少 8 个用例：HEXSTR 的 `cdb` / `csg` / `null` / `picture` / `refnum` / `timestamp_frac` /
+  `variant` / `waveform`——LabVIEW 的常量语法表达不出这些类型。
+- 方向 B 少 1 个用例：API String 的 `array_u8_3d`——API String 解不出三维数组。
+- 发散共 19 处，全部是已登记的 LabVIEW 侧或格式差异，没有本仓库缺陷：
+  - 方向 A 5 处：`hexstr/enum_u64`（uint64 枚举不可表达）、`api_string/enum_u64`（同上）、
+    `api_string/timestamp`（LabVIEW 对任何时间戳都输出当前时间）、`api_string/array_empty`
+    （LabVIEW 输出空串，Python 输出 `[]`）、`api_string/array_u8_3d`（LabVIEW 报 `Array Dim > 2`）。
+  - 方向 B 共 14 处：与方向 A 共有的 4 处（`hexstr/enum_u64`、`api_string/enum_u64`、
+    `api_string/timestamp`、`api_string/array_empty`），另有
+    `safestr/marker_input`（文本自身以 `<SafeStr>` 开头，往返丢一个标记）、
+    `hexstr/refnum`（variant 不支持引用号）、`hexstr/null`（空变体编不回十六进制），
+    以及 API String 含簇的 7 个用例（`cluster` / `error` / `error_ok` / `array_cluster` /
+    `array_cluster_2d` / `cluster_nested` / `cluster_array2d`，都是解码丢簇字段名）。
+
+### 本轮测到的 LabVIEW 侧行为
+
+- **API String 解码丢簇字段名**：`Convert API String Arguments to Data(variant).vi` 解出的簇，字段名是类型名
+  （`Numeric` / `Boolean` / `Origin Argument String`），不是 `Type` 原型里的字段名。取值一致，所以方向 A 通过；
+  方向 B 的「解码再编回」文本与 Python 写出的文本不同（`{a:1;b:x}` → `{Numeric:1;Origin Argument String:x}`）。
+  这条只在比对编码文本时可见：规格驱动的互检比的是展平后的字节与取值，看不到字段名。
+- **空变体编不回十六进制**：`CSM - Convert HexStr to Data.vi` 解出的空变体交给 `CSM - Convert Data to HexStr.vi` 得到空串。
+- **AIXML 的 `Equal?` 不能比较簇**：比较簇报
+  `The type of the source is cluster of 3 elements. The type of the sink is boolean.`；
+  比较字符串与变体正常。ERRSTR 的方向 B 因此走 `reencode`。
+- **内部告警弹窗会卡住 lvai 服务**：一次运行中出现 `TD80ReadWrite.cpp` line 1402 的 LabVIEW 内部告警窗口，
+  弹窗期间所有 RPC 失败（表现为整组用例 `stage: run`、没有指示器值）；关掉窗口即恢复。
+  Runner 对「找不到 lvai 端口」等 15 秒后重试一次。
+- 同一个 VI 在内存里时 `ConvertAIXMLToVI` 报 `Error 1357`；Runner 遇到 1357 就沿用磁盘上的版本继续跑。

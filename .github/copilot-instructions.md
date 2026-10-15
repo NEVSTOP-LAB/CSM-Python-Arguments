@@ -39,4 +39,4 @@
 - 最低 Python 3.9，运行时只用标准库。
 - 编码与解码共用同一套校验，「编码成功」隐含「同一类型可以解码」。
 - 所有拒绝路径抛 `ArgumentFormatError`（继承 `ValueError`）。
-- 流程与扩展位置见 `CONTRIBUTING.md`，LabVIEW 实测结论见 `labview/MEASUREMENTS.md`，仓库内部经验见 `.github/memory/README.md`。
+- 流程与扩展位置见 `CONTRIBUTING.md`，LabVIEW 实测结论见 `labview/README.md`，仓库内部经验见 `.github/memory/README.md`。
