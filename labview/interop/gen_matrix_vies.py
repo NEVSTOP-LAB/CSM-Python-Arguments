@@ -10,8 +10,8 @@
   并写到 `<临时目录>/csm_interop_<方案>.<用例>.text.txt`；LabVIEW 读回后经解码 VI 解出数据，
   再用编码 VI 编回文本，与 Python 写出的文本逐字符比对。
 
-生成的 VI 不能 `Call` 仓库内的子 VI（AIXML 生成只接受调色板可达的目标），因此两个子 VI 用
-`Open VI Reference`（路径常量）+ `Ctrl Val.Set` + `Run VI` + `Close Reference` 按路径调用。
+生成的 VI `Call` 只认内存里已加载的 VI，仓库里的两个子 VI 默认不在内存（报 `Error 53 Unsupported SubVI`），
+因此两个子 VI 用 `Open VI Reference`（路径常量）+ `Ctrl Val.Set` + `Run VI` + `Close Reference` 按路径调用。
 
 用例声明与两侧数据取自 `labview/specs/*.json`（与规格驱动互检同一批），每个用例的判定逻辑
 在 `labview/interop/check.py`。
@@ -102,7 +102,7 @@ METHODS = {
     },
 }
 
-#: 子 VI 的绝对路径：生成的 VI 不能 `Call` 仓库内子 VI，只能按路径打开引用调用
+#: 子 VI 的绝对路径：按路径打开引用调用（`Call` 只认已载入内存的 VI）
 SUBVI_CHECK = os.path.join(_LABVIEW, "tempate", "py.Check CSM Argument.vi")
 SUBVI_GEN = os.path.join(_LABVIEW, "tempate", "py.Generate CSM Argument.vi")
 

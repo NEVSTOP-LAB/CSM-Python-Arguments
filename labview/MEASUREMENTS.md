@@ -479,7 +479,11 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
 
 ### 链路事实
 
-- AIXML 生成的 VI **不能 `Call` 仓库内的子 VI**（`Error 53 Unsupported SubVI`）。两个子 VI 只能按路径打开引用调用：
+- AIXML 的 `Call` **只认内存里已加载的 VI**：仓库内的两个子 VI 没进内存时编译报
+  `Error 53 Unsupported SubVI: <名字>`，裸文件名、绝对路径、`库.lvlib:VI.vi` 三种写法都一样（文案误导，实为解析不到）；
+  先用 `lvai_open_file` 把子 VI 载入内存，同一个 `Call` 就能编译（报错只剩「required input 未接线」这类常规问题）。
+  user.lib 库里的 VI（CSM）与 NI 内置 VI 不需要预加载，所以编码 VI 一直是直接 `Call` 的。
+  两个桥子 VI 走按路径打开引用调用，不依赖加载状态：
   `Open VI Reference`（`vi path` 接路径常量）→ `Ctrl Val.Set`（写 `python code` / `function name` / `CSM Argument`）
   → `Run VI`（`Wait until done`=T，`Auto Dispose Ref` 留空）→ `Close Reference`。
 - `py.Check CSM Argument.vi` 里 `Open Python Session` 的 `Python version` 枚举默认值是 `3.9`，
