@@ -2,7 +2,7 @@
 """驱动 LabVIEW 跑全部互检用例 VI，并汇总两个方向的判定。
 
 流程：`gen_matrix_vies.py` 的用例表 → 确保两个桥子 VI 已装进 `user.lib`（用例 VI 要直接 `Call` 它们）
-→ 逐个 `ValidateAIXML` → `ConvertAIXMLToVI` 生成到 `labview/interop/<方案>/<数据类型>.vi`
+→ 逐个 `ValidateAIXML` → `ConvertAIXMLToVI` 生成到 `labview/interop/<方案>/<方案>_<数据类型>.vi`
 → 读出指示器 → 汇总。
 
 判定由 VI 给出（方向 A 是桥子 VI的 `matched`），本脚本只比对「实际」与「登记」：
@@ -203,7 +203,7 @@ def run_case(server, case, xml_dir, skip_generate):
     with open(xml_path, "w", encoding="utf-8") as handle:
         handle.write(gen.emit(case))
     vi_dir = os.path.join(_HERE, case.folder)
-    vi_path = os.path.join(vi_dir, "%s.vi" % case.suffix)
+    vi_path = os.path.join(vi_dir, gen.vi_name(case))
     os.makedirs(vi_dir, exist_ok=True)
     reused = False
 
@@ -272,9 +272,6 @@ def main(argv=None):
         print(str(error), flush=True)
         return 1
     print("桥子 VI 已就绪：%s" % installed, flush=True)
-    libraries = gen.write_lvlibs(_HERE)
-    print("已同步 lvlib：%s" % ", ".join(sorted(os.path.basename(path) for path in libraries)),
-          flush=True)
     server = Server(options.exe)
     results = []
     try:

@@ -134,9 +134,8 @@ VI 里的常量经本方案的编码 VI 得到参数字符串，接 `py.Check CS
 VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定复用 `labview/interop/spec/py_harness.py`）。
 逐用例的判定、登记的发散与 LabVIEW 侧行为见 `labview/README.md` 的「按数据类型拆分的互检矩阵」。
 
-用例 VI 按方案分库：`labview/interop/<方案>/<方案>.lvlib` 收本文件夹的用例为成员（四个方案间有 34 个同名文件），
-`labview/labview.lvproj` 引用这四个库，LabVIEW 里的限定名因此是 `<方案>.lvlib:<数据类型>.vi`。
-库与工程条目的 URL 基准、核对方式见 `labview/README.md` 的「用例 VI 的命名空间（lvlib）」。
+用例 VI 的命名把方案名写进名字（`<方案>_<数据类型>.vi`），所以四个方案间同名的数据类型不会撞名，
+不需要 lvlib 承载限定名；命名规则与取舍见 `labview/README.md` 的「用例 VI 的命名」。
 
 ### 9. 回归基线
 
@@ -161,7 +160,7 @@ VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定
 2. 运行 `python labview/interop/bridge_install.py` 把两个桥子 VI 装到 `user.lib`：用例 VI 直接 `Call` 它们，
    而 `Call` 只认属于当前打开工程的 VI 或 `user.lib` 里安装的库 VI（Runner 启动时也会自动确保副本与仓库一致）。
 3. 运行 `python labview/interop/run_matrix_vies.py`：它生成每个用例的 AIXML、逐个校验并生成 VI、运行并汇总判定。
-4. 打开 `labview/labview.lvproj`：四个方案各有自己的 lvlib，用例 VI 的限定名形如 `<方案>.lvlib:<数据类型>.vi`。
+4. 打开 `labview/labview.lvproj`：用例 VI 形如 `labview/interop/<方案>/<方案>_<数据类型>.vi`。
 
 探针与规格：
 

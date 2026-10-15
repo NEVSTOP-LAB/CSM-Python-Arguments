@@ -17,7 +17,7 @@
 | `specs/` | 用例规格（输入与期望输出） |
 | `interop/probes/` | 生成的探针 `.xml`，不纳入版本管理 |
 | `interop/_backup/` | 归档的探针 VI（本文件里实测样本的来源） |
-| `interop/<方案>/` | 互检矩阵的用例 VI 与各自的 lvlib |
+| `interop/<方案>/` | 互检矩阵的用例 VI，名字形如 `<方案>_<数据类型>.vi` |
 | `interop/gen_matrix_vies.py` / `run_matrix_vies.py` / `check.py` / `bridge_install.py` | 矩阵的生成器、Runner、判定入口、桥子 VI 安装 |
 | `interop/spec/` | 规格驱动的两张互检 VI 与 `py_harness.py` |
 | `templates/` | 两个 Python 桥子 VI 与两张模板 VI（桥子 VI 的唯一源） |
@@ -517,27 +517,24 @@ VI 内嵌 Python 代码的入口是 `labview/interop/check.py`（用例表与判
 - Runner 每个用例运行前把判定文件写成 `PENDING`，汇总里带出来的原因就不会是被上一轮的结论冒充。
 - 读出指示器的是 helper 自己的 `error out`：`RunVIAndReadValues` 返回的 `errorCode` 不是被测 VI 的。
 
-### 用例 VI 的命名空间（lvlib）
+### 用例 VI 的命名
 
-四个方案之间有 34 个同名用例文件（`i32.vi`、`string.vi`、`cluster.vi` 等），同一个工程里会相互冲突。
-每个方案一个 `labview/interop/<方案>/<方案>.lvlib`，把本文件夹的用例 VI 收成成员，限定名互不相同
-（`hexstr.lvlib:i32.vi` 对 `api_string.lvlib:i32.vi`）。生成器的 `write_lvlibs()` 随用例一起写出这四个库。
+四个方案之间有 34 个同名数据类型（`i32.vi`、`string.vi`、`cluster.vi` 等），直接放在一起会撞名。
+用例 VI 因此把方案名写进名字：`labview/interop/<方案>/<方案>_<数据类型>.vi`（如 `hexstr/hexstr_i32.vi`）。
+名字里用**下划线**而不是点：`hexstr.i32.vi` 这种写法 LabVIEW 会按「库 + VI」解析，反而更易撞名。
 
-两处 URL 的相对基准不同：
+试过用 lvlib 承载限定名（四个 `<方案>.lvlib`，成员是该文件夹的用例 VI），放弃的原因是每增删一个用例
+都要更新库成员，而工程里的库条目还会被 LabVIEW 自己的保存动作覆盖掉，维护成本高于收益。
+现在就一条约束：**用例 VI 名字全局唯一**，由 `tests/test_interop_matrix.py` 的
+`test_case_vi_names_are_unique_and_prefixed` 与 `test_no_case_libraries_left` 守住。
 
-- lvlib 的成员条目相对 **lvlib 文件自身**，同文件夹的成员写 `URL="../<文件名>"`。
-- `labview/labview.lvproj` 的条目相对 **工程节点**（比工程文件所在目录多一层），写
-  `URL="../interop/<方案>/<方案>.lvlib"`。写成 `URL="interop/..."` 会被解析到 `<...>.lvproj/interop/...`：
-  工程照常打开（`errorCode 0`），但条目落进 `missingFiles`（`Invalid file/path`），库里一个成员都不生效。
+工程文件还有两条与 LabVIEW 打交道的经验（与 lvlib 无关，留给以后用）：
 
-核对方式：`lvai_describe_project` 的 `libraries[]` 给出库名、库路径与成员列表，`missingItems` 为空即全部解析成功。
-`lvai_vi_terminals` 对生成器刚创建或已按裸文件加载的 VI 只报文件名、不显示 `库.lvlib:` 前缀，不能用它判断归属。
-`lvai_describe_project` 读的是内存里已加载的工程：磁盘改对后同一路径仍报旧结果，
-把工程复制成另一个 `.lvproj` 换个路径加载才能看到磁盘上的新内容。
-`tests/test_interop_matrix.py` 把「成员与用例表一致」「成员条目 URL 相对 lvlib」「工程按 `../interop/...` 引用四个库」固化成断言。
-
-LabVIEW 会把自动加进工程的条目写回 `.lvproj`：只要打开过工程并在里面新建 / 打开过 VI，
-`git status` 就可能出现工程文件被改（多出一条探针 VI 条目、自己的库条目被覆盖）。改动工程后要重新核对这个文件。
+- `labview/labview.lvproj` 的条目 URL 相对**工程节点**（比工程文件所在目录多一层）：与工程同目录的文件写
+  `URL="../x.vi"`。写成 `URL="x.vi"` 会被解析到 `<...>.lvproj/x.vi`：工程照常打开（`errorCode 0`），
+  但条目落进 `missingFiles`（`Invalid file/path`）。
+- LabVIEW 会把自动加进工程的条目写回 `.lvproj`（多出探针 VI 条目、覆盖掉手工加的条目）。
+  只要打开过工程并在里面新建 / 打开过 VI，`git status` 就可能出现工程文件被改，改动工程后要重新核对这个文件。
 
 ### 结果（LabVIEW 2026，126 个用例，无 FAIL）
 

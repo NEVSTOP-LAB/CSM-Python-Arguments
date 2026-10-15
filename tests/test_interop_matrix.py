@@ -167,36 +167,22 @@ def test_check_writes_the_verdict_file():
     assert not os.path.exists(check.text_path("hexstr", "py_hex_i32"))
 
 
-def test_lvlib_lists_exactly_the_case_vies():
-    """每个方案的 lvlib 收本文件夹的用例 VI 为成员，成员 URL 相对 lvlib 文件自身。"""
-    grouped = {}
+def test_case_vi_names_are_unique_and_prefixed():
+    """用例 VI 名字带方案前缀且全局唯一：不靠 lvlib 区分同名数据类型。"""
+    names = {}
     for case in CASES:
-        grouped.setdefault(case.folder, set()).add("%s.vi" % case.suffix)
-    for folder, names in sorted(grouped.items()):
+        name = gen.vi_name(case)
+        assert name == "%s_%s.vi" % (case.folder, case.suffix)
+        assert name not in names, "%s 与 %s/%s 重名" % (name, names[name][0], names[name][1])
+        names[name] = (case.folder, case.suffix)
+    assert len(names) == len(CASES)
+
+
+def test_no_case_libraries_left():
+    """方案目录里不再有 lvlib，工程也不引用它们。"""
+    for folder in sorted(set(case.folder for case in CASES)):
         path = os.path.join(_ROOT, "labview", "interop", folder, "%s.lvlib" % folder)
-        assert os.path.exists(path), "缺少 %s" % path
-        with open(path, encoding="utf-8") as handle:
-            library = ElementTree.parse(handle).getroot()
-        assert library.tag == "Library"
-        members = {}
-        for item in library.findall("Item"):
-            assert item.get("Type") == "VI"
-            members[item.get("Name")] = item.get("URL")
-        assert set(members) == names, "%s 的成员与用例表不一致" % folder
-        for name, url in sorted(members.items()):
-            assert url == "../%s" % name, "%s 的 URL 基准只能是 lvlib 所在文件夹" % name
-
-
-def test_project_references_every_library():
-    """工程按「工程节点」为基准引用四个库：`../interop/<方案>/<方案>.lvlib`。"""
-    path = os.path.join(_ROOT, "labview", "labview.lvproj")
-    with open(path, encoding="utf-8") as handle:
+        assert not os.path.exists(path), "不该再有 %s" % path
+    with open(os.path.join(_ROOT, "labview", "labview.lvproj"), encoding="utf-8") as handle:
         text = handle.read()
-    folders = sorted(set(case.folder for case in CASES))
-    for folder in folders:
-        assert '<Item Name="%s.lvlib" Type="Library" URL="../interop/%s/%s.lvlib"/>' % (
-            folder, folder, folder) in text, "工程没有按约定引用 %s.lvlib" % folder
-    for url in [line.split('URL="', 1)[1].split('"', 1)[0]
-                for line in text.splitlines() if 'Type="Library"' in line]:
-        assert url.startswith("../"), \
-            "工程条目的 URL 相对工程节点，写成 %s 会被解析到 <...>.lvproj/ 下" % url
+    assert 'Type="Library"' not in text, "工程里不该再引用方案 lvlib"

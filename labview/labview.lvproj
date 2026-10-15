@@ -15,10 +15,6 @@
 		<Item Name="labview" Type="Folder" URL="..">
 			<Property Name="NI.DISK" Type="Bool">true</Property>
 		</Item>
-		<Item Name="safestr.lvlib" Type="Library" URL="../interop/safestr/safestr.lvlib"/>
-		<Item Name="errstr.lvlib" Type="Library" URL="../interop/errstr/errstr.lvlib"/>
-		<Item Name="hexstr.lvlib" Type="Library" URL="../interop/hexstr/hexstr.lvlib"/>
-		<Item Name="api_string.lvlib" Type="Library" URL="../interop/api_string/api_string.lvlib"/>
 		<Item Name="Dependencies" Type="Dependencies"/>
 		<Item Name="Build Specifications" Type="Build"/>
 	</Item>
