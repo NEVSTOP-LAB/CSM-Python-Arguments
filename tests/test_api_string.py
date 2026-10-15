@@ -256,8 +256,9 @@ def test_timestamp_format_string_uses_local_time():
     """带格式串的时间文本按本机时区解释，与 `Text to Timestamp` 一致。"""
     text = "2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)"
     decoded = api_string.convert_api_string_arguments_to_data(text, lv_variant.TimestampType)
-    local = datetime.datetime(2023, 10, 11, 22, 54, 33).astimezone(datetime.timezone.utc)
-    assert decoded == local
+    # 实测值：LabVIEW 在 UTC+8 上把这段文本解成 14:54:33Z；会话时区由 conftest 固定为 CST-8
+    assert decoded == datetime.datetime(2023, 10, 11, 14, 54, 33, tzinfo=datetime.timezone.utc)
+    assert decoded == datetime.datetime(2023, 10, 11, 22, 54, 33).astimezone(datetime.timezone.utc)
 
 
 def test_timestamp_format_string_round_trip():

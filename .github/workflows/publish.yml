@@ -1,0 +1,229 @@
+# 发布 csm-arguments：
+# - 任意分支 push / 手动触发：推送 dev 版本到 TestPyPI
+# - 打 v* tag：推送该 tag 对应的版本到 PyPI
+#
+# 认证走 PyPI API token，从仓库 secret 读取：
+#   TESTPYPI_API_TOKENS —— TestPyPI token（https://test.pypi.org/manage/account/token/）
+#   PYPI_API_TOKENS     —— PyPI token（https://pypi.org/manage/account/token/）
+# 两个 secret 放仓库级，或分别放对应 environment（testpypi / pypi）下都可以。
+# 用 token 认证时 `attestations` 不可用，两条发布通道都关掉。
+# 未配置 `TESTPYPI_API_TOKENS` 时只跳过 TestPyPI 发布并给出告警；缺少 `PYPI_API_TOKENS` 则报错。
+
+name: Publish to PyPI
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install package and test dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest
+
+  build-testpypi:
+    name: Build TestPyPI distribution
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install build tool
+        run: pip install build
+
+      - name: Set TestPyPI package version
+        env:
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          pyproject_path = Path("pyproject.toml")
+          content = pyproject_path.read_text(encoding="utf-8")
+          if os.environ["GITHUB_REF"].startswith("refs/tags/v"):
+              source_version = os.environ["GITHUB_REF_NAME"][1:]
+          else:
+              source_version = tomllib.loads(content)["project"]["version"]
+          run_number = os.environ["GITHUB_RUN_NUMBER"]
+          if not run_number.isdigit():
+              raise RuntimeError("GITHUB_RUN_NUMBER must be numeric")
+          run_attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          if not run_attempt.isdigit():
+              raise RuntimeError("GITHUB_RUN_ATTEMPT must be numeric")
+          if len(run_number) > 99 or len(run_attempt) > 99:
+              raise RuntimeError("GITHUB_RUN_NUMBER and GITHUB_RUN_ATTEMPT must be at most 99 digits")
+          # 前缀 9 避免归一化时吃掉前导零，随后把长度与取值一起编码：
+          #   9{len(run_number):02d}{run_number}{len(run_attempt):02d}{run_attempt}
+          # run_number=1234 且 run_attempt=1 时得到 9041234011。
+          # :02d 的长度字段支持最长 99 位的 run number 与 attempt。
+          build_number = f"9{len(run_number):02d}{run_number}{len(run_attempt):02d}{run_attempt}"
+
+          package_version = f"{source_version}.dev{build_number}"
+          updated_content, replacements = re.subn(
+              r'^version = "[^"]+"$',
+              f'version = "{package_version}"',
+              content,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          if replacements != 1:
+              raise RuntimeError("Failed to update package version in pyproject.toml")
+          pyproject_path.write_text(updated_content, encoding="utf-8")
+          print(f"TestPyPI package version: {package_version}")
+          PY
+
+      - name: Build wheel and sdist
+        run: python -m build
+
+      - name: Store distribution packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-package-distributions-testpypi
+          path: dist/
+
+  build-pypi:
+    name: Build PyPI distribution
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install build tool
+        run: pip install build
+
+      - name: Set PyPI package version from tag
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          package_version = os.environ["GITHUB_REF_NAME"][1:]
+          pyproject_path = Path("pyproject.toml")
+          content = pyproject_path.read_text(encoding="utf-8")
+          updated_content, replacements = re.subn(
+              r'^version = "[^"]+"$',
+              f'version = "{package_version}"',
+              content,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          if replacements != 1:
+              raise RuntimeError("Failed to update package version in pyproject.toml")
+          pyproject_path.write_text(updated_content, encoding="utf-8")
+          print(f"PyPI package version: {package_version}")
+          PY
+
+      - name: Build wheel and sdist
+        run: python -m build
+
+      - name: Store distribution packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-package-distributions-pypi
+          path: dist/
+
+  publish-to-pypi:
+    name: Publish to PyPI
+    needs: build-pypi
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/csm-arguments
+    permissions:
+      contents: read
+
+    steps:
+      - name: Download distribution packages
+        uses: actions/download-artifact@v8
+        with:
+          name: python-package-distributions-pypi
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          user: __token__
+          password: ${{ secrets.PYPI_API_TOKENS }}
+          attestations: false
+
+  publish-to-testpypi:
+    name: Publish to TestPyPI
+    needs: build-testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/csm-arguments
+    permissions:
+      contents: read
+
+    steps:
+      - name: Download distribution packages
+        uses: actions/download-artifact@v8
+        with:
+          name: python-package-distributions-testpypi
+          path: dist/
+
+      - name: Check TestPyPI token
+        id: token
+        env:
+          TESTPYPI_API_TOKENS: ${{ secrets.TESTPYPI_API_TOKENS }}
+        run: |
+          if [ -n "$TESTPYPI_API_TOKENS" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置 TESTPYPI_API_TOKENS，跳过 TestPyPI 发布"
+          fi
+
+      - name: Publish to TestPyPI
+        if: steps.token.outputs.present == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          user: __token__
+          password: ${{ secrets.TESTPYPI_API_TOKENS }}
+          repository-url: https://test.pypi.org/legacy/
+          attestations: false
