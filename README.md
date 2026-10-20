@@ -115,7 +115,7 @@ cd CSM-Python-Arguments
 pip install -e .
 ```
 
-最低支持 Python 3.9，运行时仅依赖标准库。
+最低支持 Python 3.8，运行时仅依赖标准库。
 
 ## 快速开始
 

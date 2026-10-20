@@ -30,7 +30,7 @@
 - 编解码命名空间按编码方案命名：`SafeStr` / `ErrorStr` / `HexStr` / `lv_variant` / `api_string`。
 - LabVIEW 侧的类型与值对象都带 `lv` 前缀：`lv_variant` 下的 `LVType` 及各类型节点、`datatypes` 下的 `LVError` / `LVTimestamp` / `LVWaveform`。
 - 同一类型在各层都导出 `data_to_api_string` / `api_string_to_data`。
-- 最低 Python 3.9，只用标准库（无 `X | Y`、无 `match`）。
+- 最低 Python 3.8，只用标准库（无 `X | Y`、无 `match`）。
 - 「编码成功」必须隐含「同一类型可以解码」：编码器与解码器共用嵌套上限与校验。
 
 ## 评审节奏
@@ -48,7 +48,7 @@ python -m pytest        # 1809 passed, 7 skipped
 
 ## 测试环境
 
-- CI 跑 3.9 – 3.13（`ci.yml` 的矩阵）与一次分发包构建校验。
+- CI 跑 3.8 – 3.13（`ci.yml` 的矩阵）与一次分发包构建校验。
 - `conftest.py` 把会话时区固定为 `CST-8`。带格式串的时间文本按本机时区解释，而实测样本在 UTC+8 录制：
   不固定时区，`test_documented_formats_match_labview[ts_02]` 在 UTC runner 上必红、在 UTC+8 上必绿。
 - 时区名写 POSIX 形式的 `CST-8`：Windows 的 CRT 认不出 `Asia/Shanghai` 这类时区名（实测把它算成 +1 时）。

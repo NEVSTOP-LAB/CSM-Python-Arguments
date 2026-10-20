@@ -2,7 +2,7 @@
 
 ## 环境
 
-- Python 3.9 及以上。
+- Python 3.8 及以上。
 - 运行时只用标准库，开发与测试需要 `pytest`。
 
 ```bash
@@ -65,7 +65,7 @@ python labview/interop/spec/gen_interop_vies.py labview/interop/probes [<python-
 
 ## 代码约定
 
-- Python 3.9 兼容：不使用 `X | Y` 注解、`match` 语句与内置泛型注解。
+- Python 3.8 兼容：不使用 `X | Y` 注解、`match` 语句与内置泛型注解。
 - 依赖仅限标准库。
 - 新增依赖需要在 `pyproject.toml` 中声明并说明理由。
 - 公共函数使用中文 NumPy 风格 docstring，写明参数、返回值与异常。
