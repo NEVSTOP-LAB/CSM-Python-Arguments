@@ -1,5 +1,5 @@
 # 持续集成：
-# - 分支/PR 推送：跑测试矩阵（3.9 – 3.13）
+# - 分支/PR 推送：跑测试矩阵（3.8 – 3.13）
 # - 另有一份构建校验，确认分发包能构建、能通过 twine 元数据检查、装完能导入
 #
 # 发布相关的工作流见 publish.yml。
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v7
