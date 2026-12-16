@@ -18,6 +18,8 @@ SAFESTR = "SafeStr"
 ERRSTR = "ErrStr"
 #: 十六进制 variant 参数标记（CSM 内置 HEXSTR 编码方案）
 HEXSTR = "HEXSTR"
+#: 共享缓冲区引用参数标记（CSM MassData 插件）
+MASSDATA = "MassData"
 
 
 def _split_argument_type(arguments):
@@ -57,4 +59,4 @@ def argument_type(arguments):
     return _split_argument_type(arguments)[0]
 
 
-__all__ = ["SAFESTR", "ERRSTR", "HEXSTR", "argument_type"]
+__all__ = ["SAFESTR", "ERRSTR", "HEXSTR", "MASSDATA", "argument_type"]
