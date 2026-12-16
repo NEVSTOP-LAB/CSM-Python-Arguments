@@ -19,6 +19,7 @@
 | --- | --- |
 | `_lv_variant/` 的编解码 | `test_variant_codec.py` 里 24 个实测样本的字节级断言全绿 |
 | `api_string.py` 与 `_api_string/` 的文本格式 | `labview/README.md` 的对应表与 `tests/labview_api_string_samples.py` |
+| `MassData.py` 与 `_massdata/` 的引用格式、缓存或共享核心适配 | `docs/argument-encoding.md`、`docs/python-api.md`、`README.md`、`tests/test_massdata.py` |
 | 新增或移除支持的类型码 | `docs/` 的支持范围、`README.md` 的支持范围、`test_type_coverage.py` 的清单 |
 | 任何拒绝路径 | 抛 `ArgumentFormatError`（继承 `ValueError`），不用 `struct.error` / `TypeError` / `OverflowError` 替代 |
 | `conftest.py` 的会话时区 | `tests/labview_api_string_samples.py` 里带格式串的时间样本在 UTC+8 录制 |
@@ -27,7 +28,7 @@
 
 - 函数名与 LabVIEW VI 名逐字对应，**不留别名**。
 - 形参名对齐 VI 端子（`Type` 端子记为 `lvtype`）。
-- 编解码命名空间按编码方案命名：`SafeStr` / `ErrorStr` / `HexStr` / `lv_variant` / `api_string`。
+- 编解码命名空间按编码方案命名：`SafeStr` / `ErrorStr` / `HexStr` / `MassData` / `lv_variant` / `api_string`。
 - LabVIEW 侧的类型与值对象都带 `lv` 前缀：`lv_variant` 下的 `LVType` 及各类型节点、`datatypes` 下的 `LVError` / `LVTimestamp` / `LVWaveform`。
 - 同一类型在各层都导出 `data_to_api_string` / `api_string_to_data`。
 - 最低 Python 3.8，只用标准库（无 `X | Y`、无 `match`）。
@@ -43,7 +44,7 @@
 ## 提交前
 
 ```bash
-python -m pytest        # 1809 passed, 7 skipped
+python -m pytest        # 1832 passed, 7 skipped
 ```
 
 ## 测试环境
@@ -54,3 +55,5 @@ python -m pytest        # 1809 passed, 7 skipped
 - 时区名写 POSIX 形式的 `CST-8`：Windows 的 CRT 认不出 `Asia/Shanghai` 这类时区名（实测把它算成 +1 时）。
 - Windows 没有 `time.tzset`，且 CRT 会缓存 `TZ`，要显式调 `ucrtbase._tzset()` 才重读；
   因此固定时区后要回读一次偏移确认生效。
+- MassData 的原生适配把 `CSM_MASSDATA_LIBRARY` 指向 Dev_2026Q4 的 `csm_massdata.x64.dll`
+  跑 `tests/test_massdata.py` 全绿；尚未单独用 LabVIEW 探针实测。

@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "csm-arguments"
 version = "0.1.1"
-description = "CSM 参数编解码：SAFESTR / ERRSTR / HEXSTR 与 CSM API String 的 Python 实现"
+description = "CSM 参数编解码：SAFESTR / ERRSTR / HEXSTR / MassData 与 CSM API String 的 Python 实现"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [{ name = "NEVSTOP-LAB" }]
-keywords = ["LabVIEW", "CSM", "variant", "arguments", "codec"]
+keywords = ["LabVIEW", "CSM", "variant", "arguments", "codec", "MassData"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

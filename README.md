@@ -13,6 +13,7 @@ LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM �
 | `SAFESTR` | 安全字符串：把 CSM 关键字转义为 `%Hex`，避免破坏消息解析 |
 | `ERRSTR` | LabVIEW 错误簇：`<ErrStr>[Error: code] description` |
 | `HEXSTR` | 任意数据：variant 内存映像的十六进制串 |
+| `MassData` | 共享缓冲区引用：`<MassData>Start:<N>;Size:<N>[;DataType:<T>]`，载荷为原始字节 |
 | CSM API String | 无标记的纯文本参数：全部基本类型、数组、簇与波形 |
 
 数据类型覆盖：String、Path、Tag、Refnum、Boolean、Integer（I8…U64）、Float（SGL/DBL）、
@@ -26,6 +27,11 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 
 两个类型可以编解码但无法与 LabVIEW 2026 经 `HEXSTR` 互操作：Refnum（`0x70`）与 `uint64`
 枚举（`0x18`）。实测证据见 `labview/README.md`。
+
+> [!NOTE]
+> `MassData` 的载荷是原始字节，`DataType` 只是可选类型标签。存在 `csm_massdata` 共享核心动态库时，
+> 通过它读写与 LabVIEW / C / C# 共享的区域（可用 `CSM_MASSDATA_LIBRARY` 指定动态库路径）；未找到
+> 动态库时使用同语义的进程内环形缓冲区，默认 50 MB，最大 1 GiB。
 
 ## 数据类型对应
 
@@ -166,6 +172,18 @@ api_string.convert_api_string_arguments_to_data(
 # 1
 ```
 
+MassData（共享缓冲区引用参数）：
+
+```python
+from csm.arguments import MassData
+
+MassData.config_massdata_parameter_cache_size(1024 * 1024, reset=True)
+argument = MassData.convert_massdata_to_argument_with_datatype(b"\x01\x02\x03\x04", "1D U8")
+# '<MassData>Start:0;Size:4;DataType:1D U8'
+MassData.convert_argument_to_massdata(argument)      # b'\x01\x02\x03\x04'
+MassData.massdata_data_type_string(argument)         # '1D U8'
+```
+
 ## 与 CSM 编解码 API 的对应
 
 编解码函数一律按 LabVIEW VI 命名，一一对应，没有别名：
@@ -178,6 +196,12 @@ api_string.convert_api_string_arguments_to_data(
 | `ErrorStr.convert_argument_to_error` | `CSM - Convert Argument to Error.vi` |
 | `HexStr.convert_data_to_hexstr` | `CSM - Convert Data to HexStr.vi` |
 | `HexStr.convert_hexstr_to_data` | `CSM - Convert HexStr to Data.vi` |
+| `MassData.convert_massdata_to_argument` | `CSM - Convert MassData to Argument.vim` |
+| `MassData.convert_massdata_to_argument_with_datatype` | `CSM - Convert MassData to Argument With DataType.vim` |
+| `MassData.convert_argument_to_massdata` | `CSM - Convert Argument to MassData.vim` |
+| `MassData.massdata_data_type_string` | `CSM - MassData Data Type String.vi` |
+| `MassData.config_massdata_parameter_cache_size` | `CSM - Config MassData Parameter Cache Size.vi` |
+| `MassData.massdata_parameter_status` | `CSM - MassData Parameter Status.vi` |
 | `protocol.argument_type` | `CSM - Argument Type.vi` |
 | `api_string.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
 | `api_string.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
@@ -193,6 +217,7 @@ api_string.convert_api_string_arguments_to_data(
 | --- | --- |
 | `src/csm/arguments/ErrorStr.py` | 错误簇参数（ERRSTR）编解码 |
 | `src/csm/arguments/HexStr.py` | variant 二进制参数（HEXSTR）编解码 |
+| `src/csm/arguments/MassData.py` | 共享缓冲区引用参数（MassData）编解码 |
 | `src/csm/arguments/SafeStr.py` | 安全字符串（SAFESTR）编解码 |
 | `src/csm/arguments/api_string.py` | CSM API String 文本编解码 |
 | `src/csm/arguments/datatypes.py` | LabVIEW 值对象的 Python 表示 |
