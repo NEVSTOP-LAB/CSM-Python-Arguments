@@ -16,7 +16,7 @@
   - 由入口文件转出，`lv_variant.lvtype` 等路径照旧
 - MassData 引用格式与存储适配放在私有包 `_massdata/`：
   - 按职责分模块：`reference`、`store`、`native`、`backend`
-  - 存在 `csm_massdata` 共享核心动态库时使用共享区域，否则使用同语义的进程内环形缓冲区
+  - 随包二进制放在 `_massdata/bin/<平台>/`，`native` 只按当前平台与进程位数加载包内对应文件；无匹配二进制时使用同语义的进程内环形缓冲区
 - 命名空间名不与形参名重复：VI 端子 `Variant` 对应的形参名为 `variant`，方案命名空间因此叫 `lv_variant`。
 
 ### LabVIEW 侧的类型与值对象

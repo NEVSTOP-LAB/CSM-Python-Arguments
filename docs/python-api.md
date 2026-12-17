@@ -112,8 +112,15 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 ### `csm.arguments.MassData`
 
-格式与解析规则见 `argument-encoding.md`。存在 `csm_massdata` 共享核心动态库时使用共享区域
-（`CSM_MASSDATA_LIBRARY` 可指定动态库路径），否则使用同语义的进程内环形缓冲区。
+格式与解析规则见 `argument-encoding.md`。按当前平台与进程位数加载随包分发的 `csm_massdata`
+共享核心库使用共享区域；没有对应二进制的平台使用同语义的进程内环形缓冲区。
+
+| 平台 | 架构 / 位数 | 随包文件 |
+| --- | --- | --- |
+| Windows | x86（32 位进程） | `bin/win32/csm_massdata.x86.dll` |
+| Windows | x64（64 位进程） | `bin/win64/csm_massdata.x64.dll` |
+| Linux | x86_64 / amd64 | `bin/linux64/libcsm_massdata.x64.so` |
+| Linux | arm64 / aarch64 | `bin/linux-arm64/libcsm_massdata.arm64.so` |
 
 | 名称 | 说明 |
 | --- | --- |

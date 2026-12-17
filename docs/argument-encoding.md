@@ -109,9 +109,9 @@ MassData 参数只保存数据在环形缓冲区中的位置、长度与可选�
   数据区并把写游标与最近读写状态归零。旧参数读取当前位置的数据，不检测覆盖。
 
 > [!NOTE]
-> 存在 `csm_massdata` 共享核心动态库时，Python 侧通过它读写与 LabVIEW / C / C# 共享的区域，
-> 可用环境变量 `CSM_MASSDATA_LIBRARY` 指定动态库路径；未找到动态库时使用同语义的进程内
-> 环形缓冲区。
+> Python 侧按当前平台与进程位数加载随包分发的 `csm_massdata` 共享核心库（Windows x86/x64、
+> Linux x64/arm64），读写与 LabVIEW / C / C# 共享的区域；没有对应二进制的平台使用同语义的
+> 进程内环形缓冲区。
 
 ## CSM API String 文本格式
 

@@ -1,5 +1,6 @@
 """MassData 引用参数（`<MassData>Start:<N>;Size:<N>[;DataType:<T>]`）编解码测试。"""
 
+import os
 import random
 import struct
 import threading
@@ -7,6 +8,8 @@ import threading
 import pytest
 
 from csm.arguments import MassData, protocol
+from csm.arguments._massdata import backend as massdata_backend
+from csm.arguments._massdata import native as massdata_native
 from csm.arguments.errors import ArgumentFormatError
 
 
@@ -336,3 +339,57 @@ def test_top_level_exports():
     assert arguments.convert_argument_to_massdata is MassData.convert_argument_to_massdata
     assert arguments.massdata_data_type_string is MassData.massdata_data_type_string
     assert "MassData" in arguments.__all__
+
+
+@pytest.mark.parametrize(
+    "system,machine,bits,expected",
+    [
+        ("win32", "AMD64", 32, ("win32", "csm_massdata.x86.dll")),
+        ("win32", "x86", 32, ("win32", "csm_massdata.x86.dll")),
+        ("win32", "AMD64", 64, ("win64", "csm_massdata.x64.dll")),
+        ("win32", "ARM64", 64, None),
+        ("linux", "x86_64", 64, ("linux64", "libcsm_massdata.x64.so")),
+        ("linux", "amd64", 64, ("linux64", "libcsm_massdata.x64.so")),
+        ("linux", "aarch64", 64, ("linux-arm64", "libcsm_massdata.arm64.so")),
+        ("linux", "arm64", 64, ("linux-arm64", "libcsm_massdata.arm64.so")),
+        ("linux", "riscv64", 64, None),
+        ("darwin", "x86_64", 64, None),
+    ],
+)
+def test_selects_bundled_binary(system, machine, bits, expected):
+    """按操作系统、CPU 架构与 Python 位数选择不同的随包二进制。"""
+    assert massdata_native._select_binary(system, machine, bits) == expected
+
+
+@pytest.mark.parametrize(
+    "relative,magic",
+    [
+        (("win32", "csm_massdata.x86.dll"), b"MZ"),
+        (("win64", "csm_massdata.x64.dll"), b"MZ"),
+        (("linux64", "libcsm_massdata.x64.so"), b"\x7fELF"),
+        (("linux-arm64", "libcsm_massdata.arm64.so"), b"\x7fELF"),
+    ],
+)
+def test_bundled_binaries_are_present(relative, magic):
+    """四个平台的随包二进制都已进入包目录且格式正确。"""
+    path = os.path.join(massdata_native._BIN_DIR, *relative)
+    assert os.path.isfile(path)
+    with open(path, "rb") as handle:
+        assert handle.read(len(magic)) == magic
+
+
+def test_loads_bundled_library_on_supported_platform():
+    """当前受支持平台加载包内二进制，不依赖环境变量。"""
+    if massdata_native.library_path() is None:
+        pytest.skip("当前平台没有随包二进制")
+    assert os.path.isfile(massdata_native.library_path())
+    assert isinstance(massdata_native.load_store(), massdata_native.NativeStore)
+    assert isinstance(massdata_backend.get_store(), massdata_native.NativeStore)
+
+
+def test_environment_override_is_ignored(monkeypatch):
+    """不再查找外部库；设置旧的环境变量也不影响随包二进制的加载。"""
+    monkeypatch.setenv("CSM_MASSDATA_LIBRARY", "/nonexistent/csm_massdata")
+    if massdata_native.library_path() is None:
+        pytest.skip("当前平台没有随包二进制")
+    assert isinstance(massdata_native.load_store(), massdata_native.NativeStore)

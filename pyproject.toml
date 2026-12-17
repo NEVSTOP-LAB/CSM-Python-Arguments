@@ -42,6 +42,9 @@ package-dir = { "" = "src" }
 include-package-data = false
 license-files = ["LICENSE"]
 
+[tool.setuptools.package-data]
+"csm.arguments._massdata" = ["bin/*/*"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = true

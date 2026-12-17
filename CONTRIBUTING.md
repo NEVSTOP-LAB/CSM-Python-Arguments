@@ -85,5 +85,5 @@ python labview/interop/spec/gen_interop_vies.py labview/interop/probes [<python-
 | 新增编码类型标记 | `src/csm/arguments/protocol.py` 与同目录新增模块 |
 | 新增 variant 二进制格式规则 | `src/csm/arguments/_lv_variant/` 下对应模块（入口 `lv_variant.py`） |
 | 新增 API String 文本规则 | `src/csm/arguments/_api_string/` 下对应模块（入口 `api_string.py`） |
-| MassData 引用格式、缓存或共享核心适配 | `src/csm/arguments/_massdata/` 下对应模块（入口 `MassData.py`） |
+| MassData 引用格式、缓存、共享核心适配或 `bin/` 平台二进制 | `src/csm/arguments/_massdata/` 下对应模块（入口 `MassData.py`） |
 | 补充实测样本 | `tests/labview_*_samples.py` 与 `labview/specs/` |

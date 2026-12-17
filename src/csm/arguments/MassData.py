@@ -8,10 +8,10 @@
 `Start` 为缓冲区位置，范围 `[0, 缓存容量)`；`Size` 为字节数，不超过缓存容量；
 `DataType` 是可选的数据类型标签，共享核心不解释其内容。
 
-本模块优先通过 ctypes 加载共享核心动态库 `csm_massdata`（可用环境变量
-`CSM_MASSDATA_LIBRARY` 指定路径，否则按系统动态库搜索），使 LabVIEW、C、C# 与
-Python 访问同一份共享区域；未找到动态库时使用同语义的进程内环形缓冲区。进程内
-缓冲区默认 50 MB，最大 1 GiB，旧参数读取当前位置的数据，不检测覆盖。
+本模块按当前平台与 Python 位数通过 ctypes 加载随包分发的共享核心库 `csm_massdata`
+（Windows x86/x64、Linux x64/arm64），使 LabVIEW、C、C# 与 Python 访问同一份共享区域；
+没有对应二进制的平台使用同语义的进程内环形缓冲区。进程内缓冲区默认 50 MB，最大 1 GiB，
+旧参数读取当前位置的数据，不检测覆盖。
 
 函数与 LabVIEW VI 的对应关系：
 
