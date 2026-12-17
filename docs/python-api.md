@@ -15,6 +15,12 @@
 | `ErrorStr.convert_argument_to_error` | `CSM - Convert Argument to Error.vi` |
 | `HexStr.convert_data_to_hexstr` | `CSM - Convert Data to HexStr.vi` |
 | `HexStr.convert_hexstr_to_data` | `CSM - Convert HexStr to Data.vi` |
+| `MassData.convert_massdata_to_argument` | `CSM - Convert MassData to Argument.vim` |
+| `MassData.convert_massdata_to_argument_with_datatype` | `CSM - Convert MassData to Argument With DataType.vim` |
+| `MassData.convert_argument_to_massdata` | `CSM - Convert Argument to MassData.vim` |
+| `MassData.massdata_data_type_string` | `CSM - MassData Data Type String.vi` |
+| `MassData.config_massdata_parameter_cache_size` | `CSM - Config MassData Parameter Cache Size.vi` |
+| `MassData.massdata_parameter_status` | `CSM - MassData Parameter Status.vi` |
 | `protocol.argument_type` | `CSM - Argument Type.vi` |
 | `api_string.convert_data_to_api_string_arguments` | `Data To API String Arguments.vi` |
 | `api_string.convert_api_string_arguments_to_data` | `Convert API String Arguments to Data(variant).vi` |
@@ -74,7 +80,7 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 | 名称 | 说明 |
 | --- | --- |
-| `SAFESTR` / `ERRSTR` / `HEXSTR` | 类型标记常量 |
+| `SAFESTR` / `ERRSTR` / `HEXSTR` / `MASSDATA` | 类型标记常量 |
 | `argument_type(arguments)` | 提取 `<...>` 中的类型标记，保留大小写 |
 
 ## 编解码方式
@@ -103,6 +109,34 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 | --- | --- |
 | `convert_data_to_hexstr(variant, lvtype=None, attributes=None)` | 编码为 `<HEXSTR>` 加十六进制串 |
 | `convert_hexstr_to_data(hex_string, with_type=False)` | 解码为 Python 值；`with_type` 为 True 时返回 `(值, 类型, 属性)` |
+
+### `csm.arguments.MassData`
+
+格式与解析规则见 `argument-encoding.md`。按当前平台与进程位数加载随包分发的 `csm_massdata`
+共享核心库使用共享区域；没有对应二进制的平台使用同语义的进程内环形缓冲区。
+
+| 平台 | 架构 / 位数 | 随包文件 |
+| --- | --- | --- |
+| Windows | x86（32 位进程） | `bin/win32/csm_massdata.x86.dll` |
+| Windows | x64（64 位进程） | `bin/win64/csm_massdata.x64.dll` |
+| Linux | x86_64 / amd64 | `bin/linux64/libcsm_massdata.x64.so` |
+| Linux | arm64 / aarch64 | `bin/linux-arm64/libcsm_massdata.arm64.so` |
+
+| 名称 | 说明 |
+| --- | --- |
+| `DEFAULT_CACHE_SIZE` | 默认缓存容量 `50000000` 字节 |
+| `MAX_CACHE_SIZE` | 缓存容量上限 `1073741824` 字节 |
+| `MAX_ARGUMENT_LEN` | 参数字符串缓冲区上限 `256` 字节（含结尾 NUL） |
+| `MAX_DATATYPE_LEN` | 数据类型标签的兼容参考长度 `128`；共享核心不据此截断或拒绝 |
+| `MassDataOperation` | 读写操作状态 `(start, size, total)` |
+| `convert_massdata_to_argument(data)` | 写入原始字节并返回 `<MassData>Start:<N>;Size:<N>` |
+| `convert_massdata_to_argument_with_datatype(data, data_type)` | 写入原始字节并返回带 `;DataType:<T>` 的参数 |
+| `convert_argument_to_massdata(argument)` | 按引用读取原始字节；空参数返回 `b""`，不检测覆盖 |
+| `massdata_data_type_string(argument)` | 提取第一个 `DataType:` 之后、下一个 `;` 之前的文本 |
+| `config_massdata_parameter_cache_size(size, reset=False)` | 配置缓存容量；`reset` 为 True 时重建数据区并归零写游标与状态 |
+| `massdata_parameter_status()` | 返回 `(active_read, active_write, cache_size)` |
+
+`data_type` 形参是 Python 侧补充：VI 的输入 `Data` 自带类型，Python 侧以字符串传入标签。
 
 ### `csm.arguments.api_string`
 
@@ -197,6 +231,9 @@ Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原�
 - **时间戳**：RFC3339 的时区偏移超出 `±23:59` 或加上偏移后超出 `datetime` 表示范围时拒绝。
 - **variant blob**：读取范围、长度、计数、记录引用顺序、链接出的类型深度、blob 头部不变量
   （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验，详见 `variant-binary-format.md`。
+- **MassData**：引用前缀与字段区分大小写，`Start` / `Size` 为 u64 且落在当前缓存容量范围内；
+  数据类型必须是不含 NUL 的可编码字符串；数据长度不超过缓存容量；生成的参数（UTF-8 含结尾
+  NUL）不超过 256 字节，超长时拒绝且不写入。
 
 `tests/test_robustness.py` 覆盖这些约束：任意类型码配上不合适的值，以及真实样本被截断、翻转或
 随机化后，都只允许正常返回或抛 `ArgumentFormatError`。声明了极大元素个数的数据区在分配前被拒绝。

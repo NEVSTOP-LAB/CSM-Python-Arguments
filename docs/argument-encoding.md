@@ -83,6 +83,36 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 
 二进制结构见 `variant-binary-format.md`。
 
+### MassData（共享缓冲区引用）
+
+`CSM - Convert MassData to Argument.vim` / `CSM - Convert MassData to Argument With DataType.vim` /
+`CSM - Convert Argument to MassData.vim` / `CSM - MassData Data Type String.vi`。
+
+MassData 参数只保存数据在环形缓冲区中的位置、长度与可选类型标签，载荷是原始字节：
+
+```text
+<MassData>Start:<N>;Size:<N>[;DataType:<T>]
+```
+
+- `Start` 是环形缓冲区位置，范围 `[0, 缓存容量)`，十进制无符号 64 位整数。
+- `Size` 是数据字节数，不超过缓存容量，十进制无符号 64 位整数。
+- `DataType` 是可选标签，共享核心不解释内容；`DataType` 标签本身不按
+  `MAX_DATATYPE_LEN` 截断或拒绝。
+- 前缀与字段名区分大小写；`Size` 数字之后的内容不参与解析。空参数还原为空字节。
+  缺少字段、前缀不符、数字不是无符号十进制或超出 u64 都拒绝。
+- 编码把数据写入缓冲区并返回当前位置；参数总长按 UTF-8 计（含结尾 NUL）不超过 256 字节，
+  超长时拒绝且不写入。DataType 必须是不含 NUL 的可编码字符串，允许 `;`、`<`、`>`。
+- `massdata_data_type_string` 返回第一个 `DataType:` 之后、下一个 `;` 之前的文本；找不到
+  `DataType:` 时返回空串，不校验参数是否完整。
+- 缓存容量范围 `1 .. 1073741824` 字节，默认 `50000000` 字节。`reset` 为 False 且容量与当前
+  值相同时不切换数据区；容量不同时重建数据区并从旧写游标之后继续；`reset` 为 True 时重建
+  数据区并把写游标与最近读写状态归零。旧参数读取当前位置的数据，不检测覆盖。
+
+> [!NOTE]
+> Python 侧按当前平台与进程位数加载随包分发的 `csm_massdata` 共享核心库（Windows x86/x64、
+> Linux x64/arm64），读写与 LabVIEW / C / C# 共享的区域；没有对应二进制的平台使用同语义的
+> 进程内环形缓冲区。
+
 ## CSM API String 文本格式
 
 无类型标记前缀，纯文本。支持类型与其文本形式：

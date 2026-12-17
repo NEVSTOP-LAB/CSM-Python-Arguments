@@ -23,7 +23,7 @@ python -m pytest
 
 | 文件 | 内容 |
 | --- | --- |
-| `tests/test_safestr.py`、`test_errorstr.py`、`test_hexstr.py`、`test_api_string.py` | 按**编码方案**分组的回归测试，每个文件里再按数据类型参数化 |
+| `tests/test_safestr.py`、`test_errorstr.py`、`test_hexstr.py`、`test_massdata.py`、`test_api_string.py` | 按**编码方案**分组的回归测试，每个文件里再按数据类型参数化 |
 | `tests/labview_*_samples.py` | 按编码方案成套的 LabVIEW 实测基线，改动前先确认基线本身是否需要更新 |
 | `tests/test_robustness.py`、`test_variant_codec.py`、`test_variant_bounds.py`、`test_type_coverage.py`、`test_enum_matching.py`、`test_review_*.py` | 专项测试：输入校验与解析边界、variant 字节级样本、类型覆盖清单、枚举匹配、评审项回归 |
 | `tests/labview_type_cases.py`、`labview_api_string_cases.py` | 用例表：前者是 HEXSTR 与 API String 共用的类型矩阵，后者是 API String 的文本形式 |
@@ -85,4 +85,5 @@ python labview/interop/spec/gen_interop_vies.py labview/interop/probes [<python-
 | 新增编码类型标记 | `src/csm/arguments/protocol.py` 与同目录新增模块 |
 | 新增 variant 二进制格式规则 | `src/csm/arguments/_lv_variant/` 下对应模块（入口 `lv_variant.py`） |
 | 新增 API String 文本规则 | `src/csm/arguments/_api_string/` 下对应模块（入口 `api_string.py`） |
+| MassData 引用格式、缓存、共享核心适配或 `bin/` 平台二进制 | `src/csm/arguments/_massdata/` 下对应模块（入口 `MassData.py`） |
 | 补充实测样本 | `tests/labview_*_samples.py` 与 `labview/specs/` |
