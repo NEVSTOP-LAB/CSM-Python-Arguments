@@ -50,6 +50,7 @@ python -m pytest        # 1848 passed, 7 skipped
 ## 测试环境
 
 - CI 跑 3.8 – 3.13（`ci.yml` 的矩阵）与一次分发包构建校验。
+- CI 与发布工作流固定 `ubuntu-24.04`：`ubuntu-latest` 已滚到 26.04，`actions/setup-python` 没有 Python 3.8/3.9 的 Ubuntu 26.04 构建。
 - `conftest.py` 把会话时区固定为 `CST-8`。带格式串的时间文本按本机时区解释，而实测样本在 UTC+8 录制：
   不固定时区，`test_documented_formats_match_labview[ts_02]` 在 UTC runner 上必红、在 UTC+8 上必绿。
 - 时区名写 POSIX 形式的 `CST-8`：Windows 的 CRT 认不出 `Asia/Shanghai` 这类时区名（实测把它算成 +1 时）。
