@@ -17,6 +17,7 @@
 - MassData 引用格式与存储适配放在私有包 `_massdata/`：
   - 按职责分模块：`reference`、`store`、`native`、`backend`
   - 随包二进制放在 `_massdata/bin/<平台>/`，`native` 只按当前平台与进程位数加载包内对应文件；无匹配二进制时使用同语义的进程内环形缓冲区
+  - 上游 `main` 分支的二进制由 `.github/workflows/update-massdata-binaries.yml` 监控，变化时更新四个平台文件并把 `pyproject.toml` 的 patch 版本加一提 PR；上游缺少文件时告警并跳过
 - 命名空间名不与形参名重复：VI 端子 `Variant` 对应的形参名为 `variant`，方案命名空间因此叫 `lv_variant`。
 
 ### LabVIEW 侧的类型与值对象

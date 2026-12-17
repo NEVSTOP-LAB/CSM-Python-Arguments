@@ -59,3 +59,5 @@ python -m pytest        # 1848 passed, 7 skipped
 - MassData 的随包二进制取自上游 `Dev_2026Q4`：Windows x86/x64 与 Linux x64/arm64；当前平台会加载
   `_massdata/bin/` 中对应文件，`tests/test_massdata.py` 在 Windows x64 用包内 `csm_massdata.x64.dll`
   全绿；尚未单独用 LabVIEW 探针实测。
+- `.github/workflows/update-massdata-binaries.yml` 每日检查上游 `main` 的四个二进制；变化时更新
+  `_massdata/bin/`、把 `pyproject.toml` 的 patch 版本加一并自动提 PR；上游 `main` 缺少任一文件时告警并跳过。
