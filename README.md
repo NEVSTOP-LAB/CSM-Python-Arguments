@@ -13,7 +13,7 @@ LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM �
 | `SAFESTR` | 安全字符串：把 CSM 关键字转义为 `%Hex`，避免破坏消息解析 |
 | `ERRSTR` | LabVIEW 错误簇：`<ErrStr>[Error: code] description` |
 | `HEXSTR` | 任意数据：variant 内存映像的十六进制串 |
-| `MassData` | 共享缓冲区引用：`<MassData>Start:<N>;Size:<N>[;DataType:<T>]`，载荷为原始字节 |
+| `MassData` | 共享缓冲区引用：`<MassData>Start:<N>;Size:<N>[;DataType:<T>]`，载荷为 LabVIEW 扁平化数据字节 |
 | CSM API String | 无标记的纯文本参数：全部基本类型、数组、簇与波形 |
 
 数据类型覆盖：String、Path、Tag、Refnum、Boolean、Integer（I8…U64）、Float（SGL/DBL）、
@@ -29,7 +29,9 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 枚举（`0x18`）。实测证据见 `labview/README.md`。
 
 > [!NOTE]
-> `MassData` 的载荷是原始字节，`DataType` 只是可选类型标签。本包按当前平台与进程位数加载随包
+> `MassData` 的载荷是 LabVIEW 扁平化后的数据字节，`DataType` 只是可选类型标签，共享核心不解释
+> 载荷内容。一维数组以 4 字节大端 U32 元素数（array Size）开头，后接大端元素；例如 `1D DBL`
+> 的 `[1.5, -2.5]` 为 `00 00 00 02` + 两个大端 DBL。本包按当前平台与进程位数加载随包
 > 分发的 `csm_massdata` 共享核心库（Windows x86/x64、Linux x64/arm64），与 LabVIEW / C / C#
 > 读写共享区域；没有对应二进制或共享核心加载失败时使用同语义的进程内环形缓冲区（默认 50 MB，
 > 最大 1 GiB），加载失败会发出 `RuntimeWarning`。
@@ -180,13 +182,17 @@ api_string.convert_api_string_arguments_to_data(
 MassData（共享缓冲区引用参数）：
 
 ```python
+import struct
+
 from csm.arguments import MassData
 
 MassData.config_massdata_parameter_cache_size(1024 * 1024, reset=True)
-argument = MassData.convert_massdata_to_argument_with_datatype(b"\x01\x02\x03\x04", "1D U8")
-# '<MassData>Start:0;Size:4;DataType:1D U8'
-MassData.convert_argument_to_massdata(argument)      # b'\x01\x02\x03\x04'
-MassData.massdata_data_type_string(argument)         # '1D U8'
+# LabVIEW 扁平化 1D DBL：大端 U32 元素数（array Size） + 大端 DBL 元素
+payload = struct.pack(">I4d", 4, 1.5, -2.5, 3.5, -4.5)
+argument = MassData.convert_massdata_to_argument_with_datatype(payload, "1D DBL")
+# '<MassData>Start:0;Size:36;DataType:1D DBL'
+MassData.convert_argument_to_massdata(argument)      # payload（36 字节）
+MassData.massdata_data_type_string(argument)         # '1D DBL'
 ```
 
 ## 与 CSM 编解码 API 的对应
