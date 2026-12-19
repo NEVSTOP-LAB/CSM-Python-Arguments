@@ -64,5 +64,5 @@ python -m pytest        # 1858 passed, 7 skipped
   manylinux2014 容器里加载随包 `.so`。
 - 共享核心加载失败时 `backend._select_store` 默认回退 `LocalStore` 并发 `RuntimeWarning`；
   `CSM_MASSDATA_BACKEND` 取 `auto`（默认）/ `native`（失败抛错）/ `local`（强制进程内）。
-- `.github/workflows/update-massdata-binaries.yml` 每日检查上游 `Dev_2026Q4` 的四个二进制；变化时更新
+- `.github/workflows/update-massdata-binaries.yml` 每日检查上游 `main` 的四个二进制；变化时更新
   `_massdata/bin/`、把 `pyproject.toml` 的 patch 版本加一并自动提 PR；上游缺少任一文件时告警并跳过。
