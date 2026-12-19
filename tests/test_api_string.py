@@ -430,3 +430,28 @@ def test_entry_module_is_a_file_and_exposes_the_documented_paths():
     for name in ("array", "boolean", "cluster", "complex", "convert", "enum",
                  "floating", "integer", "string", "timestamp", "waveform"):
         assert inspect.ismodule(getattr(api_string, name))
+
+
+def test_complex_encode_matches_labview_format_and_csg_narrowing():
+    """复数编码与 LabVIEW 一致：虚部符号前带空格，CSG 的实部与虚部各自收窄到单精度。"""
+    assert api_string.convert_data_to_api_string_arguments(
+        complex(0.1, 0.3333333333333333), lv_variant.CSG) == "100.000001m +333.333343mi"
+    assert api_string.convert_data_to_api_string_arguments(
+        complex(1.5, -2.5), lv_variant.CSG) == "1.5 -2.5i"
+    assert api_string.convert_data_to_api_string_arguments(
+        complex(0.1, 0.3333333333333333), lv_variant.CDB) == "100m +333.333333mi"
+    assert api_string.convert_data_to_api_string_arguments(
+        complex(1.5, -2.5), lv_variant.CDB) == "1.5 -2.5i"
+
+
+def test_complex_decode_accepts_spaced_and_compact_text():
+    """复数解码同时接受 LabVIEW 的带空格格式与无空格写法；CSG 解码收窄到单精度。"""
+    assert api_string.convert_api_string_arguments_to_data(
+        "1.5 -2.5i", lv_variant.CDB) == complex(1.5, -2.5)
+    assert api_string.convert_api_string_arguments_to_data(
+        "1.5-2.5i", lv_variant.CDB) == complex(1.5, -2.5)
+    assert api_string.convert_api_string_arguments_to_data(
+        "100.000001m +333.333343mi", lv_variant.CDB) == complex(0.100000001, 0.333333343)
+    assert api_string.convert_api_string_arguments_to_data(
+        "0.1 +0.3333333333333333i", lv_variant.CSG) == complex(
+            0.10000000149011612, 0.3333333432674408)

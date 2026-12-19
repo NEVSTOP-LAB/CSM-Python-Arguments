@@ -6,8 +6,8 @@ SAFESTR 与 ERRSTR 的输入清单在各自主规格 `labview/specs/safestr_*.js
 
 `lv_type` / `lv_value` 是 AIXML 里 `Constant` 的写法，供
 `labview/gen_roundtrip_specs.py` 生成 LabVIEW 产出样本的规格；为 None 表示
-AIXML 常量表达不了该类型（复数没有类型语法、Picture / Refnum / 变体 / 空变体
-没有常量语法），只能在「Python 产 → LabVIEW 解」方向覆盖。
+AIXML 常量表达不了该类型（复数的 `Constant` 无法写出虚部、Picture / Refnum / 变体 /
+空变体没有常量语法），只能在「Python 产 → LabVIEW 解」方向覆盖。
 
 `key` 是两个方向、两处规格与实测基线的对齐键。
 """

@@ -85,8 +85,19 @@ def emit(vi_name, cases, description):
         inputs = []
         for index, item in enumerate(case.get("constants", ())):
             net = "%s.in%d" % (key, index)
-            out.constant(net, item.get("type", "string"), item.get("value", ""),
-                         item.get("label", ""), item.get("literal", False))
+            if "imag" in item:
+                real_net = "%s.re%d" % (key, index)
+                imag_net = "%s.im%d" % (key, index)
+                complex_net = "%s.complex%d" % (key, index)
+                out.constant(real_net, item.get("type", "double"), item.get("value", "0"))
+                out.constant(imag_net, item.get("type", "double"), item["imag"])
+                out.node("Re/Im To Complex",
+                         "x:%s,y:%s" % (real_net, imag_net),
+                         "x + iy:%s" % complex_net)
+                net = complex_net
+            else:
+                out.constant(net, item.get("type", "string"), item.get("value", ""),
+                             item.get("label", ""), item.get("literal", False))
             if item.get("toVariant"):
                 variant = "%s.var%d" % (key, index)
                 out.node("To Variant", "anything:%s" % net, "Variant:%s" % variant)

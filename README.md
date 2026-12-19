@@ -50,7 +50,7 @@ LabVIEW 类型与 Python 表示的对应关系。同一份对应关系在 API St
 | `I8` / `I16` / `I32` / `I64` | `int` | `-128` | `-128` |
 | `U8` / `U16` / `U32` / `U64` | `int` | `255` | `255` |
 | `SGL` / `DBL` | `float` | `1.5` | `1.5` |
-| `CSG` / `CDB` | `complex` | `1.5-2.5j` | `1.5-2.5i` |
+| `CSG` / `CDB` | `complex` | `1.5-2.5j` | `1.5 -2.5i` |
 | `String` | `str` | `'a,b;c'` | `a%2Cb%3Bc` |
 | `Path` | `str` | `'C:\temp\a.txt'` | `C:\temp\a.txt` |
 | `Pict` | `str` | `'AB'` | `AB` |
