@@ -39,6 +39,7 @@ Attribute := u32 name_length | name_bytes | FlattenedVariant
 | `19`–`1E` | 带物理单位的 SGL / DBL / EXT / CSG / CDB / CXT（未实现，编码解码都拒绝） | — |
 | `21` | Boolean | 1 |
 | `30` / `32` / `33` | String / Path / Pict | 变长 |
+| `37` | DAQ（公开资料与 openG 枚举，本机未实测；未实现，编码解码都拒绝） | — |
 | `40` | Array | 变长 |
 | `50` | Cluster | 变长 |
 | `53` | Variant（嵌套 blob） | 变长 |
@@ -83,7 +84,7 @@ TD :=
 
 | 子类型 | 含义 | 内层簇 TD |
 | --- | --- | --- |
-| `0x0003` | Waveform | `{t0, dt, Y, error, attributes}` |
+| `0x0003` | Waveform | `{t0: Timestamp, dt: DBL, Y: Array{DBL}, error: {status Boolean, code I32, source String}, attributes: Variant}`；实测独立 TD 134 字节 |
 | `0x0006` | Timestamp | 4 个无名 I32 |
 
 ## blob 记录
@@ -113,6 +114,9 @@ blob 记录与独立 TD 有两条差别：
 | Variant | 内层完整 blob |
 | Timestamp | 大端 `i64` 秒（1904-01-01T00:00:00Z 起算）+ 大端 `u64` 小数（单位 2^-64 秒） |
 | Waveform | `t0(16) + dt(8) + i32 元素个数 + Y 元素 + error(1+4+4+len) + attributes(内层 blob)` |
+
+波形（含波形数组的元素）的数据区含变长字段（`error.source` 与 `attributes`），只能按字段顺序解析，
+不能按固定长度步进到下一条。
 
 Path 的 `rest_size` 覆盖“段数 + 各段”，不含 `"PTH0"` 与自身。Windows 盘符作为第一个分量且不带冒号
 （`C:\temp\a.txt` → `["C", "temp", "a.txt"]`）。
