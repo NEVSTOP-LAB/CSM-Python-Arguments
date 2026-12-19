@@ -1,5 +1,6 @@
 # 持续集成：
 # - 分支/PR 推送：跑测试矩阵（3.8 – 3.13）
+# - 在 manylinux2014 容器中加载随包 Linux 共享核心，验证 glibc 2.17 基线
 # - 另有一份构建校验，确认分发包能构建、能通过 twine 元数据检查、装完能导入
 #
 # 发布相关的工作流见 publish.yml。
@@ -39,6 +40,24 @@ jobs:
 
       - name: Run tests
         run: python -m pytest
+
+  glibc-compat:
+    name: MassData shared core on glibc 2.17
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Load bundled Linux shared core in manylinux2014 container
+        run: |
+          docker run --rm -v "$PWD:/workspace" -w /workspace \
+            quay.io/pypa/manylinux2014_x86_64 \
+            bash -c '
+              set -euo pipefail
+              PY=$(ls -d /opt/python/cp3*-cp3*/bin/python | sort -V | tail -n 1)
+              "$PY" -m pip install -q "pytest<9"
+              "$PY" -m pytest tests/test_massdata.py
+            '
 
   build:
     name: Build distribution

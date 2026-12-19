@@ -31,7 +31,12 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 > [!NOTE]
 > `MassData` 的载荷是原始字节，`DataType` 只是可选类型标签。本包按当前平台与进程位数加载随包
 > 分发的 `csm_massdata` 共享核心库（Windows x86/x64、Linux x64/arm64），与 LabVIEW / C / C#
-> 读写共享区域；没有对应二进制的平台使用同语义的进程内环形缓冲区，默认 50 MB，最大 1 GiB。
+> 读写共享区域；没有对应二进制或共享核心加载失败时使用同语义的进程内环形缓冲区（默认 50 MB，
+> 最大 1 GiB），加载失败会发出 `RuntimeWarning`。
+>
+> - Linux 共享核心在 manylinux2014 容器构建，最低要求 glibc 2.17（覆盖 RHEL 7+、Debian 8+、Ubuntu 13.10+、AlibabaCloud 3 等）。
+> - Windows 共享核心静态链接 C 运行时，不依赖 VC++ 可再发行组件，只导入 `KERNEL32.dll`。
+> - 环境变量 `CSM_MASSDATA_BACKEND` 选择后端：`auto`（默认，加载失败回退并告警）、`native`（必须使用共享核心，加载失败抛 `ArgumentFormatError`）、`local`（直接使用进程内环形缓冲区）。进程内环形缓冲区不具备跨进程共享能力。
 
 ## 数据类型对应
 

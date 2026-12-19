@@ -1,4 +1,4 @@
-# 监控上游 main 分支的 MassData 共享核心二进制：
+# 监控上游 Dev_2026Q4 分支的 MassData 共享核心二进制：
 # - 每日检查四个平台的二进制是否变化，与当前文件逐字节比较，一致时跳过；
 # - 有变化时更新随包二进制与 pyproject.toml 的版本号（patch +1），运行测试；
 # - 在固定分支上提交并创建/更新 PR；GITHUB_TOKEN 推送不会触发其他工作流，因此主动 dispatch CI。
@@ -21,7 +21,7 @@ permissions:
 
 env:
   UPSTREAM_REPO: NEVSTOP-LAB/CSM-MassData-Parameter-Support
-  UPSTREAM_REF: main
+  UPSTREAM_REF: Dev_2026Q4
   UPDATE_BRANCH: chore/update-massdata-binaries
 
 jobs:

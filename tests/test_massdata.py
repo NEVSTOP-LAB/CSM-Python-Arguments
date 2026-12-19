@@ -2,6 +2,7 @@
 
 import os
 import random
+import re
 import struct
 import threading
 
@@ -25,6 +26,15 @@ def restore_default_cache():
     """本模块结束后恢复默认缓存容量，避免影响同进程中的其他测试。"""
     yield
     MassData.config_massdata_parameter_cache_size(MassData.DEFAULT_CACHE_SIZE, reset=True)
+
+
+@pytest.fixture
+def fresh_backend(monkeypatch):
+    """临时重置后端缓存，用例结束后恢复原先选择的后端。"""
+    original = massdata_backend._store
+    monkeypatch.setattr(massdata_backend, "_store", None)
+    yield
+    monkeypatch.setattr(massdata_backend, "_store", original)
 
 
 def test_marker_and_argument_type():
@@ -378,6 +388,47 @@ def test_bundled_binaries_are_present(relative, magic):
         assert handle.read(len(magic)) == magic
 
 
+def _glibc_version_tuples(data):
+    """提取二进制里出现的 GLIBC_<x>.<y> 符号版本。"""
+    versions = set()
+    for match in re.finditer(rb"GLIBC_(\d+)\.(\d+)", data):
+        versions.add((int(match.group(1)), int(match.group(2))))
+    return versions
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        ("linux64", "libcsm_massdata.x64.so"),
+        ("linux-arm64", "libcsm_massdata.arm64.so"),
+    ],
+)
+def test_bundled_linux_binaries_require_at_most_glibc_2_17(relative):
+    """随包 Linux 共享库引用的 GLIBC 符号版本不超过 2.17 基线。"""
+    path = os.path.join(massdata_native._BIN_DIR, *relative)
+    with open(path, "rb") as handle:
+        versions = _glibc_version_tuples(handle.read())
+    assert versions
+    highest = max(versions)
+    assert highest <= (2, 17), "%s 要求 GLIBC_%d.%d" % (path, highest[0], highest[1])
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        ("win32", "csm_massdata.x86.dll"),
+        ("win64", "csm_massdata.x64.dll"),
+    ],
+)
+def test_bundled_windows_binaries_have_no_runtime_dependencies(relative):
+    """随包 Windows 共享核心静态链接 C 运行时，不依赖 VC++ / UCRT DLL。"""
+    path = os.path.join(massdata_native._BIN_DIR, *relative)
+    with open(path, "rb") as handle:
+        data = handle.read().lower()
+    assert b"vcruntime" not in data
+    assert b"api-ms-win-crt" not in data
+
+
 def test_loads_bundled_library_on_supported_platform():
     """当前受支持平台加载包内二进制，不依赖环境变量。"""
     if massdata_native.library_path() is None:
@@ -393,3 +444,67 @@ def test_environment_override_is_ignored(monkeypatch):
     if massdata_native.library_path() is None:
         pytest.skip("当前平台没有随包二进制")
     assert isinstance(massdata_native.load_store(), massdata_native.NativeStore)
+
+
+def test_backend_local_mode_uses_local_store(monkeypatch, fresh_backend):
+    """`CSM_MASSDATA_BACKEND=local` 时不加载共享核心，直接使用进程内环形缓冲区。"""
+    monkeypatch.setenv("CSM_MASSDATA_BACKEND", "local")
+    store = massdata_backend.get_store()
+    assert isinstance(store, massdata_backend.LocalStore)
+    store.config(4096, True)
+    argument = MassData.convert_massdata_to_argument(b"abc")
+    assert MassData.convert_argument_to_massdata(argument) == b"abc"
+
+
+def test_backend_auto_mode_without_bundled_binary_uses_local(monkeypatch, fresh_backend):
+    """默认 `auto` 模式在没有对应随包二进制时使用进程内环形缓冲区。"""
+    monkeypatch.delenv("CSM_MASSDATA_BACKEND", raising=False)
+    monkeypatch.setattr(massdata_native, "library_path", lambda: None)
+    assert isinstance(massdata_backend.get_store(), massdata_backend.LocalStore)
+
+
+def test_backend_falls_back_when_shared_core_cannot_be_opened(monkeypatch, fresh_backend):
+    """共享核心动态库加载失败时默认回退到进程内环形缓冲区并告警。"""
+    if massdata_native.library_path() is None:
+        pytest.skip("当前平台没有随包二进制")
+
+    def fail_load(path):
+        raise OSError("libc.so.6: version `GLIBC_2.38' not found")
+
+    monkeypatch.delenv("CSM_MASSDATA_BACKEND", raising=False)
+    monkeypatch.setattr(massdata_native.ctypes, "CDLL", fail_load)
+    with pytest.warns(RuntimeWarning, match="回退到进程内环形缓冲区"):
+        store = massdata_backend.get_store()
+    assert isinstance(store, massdata_backend.LocalStore)
+    store.config(4096, True)
+    argument = MassData.convert_massdata_to_argument(b"abc")
+    assert MassData.convert_argument_to_massdata(argument) == b"abc"
+
+
+def test_backend_native_mode_raises_when_shared_core_cannot_be_opened(monkeypatch, fresh_backend):
+    """`CSM_MASSDATA_BACKEND=native` 时共享核心加载失败直接报错，不回退。"""
+    if massdata_native.library_path() is None:
+        pytest.skip("当前平台没有随包二进制")
+
+    def fail_load(path):
+        raise OSError("libc.so.6: version `GLIBC_2.38' not found")
+
+    monkeypatch.setenv("CSM_MASSDATA_BACKEND", "native")
+    monkeypatch.setattr(massdata_native.ctypes, "CDLL", fail_load)
+    with pytest.raises(ArgumentFormatError, match="无法加载随包的 MassData 共享核心库"):
+        massdata_backend.get_store()
+
+
+def test_backend_native_mode_raises_without_bundled_binary(monkeypatch, fresh_backend):
+    """`CSM_MASSDATA_BACKEND=native` 时没有对应随包二进制也报错。"""
+    monkeypatch.setenv("CSM_MASSDATA_BACKEND", "native")
+    monkeypatch.setattr(massdata_native, "library_path", lambda: None)
+    with pytest.raises(ArgumentFormatError, match="没有随包的 MassData 共享核心二进制"):
+        massdata_backend.get_store()
+
+
+def test_backend_rejects_unknown_mode(monkeypatch, fresh_backend):
+    """`CSM_MASSDATA_BACKEND` 取值不在 auto / native / local 时拒绝。"""
+    monkeypatch.setenv("CSM_MASSDATA_BACKEND", "bogus")
+    with pytest.raises(ArgumentFormatError, match="CSM_MASSDATA_BACKEND"):
+        massdata_backend.get_store()

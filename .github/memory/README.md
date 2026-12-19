@@ -44,7 +44,7 @@
 ## 提交前
 
 ```bash
-python -m pytest        # 1848 passed, 7 skipped
+python -m pytest        # 1858 passed, 7 skipped
 ```
 
 ## 测试环境
@@ -59,5 +59,10 @@ python -m pytest        # 1848 passed, 7 skipped
 - MassData 的随包二进制取自上游 `Dev_2026Q4`：Windows x86/x64 与 Linux x64/arm64；当前平台会加载
   `_massdata/bin/` 中对应文件，`tests/test_massdata.py` 在 Windows x64 用包内 `csm_massdata.x64.dll`
   全绿；尚未单独用 LabVIEW 探针实测。
-- `.github/workflows/update-massdata-binaries.yml` 每日检查上游 `main` 的四个二进制；变化时更新
-  `_massdata/bin/`、把 `pyproject.toml` 的 patch 版本加一并自动提 PR；上游 `main` 缺少任一文件时告警并跳过。
+- 随包 Linux 共享库在 manylinux2014 容器构建，GLIBC 基线 2.17；Windows DLL 静态链接 C 运行时，
+  只导入 `KERNEL32.dll`。`tests/test_massdata.py` 有对应回归断言，CI 的 `glibc-compat` job 在
+  manylinux2014 容器里加载随包 `.so`。
+- 共享核心加载失败时 `backend._select_store` 默认回退 `LocalStore` 并发 `RuntimeWarning`；
+  `CSM_MASSDATA_BACKEND` 取 `auto`（默认）/ `native`（失败抛错）/ `local`（强制进程内）。
+- `.github/workflows/update-massdata-binaries.yml` 每日检查上游 `Dev_2026Q4` 的四个二进制；变化时更新
+  `_massdata/bin/`、把 `pyproject.toml` 的 patch 版本加一并自动提 PR；上游缺少任一文件时告警并跳过。
