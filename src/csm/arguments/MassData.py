@@ -1,12 +1,13 @@
 """CSM MassData 引用参数（MassData）编解码。
 
-把原始字节写入环形缓冲区，返回只含位置与长度的引用参数：
+把 LabVIEW 扁平化后的数据字节写入环形缓冲区，返回只含位置与长度的引用参数：
 
 - 不带数据类型：`<MassData>Start:<N>;Size:<N>`
 - 带数据类型：`<MassData>Start:<N>;Size:<N>;DataType:<T>`
 
 `Start` 为缓冲区位置，范围 `[0, 缓存容量)`；`Size` 为字节数，不超过缓存容量；
-`DataType` 是可选的数据类型标签，共享核心不解释其内容。
+`DataType` 是可选的数据类型标签，共享核心不解释其内容。一维数组的扁平化格式以
+4 字节大端 U32 元素数（array Size）开头，后接大端元素。
 
 本模块按当前平台与 Python 位数通过 ctypes 加载随包分发的共享核心库 `csm_massdata`
 （Windows x86/x64、Linux x64/arm64），使 LabVIEW、C、C# 与 Python 访问同一份共享区域；
@@ -88,14 +89,15 @@ def _check_data_type(data_type):
 
 
 def convert_massdata_to_argument(data):
-    """把原始数据写入 MassData 缓冲区并返回不带 DataType 的引用参数。
+    """把 LabVIEW 扁平化后的数据字节写入 MassData 缓冲区并返回不带 DataType 的引用参数。
 
     对应 `CSM - Convert MassData to Argument.vim`。
 
     Parameters
     ----------
     data : bytes or bytearray or memoryview or None
-        待保存的原始字节，对应 VI 的 `Data` 端子；`None` 视作零长度数据。
+        待保存的扁平化字节，对应 VI 的 `Data` 端子（一维数组以 4 字节大端 U32 元素数
+        开头，后接大端元素）；`None` 视作零长度数据。
 
     Returns
     -------
@@ -112,14 +114,15 @@ def convert_massdata_to_argument(data):
 
 
 def convert_massdata_to_argument_with_datatype(data, data_type):
-    """把原始数据写入 MassData 缓冲区并返回带 DataType 的引用参数。
+    """把 LabVIEW 扁平化后的数据字节写入 MassData 缓冲区并返回带 DataType 的引用参数。
 
     对应 `CSM - Convert MassData to Argument With DataType.vim`。
 
     Parameters
     ----------
     data : bytes or bytearray or memoryview or None
-        待保存的原始字节，对应 VI 的 `Data` 端子；`None` 视作零长度数据。
+        待保存的扁平化字节，对应 VI 的 `Data` 端子（一维数组以 4 字节大端 U32 元素数
+        开头，后接大端元素）；`None` 视作零长度数据。
     data_type : str
         数据类型标签，例如 `"1D I32"`；原样写入 `DataType:` 字段。
 
@@ -139,7 +142,7 @@ def convert_massdata_to_argument_with_datatype(data, data_type):
 
 
 def convert_argument_to_massdata(argument):
-    """把 MassData 引用参数还原为原始字节。
+    """把 MassData 引用参数还原为 LabVIEW 扁平化后的数据字节。
 
     对应 `CSM - Convert Argument to MassData.vim`。
 
@@ -151,7 +154,8 @@ def convert_argument_to_massdata(argument):
     Returns
     -------
     bytes
-        引用位置处的字节。参数指向的数据被覆盖后读取当前位置的内容，不检测覆盖。
+        引用位置处的扁平化字节（一维数组以 4 字节大端 U32 元素数开头，后接大端元素）。
+        参数指向的数据被覆盖后读取当前位置的内容，不检测覆盖。
 
     Raises
     ------

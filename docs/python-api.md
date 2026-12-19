@@ -112,9 +112,10 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 ### `csm.arguments.MassData`
 
-格式与解析规则见 `argument-encoding.md`。按当前平台与进程位数加载随包分发的 `csm_massdata`
-共享核心库使用共享区域；没有对应二进制或共享核心加载失败时使用同语义的进程内环形缓冲区，
-加载失败发出 `RuntimeWarning`。
+格式与解析规则见 `argument-encoding.md`。`data` 是 LabVIEW 扁平化的数据字节：一维数组以
+4 字节大端 U32 元素数（array Size）开头，后接大端元素；`DataType` 只是可选标签。
+按当前平台与进程位数加载随包分发的 `csm_massdata` 共享核心库使用共享区域；没有对应二进制或
+共享核心加载失败时使用同语义的进程内环形缓冲区，加载失败发出 `RuntimeWarning`。
 
 | 平台 | 架构 / 位数 | 随包文件 | 最低环境 |
 | --- | --- | --- | --- |
@@ -140,9 +141,9 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 | `MAX_ARGUMENT_LEN` | 参数字符串缓冲区上限 `256` 字节（含结尾 NUL） |
 | `MAX_DATATYPE_LEN` | 数据类型标签的兼容参考长度 `128`；共享核心不据此截断或拒绝 |
 | `MassDataOperation` | 读写操作状态 `(start, size, total)` |
-| `convert_massdata_to_argument(data)` | 写入原始字节并返回 `<MassData>Start:<N>;Size:<N>` |
-| `convert_massdata_to_argument_with_datatype(data, data_type)` | 写入原始字节并返回带 `;DataType:<T>` 的参数 |
-| `convert_argument_to_massdata(argument)` | 按引用读取原始字节；空参数返回 `b""`，不检测覆盖 |
+| `convert_massdata_to_argument(data)` | 写入 LabVIEW 扁平化字节并返回 `<MassData>Start:<N>;Size:<N>` |
+| `convert_massdata_to_argument_with_datatype(data, data_type)` | 写入 LabVIEW 扁平化字节并返回带 `;DataType:<T>` 的参数 |
+| `convert_argument_to_massdata(argument)` | 按引用读取扁平化字节；空参数返回 `b""`，不检测覆盖 |
 | `massdata_data_type_string(argument)` | 提取第一个 `DataType:` 之后、下一个 `;` 之前的文本 |
 | `config_massdata_parameter_cache_size(size, reset=False)` | 配置缓存容量；`reset` 为 True 时重建数据区并归零写游标与状态 |
 | `massdata_parameter_status()` | 返回 `(active_read, active_write, cache_size)` |

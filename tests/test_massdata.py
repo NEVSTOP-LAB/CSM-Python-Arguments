@@ -63,8 +63,10 @@ def test_round_trip_without_datatype():
 
 
 def test_round_trip_with_datatype():
-    """带 DataType 的引用保留类型标签并可往返原始字节。"""
-    payload = struct.pack("<4d", 1.5, -2.5, 3.5, -4.5)
+    """带 DataType 的引用保留类型标签并可往返 LabVIEW 扁平化数组字节。"""
+    # LabVIEW 扁平化 1D DBL：大端 U32 元素数（array Size） + 大端 DBL 元素
+    payload = struct.pack(">I4d", 4, 1.5, -2.5, 3.5, -4.5)
+    assert payload[:4] == struct.pack(">I", 4)
     argument = MassData.convert_massdata_to_argument_with_datatype(payload, "1D DBL")
     assert argument.startswith("<MassData>Start:")
     assert argument.endswith(";DataType:1D DBL")

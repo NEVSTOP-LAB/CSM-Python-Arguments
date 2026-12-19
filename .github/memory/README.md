@@ -44,7 +44,7 @@
 ## 提交前
 
 ```bash
-python -m pytest        # 1859 passed, 7 skipped
+python -m pytest        # 1861 passed, 7 skipped
 ```
 
 ## 测试环境
@@ -64,5 +64,7 @@ python -m pytest        # 1859 passed, 7 skipped
   manylinux2014 容器里加载随包 `.so`。
 - 共享核心加载失败时 `backend._select_store` 默认回退 `LocalStore` 并发 `RuntimeWarning`；
   `CSM_MASSDATA_BACKEND` 取 `auto`（默认）/ `native`（失败抛错）/ `local`（强制进程内）。
+- MassData 载荷是 LabVIEW 扁平化字节：一维数组为 4 字节大端 U32 元素数（array Size）+ 大端元素
+  （`1D DBL` 为 `>I` + 若干 `>d`）；`DataType` 只是标签，示例与测试勿写成无前缀的裸数组字节。
 - `.github/workflows/update-massdata-binaries.yml` 每日检查上游 `main` 的四个二进制；变化时更新
   `_massdata/bin/`、把 `pyproject.toml` 的 patch 版本加一并自动提 PR；上游缺少任一文件时告警并跳过。

@@ -88,12 +88,14 @@ LabVIEW 错误簇是 `{status: Boolean, code: I32, source: String}`。`source` �
 `CSM - Convert MassData to Argument.vim` / `CSM - Convert MassData to Argument With DataType.vim` /
 `CSM - Convert Argument to MassData.vim` / `CSM - MassData Data Type String.vi`。
 
-MassData 参数只保存数据在环形缓冲区中的位置、长度与可选类型标签，载荷是原始字节：
+MassData 参数只保存数据在环形缓冲区中的位置、长度与可选类型标签，载荷是 LabVIEW 扁平化后的数据字节：
 
 ```text
 <MassData>Start:<N>;Size:<N>[;DataType:<T>]
 ```
 
+- 一维数组的扁平化格式以 4 字节大端 U32 元素数（array Size）开头，后接大端元素；例如 `1D DBL`
+  的 `[1.5, -2.5]` 为 `00 00 00 02` + `3F F8 00 00 00 00 00 00` + `C0 04 00 00 00 00 00 00`。
 - `Start` 是环形缓冲区位置，范围 `[0, 缓存容量)`，十进制无符号 64 位整数。
 - `Size` 是数据字节数，不超过缓存容量，十进制无符号 64 位整数。
 - `DataType` 是可选标签，共享核心不解释内容；`DataType` 标签本身不按
