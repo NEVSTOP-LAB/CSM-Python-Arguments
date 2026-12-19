@@ -10,8 +10,13 @@
 
 本模块按当前平台与 Python 位数通过 ctypes 加载随包分发的共享核心库 `csm_massdata`
 （Windows x86/x64、Linux x64/arm64），使 LabVIEW、C、C# 与 Python 访问同一份共享区域；
-没有对应二进制的平台使用同语义的进程内环形缓冲区。进程内缓冲区默认 50 MB，最大 1 GiB，
-旧参数读取当前位置的数据，不检测覆盖。
+没有对应二进制或共享核心加载失败时使用同语义的进程内环形缓冲区（加载失败发出
+`RuntimeWarning`）。进程内缓冲区默认 50 MB，最大 1 GiB，旧参数读取当前位置的数据，
+不检测覆盖。
+
+环境变量 `CSM_MASSDATA_BACKEND` 选择后端：`auto`（默认，加载失败回退并告警）、
+`native`（必须使用共享核心，失败抛 `ArgumentFormatError`）、`local`（直接使用进程内
+环形缓冲区）。
 
 函数与 LabVIEW VI 的对应关系：
 

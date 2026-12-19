@@ -113,14 +113,25 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 ### `csm.arguments.MassData`
 
 格式与解析规则见 `argument-encoding.md`。按当前平台与进程位数加载随包分发的 `csm_massdata`
-共享核心库使用共享区域；没有对应二进制的平台使用同语义的进程内环形缓冲区。
+共享核心库使用共享区域；没有对应二进制或共享核心加载失败时使用同语义的进程内环形缓冲区，
+加载失败发出 `RuntimeWarning`。
 
-| 平台 | 架构 / 位数 | 随包文件 |
-| --- | --- | --- |
-| Windows | x86（32 位进程） | `bin/win32/csm_massdata.x86.dll` |
-| Windows | x64（64 位进程） | `bin/win64/csm_massdata.x64.dll` |
-| Linux | x86_64 / amd64 | `bin/linux64/libcsm_massdata.x64.so` |
-| Linux | arm64 / aarch64 | `bin/linux-arm64/libcsm_massdata.arm64.so` |
+| 平台 | 架构 / 位数 | 随包文件 | 最低环境 |
+| --- | --- | --- | --- |
+| Windows | x86（32 位进程） | `bin/win32/csm_massdata.x86.dll` | 只导入 `KERNEL32.dll`，不依赖 VC++ 运行库 |
+| Windows | x64（64 位进程） | `bin/win64/csm_massdata.x64.dll` | 同上 |
+| Linux | x86_64 / amd64 | `bin/linux64/libcsm_massdata.x64.so` | glibc 2.17 及以上 |
+| Linux | arm64 / aarch64 | `bin/linux-arm64/libcsm_massdata.arm64.so` | glibc 2.17 及以上 |
+
+环境变量 `CSM_MASSDATA_BACKEND` 选择后端（首次调用时确定）：
+
+| 取值 | 行为 |
+| --- | --- |
+| `auto`（默认） | 有对应二进制时使用共享核心；没有对应二进制或加载失败时使用进程内环形缓冲区，加载失败发出 `RuntimeWarning` |
+| `native` | 必须使用共享核心；没有对应二进制或加载失败时抛 `ArgumentFormatError` |
+| `local` | 直接使用进程内环形缓冲区，不加载共享核心 |
+
+其他取值抛 `ArgumentFormatError`。进程内环形缓冲区不具备跨进程共享能力。
 
 | 名称 | 说明 |
 | --- | --- |

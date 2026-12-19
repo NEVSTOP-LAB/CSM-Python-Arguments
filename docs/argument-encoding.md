@@ -110,8 +110,10 @@ MassData 参数只保存数据在环形缓冲区中的位置、长度与可选�
 
 > [!NOTE]
 > Python 侧按当前平台与进程位数加载随包分发的 `csm_massdata` 共享核心库（Windows x86/x64、
-> Linux x64/arm64），读写与 LabVIEW / C / C# 共享的区域；没有对应二进制的平台使用同语义的
-> 进程内环形缓冲区。
+> Linux x64/arm64），读写与 LabVIEW / C / C# 共享的区域；没有对应二进制或共享核心加载失败时
+> 使用同语义的进程内环形缓冲区（加载失败发出 `RuntimeWarning`，不具备跨进程共享能力）。
+> Linux 共享核心最低要求 glibc 2.17。环境变量 `CSM_MASSDATA_BACKEND` 选择后端：`auto`（默认）、
+> `native`（加载失败抛 `ArgumentFormatError`）、`local`（强制进程内）。
 
 ## CSM API String 文本格式
 
