@@ -129,9 +129,9 @@ MassData 参数只保存数据在环形缓冲区中的位置、长度与可选�
 | Float（数量级） | 数量级超出 SI 后缀范围（`y`..`Y`，即 10^-24..10^27）时改用科学计数法，保证往返不丢值 |
 | Float（范围） | 仅 SGL / DBL；扩展精度 `EXT` 与带物理单位的数值（`0x19..0x1E`）不在支持范围 |
 | Float（单精度） | SGL 的编码与解码都按 IEEE754 收窄到单精度：`1/3` 编码为 `333.333343m`（DBL 为 `333.333333m`）、`0.1` 为 `100.000001m`（DBL 为 `100m`）；超出单精度范围的取值收窄为 `±inf` |
-| Complex | `a+bi` / `a-bi`，实部虚部遵循 Float 格式 |
+| Complex | `a +bi` / `a -bi`（虚部符号前有一个空格，与 LabVIEW 输出一致）；解码同时接受无空格的 `a+bi` / `a-bi`；实部虚部遵循 Float 格式 |
 | Complex（范围） | 仅 CSG / CDB；扩展精度 `CXT` 与带物理单位的复数不在支持范围 |
-| Complex（单精度） | CSG 的实部与虚部同样收窄到单精度 |
+| Complex（单精度） | CSG 的实部与虚部各自收窄到单精度，编码与解码都如此（LabVIEW 实测编码逐分量收窄，与 SGL 一致） |
 | Timestamp | `TimeStamp_String(Format_String)`，缺省格式为 RFC3339 |
 | Timestamp（时区） | RFC3339 按自带的偏移解释；带格式串的文本按**本机时区**的墙钟时间解释与写出（与 `Text to Timestamp` 一致） |
 | Timestamp（精度） | 缺省 RFC3339 只输出毫秒，往返丢失亚毫秒精度；HEXSTR 保留完整的 2^-64 秒 |
@@ -164,6 +164,11 @@ MassData 参数只保存数据在环形缓冲区中的位置、长度与可选�
 - 无标签模式的嵌套簇 LabVIEW 按展开后的叶子顺序赋值。
 - 空数组 LabVIEW 编码为空串。
 - 时间戳的 `Data To API String` LabVIEW 一律输出当前时间。
+- 复数文本：LabVIEW 的 `Data To API String Arguments` 输出 `a +bi` / `a -bi`，其
+  `Convert API String Arguments to Data` 也只在虚部符号前有空格时正确解析实部小数部分
+  （无空格写法实测实部算错）；Python 编码输出带空格的写法，解码两种写法都接受。
+- CSG 解码：LabVIEW 的 `Convert API String Arguments to Data(variant).vi` 输出统一重建为
+  CDB（双精度分量），不保留单精度类型；Python 侧沿用 SGL 的解码规则收窄到单精度。
 
 ## 类型标记提取
 

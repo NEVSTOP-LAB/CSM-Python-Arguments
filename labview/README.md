@@ -330,8 +330,9 @@ Timestamp、数组（I32、U8、Boolean、String、空、2D、3D、簇、簇 2D 
 
 实测结论：
 
-- 复数 AIXML 常量写不出来（类型语法里没有复数），只在「Python 产 → LabVIEW 解」方向覆盖；
-  LabVIEW 能正确还原 CSG / CDB 的 variant 内存映像。
+- 复数 AIXML `Constant` 写不出虚部（`complexsingle` / `complexdouble` 类型可用，`value` 只保留实部），
+  因此 HEXSTR 探针只在「Python 产 → LabVIEW 解」方向覆盖；LabVIEW 能正确还原 CSG / CDB 的
+  variant 内存映像。API String 的复数编码方向由单精度探针用 `Re/Im To Complex` 节点覆盖。
 - 波形与变体（含内层变体）两个方向都字节一致。
 - `refnum`（类型码 `0x70`）与 `uint64` 枚举（`0x18`）LabVIEW 2026 不支持：
   `Convert HexStr to Data.vi` 对两者返回 error out（source 为 `SubVI in ...`），
@@ -406,11 +407,47 @@ U64、浮点一律 DBL、字符串叫 `Origin Argument String`、数组元素是
 结论：该 VI **按声明类型收窄**，single 的输出是单精度取值经工程计数法格式化后的结果，
 与 double 不同。因此 SGL 的编码与解码都在 Python 侧收窄到单精度。
 
-#### CSG / CDB 未单独实测
+#### CSG / CDB（探针 `probe_float_precision.vi`）
 
-AIXML 的类型语法没有复数类型，`complex single` / `complex double` / `csg` / `cdb` 四种拼写
-都被常量拒绝（`Unrecognized or unsupported attribute set in Constant`），因此无法用探针送出
-复数常量。CSG 按定义是「两个单精度分量」，Python 侧按 SGL 的实测结论对称收窄实部与虚部。
+AIXML 的 `Constant` 接受 `complexsingle` / `complexdouble` 类型名，但 `value` 文本无法写出
+虚部（`0.1 + 0.2i`、`0.1,0.2` 等写法都只保留实部），因此探针改用 `Re/Im To Complex` 节点
+由两个 `single` / `double` 常量构造复数。
+
+`Data To API String Arguments.vi`（`Re/Im To Complex` 后的复数送入）：
+
+| 实部 + 虚部 | 类型 | 输出 |
+| --- | --- | --- |
+| `single 0.1` + `single 0.3333333333333333` | CSG | `100.000001m +333.333343mi` |
+| `single 1.5` + `single -2.5` | CSG | `1.5 -2.5i` |
+| `single 1.2345678901234567` + `single 0.1` | CSG | `1.234568 +100.000001mi` |
+| `double 0.1` + `double 0.3333333333333333` | CDB | `100m +333.333333mi` |
+| `double 1.5` + `double -2.5` | CDB | `1.5 -2.5i` |
+
+结论：
+
+- CSG 与 SGL 一致：实部与虚部**各自**按 IEEE754 收窄到单精度（`0.1` → `100.000001m`、
+  `1/3` → `333.333343m`），CDB 按双精度输出；两端都不存在「只收窄一次」的中间形态。
+- 输出文本为 `a +bi` / `a -bi`，虚部符号前固定有一个空格。
+
+`Convert API String Arguments to Data(variant).vi`（`Type` 由 `Re/Im To Complex` 构造）：
+
+| String | Type | 输出 Data（变体类型） |
+| --- | --- | --- |
+| `1.5 +2.5i` | CSG / CDB | CDB（`0x0D`），`1.5`、`2.5` |
+| `1.5 -2.5i` | CSG / CDB | CDB（`0x0D`），`1.5`、`-2.5` |
+| `0.1 +0.3333333333333333i` | CSG | CDB（`0x0D`），双精度原值 `0.1`、`0.3333333333333333` |
+| `0.1 +0.3333333333333333i` | CDB | CDB（`0x0D`），同左 |
+| `1.2345678901234567 -2.3456789012345678i` | CSG | CDB（`0x0D`），双精度原值（未收窄） |
+| `0.1` | single / double | DBL（`0x0A`，类型名 `Float`），`0.1` |
+
+结论：
+
+- 解码端按自身规则重建变体类型（整数 U64、浮点 DBL、复数 CDB），`Type` 只用于识别类型，
+  不保留单精度；CSG 解码不做额外收窄，与 SGL 解码输出 DBL 的行为一致。Python 侧的 CSG
+  解码收窄沿用 SGL 的规则，用于保证往返。
+- 解码器只在**虚部符号前有空格**时正确解析实部小数部分：`1.5+2.5i` 解析为实部 `1.0`、
+  `1.5-2.5i` 解析为 `1.0` 与 `+2.5`、`2+2.5i` 解析为实部 `0`；带空格时取值正确。
+  Python 编码输出带空格的写法，解码同时接受有无空格的写法。
 
 ### Enum 匹配顺序（探针 `probe_enum_match.vi`）
 

@@ -1,7 +1,8 @@
 """复数（CSG / CDB / CXT）的 API String 文本编解码。
 
-形式为 `a+bi` 或 `a-bi`，实部与虚部都采用浮点语法；输入为空串时取原型值；
-值前面的 `Tag:` 前缀在解码时忽略。
+编码输出 `a +bi` 或 `a -bi`（虚部符号前有一个空格，与 LabVIEW 输出一致）；解码同时接受
+无空格的 `a+bi` / `a-bi`。实部与虚部都采用浮点语法；输入为空串时取原型值；值前面的
+`Tag:` 前缀在解码时忽略。
 """
 
 import math
@@ -53,11 +54,11 @@ def data_to_api_string(data):
     Returns
     -------
     str
-        `a+bi` 或 `a-bi` 形式，实部与虚部各按浮点默认精度输出。
+        `a +bi` 或 `a -bi` 形式，实部与虚部各按浮点默认精度输出。
     """
     number = as_complex(data)
     sign = "-" if math.copysign(1.0, number.imag) < 0 else "+"
-    return "%s%s%si" % (floating.data_to_api_string(number.real), sign, floating.data_to_api_string(abs(number.imag)))
+    return "%s %s%si" % (floating.data_to_api_string(number.real), sign, floating.data_to_api_string(abs(number.imag)))
 
 
 def api_string_to_data(string, prototype=0j):
@@ -77,7 +78,7 @@ def api_string_to_data(string, prototype=0j):
     Raises
     ------
     ArgumentFormatError
-        文本不是合法的 `a+bi` / `a-bi` 写法，或某一部不是合法的浮点写法。
+        文本不是合法的 `a +bi` / `a -bi`（或无空格写法）复数字符串，或某一部不是合法的浮点写法。
     """
     body = _strip_tag(string)
     if not body:

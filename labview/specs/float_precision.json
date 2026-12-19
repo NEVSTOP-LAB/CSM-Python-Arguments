@@ -1,5 +1,5 @@
 {
-  "description": "浮点精度探针：SGL 的 API String 是否反映单精度取值（CSG/CDB 无法用 AIXML 常量表达，未单独实测）",
+  "description": "浮点与复数精度探针：SGL / CSG 的 API String 是否按单精度取值，以及复数文本格式",
   "cases": [
     {
       "key": "dbl_01",
@@ -106,6 +106,229 @@
         {
           "name": "String",
           "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "csg_01",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "single",
+          "value": "0.1",
+          "imag": "0.3333333333333333",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "csg_neg",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "single",
+          "value": "1.5",
+          "imag": "-2.5",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "csg_1234567",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "single",
+          "value": "1.2345678901234567",
+          "imag": "0.1",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "cdb_01",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "double",
+          "value": "0.1",
+          "imag": "0.3333333333333333",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "cdb_neg",
+      "target": "API String Arguments Support.lvlib:Data To API String Arguments.vi",
+      "constants": [
+        {
+          "name": "data",
+          "type": "double",
+          "value": "1.5",
+          "imag": "-2.5",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "String",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "key": "py_api_csg_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0.1+0.3333333333333333i"
+        },
+        {
+          "name": "Type",
+          "type": "single",
+          "value": "0",
+          "imag": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_api_csg_lv_fmt",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "100.000001m +333.333343mi"
+        },
+        {
+          "name": "Type",
+          "type": "single",
+          "value": "0",
+          "imag": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_api_csg_neg",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "1.5 -2.5i"
+        },
+        {
+          "name": "Type",
+          "type": "single",
+          "value": "0",
+          "imag": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
+        }
+      ]
+    },
+    {
+      "key": "py_api_cdb_01",
+      "target": "API String Arguments Support.lvlib:Convert API String Arguments to Data(variant).vi",
+      "constants": [
+        {
+          "name": "String",
+          "type": "string",
+          "value": "0.1+0.3333333333333333i"
+        },
+        {
+          "name": "Type",
+          "type": "double",
+          "value": "0",
+          "imag": "0",
+          "toVariant": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Data",
+          "type": "variant",
+          "raw": true,
+          "flatten": true
+        },
+        {
+          "name": "error",
+          "type": "cluster{bool.status,int32.code,string.source}",
+          "raw": true,
+          "flatten": true
         }
       ]
     }
