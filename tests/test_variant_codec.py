@@ -123,6 +123,28 @@ def test_waveform_round_trip():
     assert list(decoded.Y) == [1.0, 2.0, 3.0]
 
 
+def test_waveform_array_round_trip():
+    """波形数组元素长度各异时按顺序解析，可正确往返。"""
+    first = dt.LVWaveform(t0=dt.LVTimestamp(0, 0), dt=0.1, Y=[1.0],
+                          error=dt.LVError(False, 0, ""),
+                          attributes=dt.EMPTY_VARIANT_BLOB)
+    second_attributes = V.build_blob(7, V.I32)
+    second = dt.LVWaveform(t0=dt.LVTimestamp(10, 0), dt=0.5, Y=[1.0, 2.0, 3.0],
+                           error=dt.LVError(True, -5, "bad waveform"),
+                           attributes=second_attributes)
+    lvtype = V.array_of(V.waveform_of())
+    blob = V.build_blob([first, second], lvtype)
+    decoded, decoded_type, _attributes = V.decode_blob(blob)
+    assert decoded_type.type_code == V.lvtype.TYPE_ARRAY
+    assert len(decoded) == 2
+    assert list(decoded[0].Y) == [1.0]
+    assert decoded[0].error == dt.LVError(False, 0, "")
+    assert decoded[0].attributes == dt.EMPTY_VARIANT_BLOB
+    assert list(decoded[1].Y) == [1.0, 2.0, 3.0]
+    assert decoded[1].error == dt.LVError(True, -5, "bad waveform")
+    assert decoded[1].attributes == second_attributes
+
+
 def test_unsupported_type_code_raises():
     """未知类型码抛出 ValueError。"""
     with pytest.raises(ValueError):
