@@ -57,8 +57,7 @@ def _select_store():
 def get_store():
     """返回当前进程使用的 MassData 后端（首次调用时确定）。"""
     global _store
-    if _store is None:
-        with _lock:
-            if _store is None:
-                _store = _select_store()
-    return _store
+    with _lock:
+        if _store is None:
+            _store = _select_store()
+        return _store

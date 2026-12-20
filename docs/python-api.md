@@ -217,6 +217,14 @@ LabVIEW variant 二进制格式。`HexStr` 与 `api_string` 的变体值都按�
 | `encode_data(lvtype, value)` / `decode_data(lvtype, data, offset=0)` | 数据区编解码 |
 | `path_components(text)` / `components_to_path(components)` | 路径文本与 LabVIEW 路径分量互转 |
 
+## 线程安全
+
+- `SafeStr`、`ErrorStr`、`HexStr`、`api_string` 与 `lv_variant` 的编解码函数无运行期模块级状态，可在多个线程中并发调用。
+- 类型单例与模块级常量表在导入期构造、运行期只读；`infer`、`resolve_annotation` 对标量返回共享单例，需要修改类型对象时用 `copy()` 或 `named()` 取副本。传入的 `LVType` 与 `prototype` 在调用期间不得被其他线程原地修改。
+- `MassData` 后端的首次选择由锁串行化，环境变量 `CSM_MASSDATA_BACKEND` 只在进程首次调用时读取。
+- `MassData` 的 `local` 后端在锁内完成单次编码、解码、配置与状态查询，容量、读写游标、状态与缓冲区不会被并发调用撕裂；引用之间仍可能相互覆盖，旧引用读取当前位置的数据，不检测覆盖。
+- `MassData` 的 `native` 后端直接调用共享核心，跨线程与跨进程的并发语义由共享核心决定，Python 侧不增加跨操作锁。
+
 ## 异常
 
 `csm.arguments.ArgumentFormatError`（继承 `ValueError`）表示参数字符串不符合所声明编码方案的格式。

@@ -381,27 +381,17 @@ Variant = LVVariant()
 Refnum = LVRefnum()
 TimestampType = LVTimestamp()
 
-#: 按类型码索引的定长数值类型（0x54 与容器不在其中）
-FIXED_TYPES = {}
+#: 按类型码索引的定长类型模板（0x54 与容器不在其中）；导入期填满，运行期只读
+FIXED_TYPES = dict((_code, LVNumeric(_code)) for _code in FIXED_DATA_SIZE)
+FIXED_TYPES[TYPE_BOOLEAN] = Boolean
+FIXED_TYPES[TYPE_REFNUM] = Refnum
 
 
 def numeric_of(type_code):
     """按类型码取定长数值类型实例；每次返回独立副本。"""
     if type_code not in FIXED_DATA_SIZE:
         raise ValueError("type code 0x%02X is not a fixed-size type" % type_code)
-    if type_code not in FIXED_TYPES:
-        if type_code == TYPE_BOOLEAN:
-            FIXED_TYPES[type_code] = Boolean
-        elif type_code == TYPE_REFNUM:
-            FIXED_TYPES[type_code] = Refnum
-        else:
-            FIXED_TYPES[type_code] = LVNumeric(type_code)
     return FIXED_TYPES[type_code].copy()
-
-
-for _code in FIXED_DATA_SIZE:
-    if _code not in (TYPE_NULL, TYPE_BOOLEAN, TYPE_REFNUM) and _code not in ENUM_TYPE_CODES:
-        FIXED_TYPES.setdefault(_code, LVNumeric(_code))
 
 
 def array_of(element, ndims=1, name=None):

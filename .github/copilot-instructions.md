@@ -37,6 +37,13 @@
 - `error in` / `error out` 不由形参承载，失败时抛 `ArgumentFormatError`。
 - 模块级常量用大写加下划线（`KEYWORDS`、`BOOLEAN_PAIRS`、`EMPTY_VARIANT_BLOB`、`MAX_NESTING`），模块内私有函数与辅助常量用前导下划线（`_split_argument_type`、`_TRUE_WORDS`）。
 
+## 并发
+
+- 编解码入口保持无状态；模块级共享对象在导入期构造，运行期只读，进程级延迟单例用锁串行化。
+- 传入的 `LVType` 与原型值按只读处理，库函数不原地修改。
+- MassData 共享空间的并发语义由共享核心上游决定，`native` 后端不加跨操作锁；`local` 后端只保证单次操作内部状态一致。
+- 多线程回归用例放在 `tests/test_concurrency.py`。
+
 ## 其他约定
 
 - 命名空间的公开面写进所属包的 `__all__`。

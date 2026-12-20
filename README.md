@@ -114,6 +114,14 @@ api_string.convert_data_to_api_string_arguments(LVTimestamp(1, 0), lv_variant.Ti
 variant blob、取值与声明类型不符（整数越界、簇字段个数不符等）都以 `ArgumentFormatError`
 拒绝。因此“编码成功”隐含“同一类型可以解码”。详见 `docs/python-api.md` 的“输入校验”。
 
+## 线程安全
+
+`SafeStr`、`ErrorStr`、`HexStr`、`api_string` 与 `lv_variant` 的编解码函数可在多线程中并发调用。
+类型单例与常量表只读，需要修改类型对象时用 `copy()` 或 `named()` 取副本。
+
+`MassData` 后端的首次选择由锁串行化。`local` 后端在锁内完成单次编码、解码、配置与状态查询，
+引用之间仍可能相互覆盖；`native` 后端直接调用共享核心，并发语义由共享核心决定。
+
 ## 安装
 
 ```bash
