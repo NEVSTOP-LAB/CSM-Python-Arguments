@@ -25,7 +25,7 @@ python -m pytest
 | --- | --- |
 | `tests/test_safestr.py`、`test_errorstr.py`、`test_hexstr.py`、`test_massdata.py`、`test_api_string.py` | 按**编码方案**分组的回归测试，每个文件里再按数据类型参数化 |
 | `tests/labview_*_samples.py` | 按编码方案成套的 LabVIEW 实测基线，改动前先确认基线本身是否需要更新 |
-| `tests/test_robustness.py`、`test_variant_codec.py`、`test_variant_bounds.py`、`test_type_coverage.py`、`test_enum_matching.py`、`test_review_*.py` | 专项测试：输入校验与解析边界、variant 字节级样本、类型覆盖清单、枚举匹配、评审项回归 |
+| `tests/test_robustness.py`、`test_variant_codec.py`、`test_variant_bounds.py`、`test_type_coverage.py`、`test_enum_matching.py`、`test_review_*.py`、`test_concurrency.py` | 专项测试：输入校验与解析边界、variant 字节级样本、类型覆盖清单、枚举匹配、评审项回归、多线程并发调用 |
 | `tests/labview_type_cases.py`、`labview_api_string_cases.py` | 用例表：前者是 HEXSTR 与 API String 共用的类型矩阵，后者是 API String 的文本形式 |
 | `tests/test_interop_harness.py` | 在线互检判定逻辑的测试：用实测基线驱动 `labview/interop/spec/py_harness.py`，两个方向逐用例校验 |
 | `tests/test_interop_matrix.py` | 用例矩阵的自检：逐用例跑 AIXML 接线一致性（每个线名恰好一个生产者）、临时文件名与判定入口 |

@@ -116,6 +116,9 @@ MassData 参数只保存数据在环形缓冲区中的位置、长度与可选�
 > 使用同语义的进程内环形缓冲区（加载失败发出 `RuntimeWarning`，不具备跨进程共享能力）。
 > Linux 共享核心最低要求 glibc 2.17。环境变量 `CSM_MASSDATA_BACKEND` 选择后端：`auto`（默认）、
 > `native`（加载失败抛 `ArgumentFormatError`）、`local`（强制进程内）。
+>
+> 后端首次选择由锁串行化。`local` 后端在锁内完成单次编码、解码、配置与状态查询；`native`
+> 后端直接调用共享核心，跨线程与跨进程的并发语义由共享核心决定。
 
 ## CSM API String 文本格式
 

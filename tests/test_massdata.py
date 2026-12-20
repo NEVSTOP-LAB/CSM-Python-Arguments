@@ -510,3 +510,79 @@ def test_backend_rejects_unknown_mode(monkeypatch, fresh_backend):
     monkeypatch.setenv("CSM_MASSDATA_BACKEND", "bogus")
     with pytest.raises(ArgumentFormatError, match="CSM_MASSDATA_BACKEND"):
         massdata_backend.get_store()
+
+
+def test_backend_initialization_is_serialized(monkeypatch, fresh_backend):
+    """多线程首次调用后端时只选择一次并返回同一实例。"""
+    call_count = 0
+    guard = threading.Lock()
+    created = []
+    barrier = threading.Barrier(8)
+    results = []
+    errors = []
+
+    def select_once():
+        nonlocal call_count
+        with guard:
+            call_count += 1
+        # 延迟返回以扩大多个线程同时进入首次选择的窗口
+        threading.Event().wait(0.01)
+        store = object()
+        created.append(store)
+        return store
+
+    monkeypatch.setattr(massdata_backend, "_select_store", select_once)
+
+    def worker():
+        barrier.wait()
+        try:
+            results.append(massdata_backend.get_store())
+        except Exception as exc:  # pragma: no cover - 失败时收集线程内异常
+            errors.append("%s: %s" % (type(exc).__name__, exc))
+
+    threads = [threading.Thread(target=worker) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert errors == []
+    assert call_count == 1
+    assert len(created) == 1
+    assert results == [created[0]] * 8
+
+
+def test_local_store_concurrent_operations_keep_state_consistent():
+    """进程内后端并发编码、解码与状态查询时内部状态保持一致。"""
+    store = massdata_backend.LocalStore()
+    store.config(64, True)
+    barrier = threading.Barrier(8)
+    errors = []
+
+    def worker(tid):
+        barrier.wait()
+        try:
+            for index in range(200):
+                payload = bytes((tid + index + offset) % 256
+                                for offset in range(1 + index % 32))
+                argument = store.encode(payload, None)
+                data = store.decode(argument)
+                active_read, active_write, capacity = store.status()
+                assert capacity == 64
+                assert len(data) == len(payload)
+                assert 0 <= active_read[0] < capacity
+                assert 0 <= active_write[0] < capacity
+                assert active_read[1] <= capacity
+                assert active_write[1] <= capacity
+                assert active_read[2] == capacity
+                assert active_write[2] == capacity
+        except Exception as exc:  # pragma: no cover - 失败时收集线程内异常
+            errors.append("%s: %s" % (type(exc).__name__, exc))
+
+    threads = [threading.Thread(target=worker, args=(tid,)) for tid in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert errors == []
