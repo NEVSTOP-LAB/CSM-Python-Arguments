@@ -101,7 +101,10 @@ from ._lv_variant.lvtype import (
     waveform_of,
 )
 from ._lv_variant.typedef import (
+    build_record,
+    build_record_table,
     build_td,
+    parse_record_table,
     parse_td,
     pstring,
     td_words,
@@ -119,5 +122,6 @@ __all__ = [
     "U8", "U16", "U32", "U64", "Variant",
     "array_of", "cluster_of", "enum_of", "infer", "namedtuple_type", "numeric_of",
     "resolve_annotation", "waveform_of",
-    "build_td", "parse_td", "pstring", "td_words", "words_to_bytes",
+    "build_record", "build_record_table", "build_td", "parse_record_table",
+    "parse_td", "pstring", "td_words", "words_to_bytes",
 ]

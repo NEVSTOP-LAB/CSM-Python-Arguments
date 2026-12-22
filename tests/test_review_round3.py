@@ -32,11 +32,13 @@ def test_scientific_fallback_avoids_collision():
     assert floating.data_to_api_string(first) != floating.data_to_api_string(second)
 
 
-def test_default_precision_uses_c_format_and_custom_precision_is_rejected():
-    """默认精度由 C 实现决定；C API 未公开的自定义精度明确拒绝。"""
+def test_default_and_custom_precision():
+    """浮点精度由 C 实现格式化并校验。"""
     assert floating.data_to_api_string(1.23456789) == "1.234568"
-    with pytest.raises(ArgumentFormatError, match="issues/11"):
-        floating.data_to_api_string(1.23456789, precision=8)
+    assert floating.data_to_api_string(1.23456789, precision=8) == "1.23456789"
+    for precision in (-1, 33, 1.5):
+        with pytest.raises(ArgumentFormatError):
+            floating.data_to_api_string(1.23456789, precision=precision)
 
 
 # ---------------------------------------------------------------------------

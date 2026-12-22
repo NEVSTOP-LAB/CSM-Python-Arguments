@@ -9,13 +9,7 @@ CSM API String 与 variant 的编解码委托给 [CSM-C-Arguments](https://githu
 
 发布包包含来自 CSM-C-Arguments 上游的共享库，支持 Windows x86/x64 与 Linux x64/arm64；macOS
 及其他架构不在支持范围。二进制对应上游提交
-[`96745ff`](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/commit/96745ff745473e7f06719b0bcc5d6429e3701f24)。
-
-部分此前由 Python helper 提供的可选接口未由 C 公共 ABI 暴露：时间戳自定义输出格式
-([上游 #9](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/9))、浮点自定义精度
-([上游 #11](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/11)) 与 TD 记录表 helper
-([上游 #10](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/10))。前两项在调用时明确报错，
-记录表 helper 不再导出；上游 issue 跟踪补齐情况。
+[`bcb9826`](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/commit/bcb98264c853984bbc92ae014eac67df810fac4a)。
 
 ## 支持范围
 
@@ -42,14 +36,8 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 > [!NOTE]
 > `MassData` 的载荷是 LabVIEW 扁平化后的数据字节，`DataType` 只是可选类型标签，共享核心不解释
 > 载荷内容。一维数组以 4 字节大端 U32 元素数（array Size）开头，后接大端元素；例如 `1D DBL`
-> 的 `[1.5, -2.5]` 为 `00 00 00 02` + 两个大端 DBL。本包按当前平台与进程位数加载随包
-> 分发的 `csm_massdata` 共享核心库（Windows x86/x64、Linux x64/arm64），与 LabVIEW / C / C#
-> 读写共享区域；没有对应二进制或共享核心加载失败时使用同语义的进程内环形缓冲区（默认 50 MB，
-> 最大 1 GiB），加载失败会发出 `RuntimeWarning`。
->
-> - Linux 共享核心在 manylinux2014 容器构建，最低要求 glibc 2.17（覆盖 RHEL 7+、Debian 8+、Ubuntu 13.10+、AlibabaCloud 3 等）。
-> - Windows 共享核心静态链接 C 运行时，不依赖 VC++ 可再发行组件，只导入 `KERNEL32.dll`。
-> - 环境变量 `CSM_MASSDATA_BACKEND` 选择后端：`auto`（默认，加载失败回退并告警）、`native`（必须使用共享核心，加载失败抛 `ArgumentFormatError`）、`local`（直接使用进程内环形缓冲区）。进程内环形缓冲区不具备跨进程共享能力。
+> 的 `[1.5, -2.5]` 为 `00 00 00 02` + 两个大端 DBL。MassData 共享核心已编入随包的
+> CSM-C-Arguments 动态库，缓存默认 50 MB、最大 1 GiB。
 
 ## 数据类型对应
 
@@ -123,18 +111,15 @@ api_string.convert_data_to_api_string_arguments(LVTimestamp(1, 0), lv_variant.Ti
 
 编码侧复用同一套上限与校验：嵌套超过 64 层、波形 `attributes` 或变体值不是完整合法的
 variant blob、取值与声明类型不符（整数越界、簇字段个数不符等）都以 `ArgumentFormatError`
-拒绝。因此“编码成功”隐含“同一类型可以解码”。上游 C 库的 variant 深度边界曾出现编码成功但
-无法解码的差异；Python 包在返回 blob 前会调用 C 解码器验证，并由上游
-[#12](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/12) 跟踪修正。详见
-`docs/python-api.md` 的“输入校验”。
+拒绝。因此“编码成功”隐含“同一类型可以解码”。Python 包在返回 blob 前调用 C 解码器验证。
+详见 `docs/python-api.md` 的“输入校验”。
 
 ## 线程安全
 
 `SafeStr`、`ErrorStr`、`HexStr`、`api_string` 与 `lv_variant` 的编解码函数可在多线程中并发调用。
 类型单例与常量表只读，需要修改类型对象时用 `copy()` 或 `named()` 取副本。
 
-`MassData` 后端的首次选择由锁串行化。`local` 后端在锁内完成单次编码、解码、配置与状态查询，
-引用之间仍可能相互覆盖；`native` 后端直接调用共享核心，并发语义由共享核心决定。
+`MassData` 直接调用共享核心，并发语义由共享核心决定；引用之间可能相互覆盖。
 
 ## 安装
 

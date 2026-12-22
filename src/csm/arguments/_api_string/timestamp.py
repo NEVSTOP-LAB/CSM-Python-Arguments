@@ -66,20 +66,17 @@ def data_to_api_string(data, format_string=None):
     Returns
     -------
     str
-        由 CSM-C-Arguments 生成的 RFC3339 文本。
+        由 CSM-C-Arguments 生成的时间戳文本。
 
     Raises
     ------
     ArgumentFormatError
-        给出自定义格式串时抛出；C 公共 API 暂未公开该参数。
+        时间戳或格式串无效。
     """
     moment = _to_datetime(data)
-    if format_string is not None:
-        raise ArgumentFormatError(
-            "C API 暂不公开自定义 Timestamp 输出格式；跟踪 "
-            "https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/9")
-    return c_api.convert_data_to_api_string_arguments(
-        datatypes.LVTimestamp.from_datetime(moment), _lv.TimestampType)
+    return c_api.convert_timestamp_to_api_string(
+        datatypes.LVTimestamp.from_datetime(moment),
+        "" if format_string is None else str(format_string))
 
 
 def api_string_to_data(string, prototype=None):

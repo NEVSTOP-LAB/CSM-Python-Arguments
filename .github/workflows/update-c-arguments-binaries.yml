@@ -1,5 +1,5 @@
 # 每日检查 CSM-C-Arguments main 的 lib/；二进制或上游提交变化时更新随包文件、
-# 来源提交与 patch 版本，测试后在固定分支创建或更新 PR。
+# 来源提交与上游版本，测试后在固定分支创建或更新 PR。
 
 name: Update CSM-C-Arguments Binaries
 
@@ -80,20 +80,12 @@ jobs:
           files = {
               "src/csm/arguments/_c_native/bin/win32/libcsm_arguments.x86.dll":
                   ("libcsm_arguments.x86.dll", b"MZ"),
-              "src/csm/arguments/_c_native/bin/win32/csm_massdata.x86.dll":
-                  ("csm_massdata.x86.dll", b"MZ"),
               "src/csm/arguments/_c_native/bin/win64/libcsm_arguments.x64.dll":
                   ("libcsm_arguments.x64.dll", b"MZ"),
-              "src/csm/arguments/_c_native/bin/win64/csm_massdata.x64.dll":
-                  ("csm_massdata.x64.dll", b"MZ"),
               "src/csm/arguments/_c_native/bin/linux64/libcsm_arguments.x64.so":
                   ("libcsm_arguments.x64.so", b"\x7fELF"),
-              "src/csm/arguments/_c_native/bin/linux64/libcsm_massdata.x64.so.1":
-                  ("libcsm_massdata.x64.so.1", b"\x7fELF"),
               "src/csm/arguments/_c_native/bin/linux-arm64/libcsm_arguments.arm64.so":
                   ("libcsm_arguments.arm64.so", b"\x7fELF"),
-              "src/csm/arguments/_c_native/bin/linux-arm64/libcsm_massdata.arm64.so.1":
-                  ("libcsm_massdata.arm64.so.1", b"\x7fELF"),
           }
           missing = []
           changed = []
@@ -142,34 +134,42 @@ jobs:
               readme_path = pathlib.Path("README.md")
               readme_text = readme_path.read_text(encoding="utf-8")
               readme_text, replacements = re.subn(
-                  r'(CSM-C-Arguments/commit/)[0-9a-f]{40}',
-                  r'\g<1>' + sha,
+                  r'\[`[0-9a-f]{7}`\]\(https://github\.com/'
+                  r'NEVSTOP-LAB/CSM-C-Arguments/commit/[0-9a-f]{40}\)',
+                  '[`%s`](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/commit/%s)'
+                  % (sha[:7], sha),
                   readme_text, count=1)
               if replacements != 1:
                   raise SystemExit("更新 README.md 中的上游提交链接失败")
               readme_path.write_text(readme_text, encoding="utf-8")
               changed.append(str(readme_path))
 
-          if not changed:
-              with output.open("a", encoding="utf-8") as handle:
-                  handle.write("changed=false\n")
-              print("上游 CSM-C-Arguments lib 与当前版本一致")
-              raise SystemExit(0)
-
           pyproject_path = pathlib.Path("pyproject.toml")
           content = pyproject_path.read_text(encoding="utf-8")
-          match = re.search(r'^version = "(\d+)\.(\d+)\.(\d+)"$',
-                            content, flags=re.MULTILINE)
-          if match is None:
-              raise SystemExit("未能读取 pyproject.toml 中的三段式版本号")
-          new_version = "%s.%s.%d" % (
-              match.group(1), match.group(2), int(match.group(3)) + 1)
+          header = (source.parent / "include/csm_arguments/base.h").read_text(
+              encoding="utf-8")
+          components = []
+          for name in ("MAJOR", "MINOR", "PATCH"):
+              matches = re.findall(
+                  r'^#define CSM_ARGUMENTS_VERSION_%s (\d+)$' % name,
+                  header, flags=re.MULTILINE)
+              if len(matches) != 1:
+                  raise SystemExit("未能唯一读取上游版本字段: " + name)
+              components.append(matches[0])
+          new_version = ".".join(components)
           updated, replacements = re.subn(
               r'^version = "[^"]+"$', 'version = "%s"' % new_version,
               content, count=1, flags=re.MULTILINE)
           if replacements != 1:
               raise SystemExit("更新 pyproject.toml 版本号失败")
-          pyproject_path.write_text(updated, encoding="utf-8")
+          if updated != content:
+              pyproject_path.write_text(updated, encoding="utf-8")
+              changed.append(str(pyproject_path))
+          if not changed:
+              with output.open("a", encoding="utf-8") as handle:
+                  handle.write("changed=false\n")
+              print("上游 CSM-C-Arguments lib 与当前版本一致")
+              raise SystemExit(0)
 
           with output.open("a", encoding="utf-8") as handle:
               handle.write("changed=true\n")
@@ -220,7 +220,7 @@ jobs:
               "\n".join(lines) + "\n", encoding="utf-8")
           PY
 
-          TITLE="chore: 同步 CSM-C-Arguments 原生库并升级到 ${NEW_VERSION}"
+          TITLE="chore: 同步 CSM-C-Arguments 原生库 ${NEW_VERSION}"
           PR_NUMBER=$(gh pr list --head "$UPDATE_BRANCH" --state open \
             --json number --jq '.[0].number // empty')
           if [ -z "$PR_NUMBER" ]; then

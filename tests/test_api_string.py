@@ -261,14 +261,15 @@ def test_timestamp_format_string_uses_local_time():
     assert decoded == datetime.datetime(2023, 10, 11, 22, 54, 33).astimezone(datetime.timezone.utc)
 
 
-def test_timestamp_custom_output_format_is_unavailable():
-    """C API 未公开的自定义时间戳输出格式被明确拒绝。"""
+def test_timestamp_custom_output_format_round_trip():
+    """自定义格式按本地时间输出并可解码。"""
     from csm.arguments.api_string import timestamp
 
     labview_format = "%<%Y-%m-%d %H:%M:%S>T"
     moment = datetime.datetime(2023, 10, 11, 22, 54, 33, tzinfo=datetime.timezone.utc)
-    with pytest.raises(ArgumentFormatError, match="issues/9"):
-        timestamp.data_to_api_string(moment, labview_format)
+    text = timestamp.data_to_api_string(moment, labview_format)
+    assert text.endswith("(" + labview_format + ")")
+    assert timestamp.api_string_to_data(text) == moment
 
 
 def test_cluster_tag_and_positional_mode():

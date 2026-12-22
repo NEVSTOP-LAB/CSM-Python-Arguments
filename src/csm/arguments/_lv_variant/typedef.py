@@ -26,9 +26,26 @@ def field_type(field_name, ftype):
 
 def build_td(lvtype, record=False, child_indices=()):
     """通过 C 库构造独立类型描述符。"""
-    if record or child_indices:
-        raise ArgumentFormatError("TD 记录表请使用上游 C 库的完整 variant blob API")
+    if record:
+        return c_api.build_record(lvtype, child_indices)
+    if child_indices:
+        raise ArgumentFormatError("独立 TD 不接受子记录索引")
     return c_api.build_td(lvtype)
+
+
+def build_record(lvtype, child_indices=()):
+    """生成一条 TD 记录。"""
+    return c_api.build_record(lvtype, child_indices)
+
+
+def build_record_table(lvtype):
+    """生成 TD 记录表，返回字节串、根记录索引与记录数。"""
+    return c_api.build_record_table(lvtype)
+
+
+def parse_record_table(data, offset, count):
+    """解析 TD 记录表，返回根类型与下一个偏移。"""
+    return c_api.parse_record_table(data, offset, count)
 
 
 def parse_td(data, offset=0, record=False, depth=0):
@@ -52,6 +69,7 @@ def words_to_bytes(words):
 
 
 __all__ = [
-    "FLAG_HAS_NAME", "pstring", "build_td", "parse_td", "td_words",
+    "FLAG_HAS_NAME", "pstring", "build_td", "build_record", "build_record_table",
+    "parse_record_table", "parse_td", "td_words",
     "words_to_bytes", "field_type",
 ]

@@ -63,15 +63,14 @@ def as_real(data):
 def data_to_api_string(data, precision=6):
     """把浮点数编码为 API String。
 
-    输出格式由 CSM-C-Arguments 决定。非缺省精度暂不可用，跟踪
-    https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/11。
+    输出格式由 CSM-C-Arguments 决定。
 
     Parameters
     ----------
     data : object
         待编码的值，按 `float(data)` 取浮点数。
     precision : int, optional
-        保留的兼容形参；仅接受缺省值 6。
+        工程计数法尾数小数位数，范围为 0 至 32。
 
     Returns
     -------
@@ -81,13 +80,9 @@ def data_to_api_string(data, precision=6):
     Raises
     ------
     ArgumentFormatError
-        `precision` 非 6。
+        `precision` 不在 0 至 32 的整数范围内。
     """
-    if precision != 6:
-        raise ArgumentFormatError(
-            "C API 暂不公开自定义浮点精度；跟踪 "
-            "https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/11")
-    return c_api.convert_data_to_api_string_arguments(as_real(data), _lv.DBL)
+    return c_api.convert_float_to_api_string(as_real(data), precision)
 
 
 def parse(string):

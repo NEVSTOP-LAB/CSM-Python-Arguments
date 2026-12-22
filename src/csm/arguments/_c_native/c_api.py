@@ -11,12 +11,10 @@ import threading
 from ..errors import ArgumentFormatError
 
 
-UPSTREAM_COMMIT = "96745ff745473e7f06719b0bcc5d6429e3701f24"
+UPSTREAM_COMMIT = "bcb98264c853984bbc92ae014eac67df810fac4a"
 
 _BIN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin")
 _LIBRARY = None
-_MASSDATA_LIBRARY = None
-_DLL_DIRECTORY = None
 _LOAD_LOCK = threading.Lock()
 
 
@@ -105,13 +103,13 @@ def _platform_library_names():
     bits = struct.calcsize("P") * 8
     machine = platform.machine().lower()
     if sys.platform == "win32" and bits == 32 and "arm" not in machine:
-        return "win32", "libcsm_arguments.x86.dll", "csm_massdata.x86.dll"
+        return "win32", "libcsm_arguments.x86.dll"
     if sys.platform == "win32" and bits == 64 and "arm" not in machine:
-        return "win64", "libcsm_arguments.x64.dll", "csm_massdata.x64.dll"
+        return "win64", "libcsm_arguments.x64.dll"
     if sys.platform.startswith("linux") and machine in ("x86_64", "amd64"):
-        return "linux64", "libcsm_arguments.x64.so", "libcsm_massdata.x64.so.1"
+        return "linux64", "libcsm_arguments.x64.so"
     if sys.platform.startswith("linux") and machine in ("aarch64", "arm64"):
-        return "linux-arm64", "libcsm_arguments.arm64.so", "libcsm_massdata.arm64.so.1"
+        return "linux-arm64", "libcsm_arguments.arm64.so"
     raise ArgumentFormatError(
         "CSM-C-Arguments 未提供当前平台的动态库：%s/%s" % (sys.platform, machine))
 
@@ -244,6 +242,12 @@ def _bind(library):
     bind("csm_arg_build_td", [pointer, ctypes.POINTER(_OwnedBytes)], ctypes.c_int)
     bind("csm_arg_parse_td", [pointer, size, size, ctypes.POINTER(pointer),
                               ctypes.POINTER(size)], ctypes.c_int)
+    bind("csm_arg_build_record_table", [pointer, ctypes.POINTER(_OwnedBytes),
+                                         ctypes.POINTER(size), ctypes.POINTER(size)], ctypes.c_int)
+    bind("csm_arg_parse_record_table", [pointer, size, size, ctypes.c_uint32,
+                                         ctypes.POINTER(pointer), ctypes.POINTER(size)], ctypes.c_int)
+    bind("csm_arg_build_record", [pointer, ctypes.POINTER(ctypes.c_uint16), size,
+                                   ctypes.POINTER(_OwnedBytes)], ctypes.c_int)
     bind("csm_arg_path_components", [_StringView, ctypes.POINTER(_OwnedStringList)],
          ctypes.c_int)
     bind("csm_arg_components_to_path",
@@ -258,31 +262,29 @@ def _bind(library):
     bind("csm_arg_hexstr_result_free", [pointer], None)
     bind("csm_arg_convert_data_to_api_string_arguments",
          [pointer, pointer, ctypes.POINTER(_OwnedString)], ctypes.c_int)
+    bind("csm_arg_convert_timestamp_to_api_string_arguments",
+         [pointer, _StringView, ctypes.POINTER(_OwnedString)], ctypes.c_int)
+    bind("csm_arg_convert_float_to_api_string_arguments",
+         [pointer, ctypes.c_int, ctypes.POINTER(_OwnedString)], ctypes.c_int)
     bind("csm_arg_convert_api_string_arguments_to_data",
          [_StringView, pointer, pointer, ctypes.POINTER(pointer)], ctypes.c_int)
     return library
 
 
 def _library():
-    global _LIBRARY, _MASSDATA_LIBRARY, _DLL_DIRECTORY
+    global _LIBRARY
     if _LIBRARY is not None:
         return _LIBRARY
     with _LOAD_LOCK:
         if _LIBRARY is not None:
             return _LIBRARY
-        folder, library_name, massdata_name = _platform_library_names()
+        folder, library_name = _platform_library_names()
         directory = os.path.join(_BIN_DIR, folder)
         library_path = os.path.join(directory, library_name)
-        massdata_path = os.path.join(directory, massdata_name)
-        if not os.path.isfile(library_path) or not os.path.isfile(massdata_path):
+        if not os.path.isfile(library_path):
             raise ArgumentFormatError(
-                "CSM-C-Arguments 动态库文件缺失：%s 或 %s" % (library_path, massdata_path))
+                "CSM-C-Arguments 动态库文件缺失：%s" % library_path)
         try:
-            if sys.platform == "win32":
-                _DLL_DIRECTORY = os.add_dll_directory(directory)
-                _MASSDATA_LIBRARY = ctypes.CDLL(massdata_path)
-            else:
-                _MASSDATA_LIBRARY = ctypes.CDLL(massdata_path, mode=ctypes.RTLD_GLOBAL)
             _LIBRARY = _bind(ctypes.CDLL(library_path))
         except (OSError, AttributeError) as error:
             raise ArgumentFormatError(
@@ -950,6 +952,65 @@ def build_td(lvtype):
         library.csm_arg_bytes_free(ctypes.byref(result))
 
 
+def build_record(lvtype, child_indices):
+    library = _library()
+    indices = []
+    for index in child_indices:
+        try:
+            index = operator.index(index)
+        except TypeError:
+            raise ArgumentFormatError("子记录索引必须是整数")
+        if not 0 <= index <= 65535:
+            raise ArgumentFormatError("子记录索引超出 uint16 范围")
+        indices.append(index)
+    type_pointer = _new_type(lvtype)
+    array = (ctypes.c_uint16 * len(indices))(*indices) if indices else None
+    result = _OwnedBytes()
+    try:
+        _raise_status(library.csm_arg_build_record(
+            type_pointer, array, len(indices), ctypes.byref(result)))
+        return _read_bytes(result)
+    finally:
+        library.csm_arg_type_release(type_pointer)
+        library.csm_arg_bytes_free(ctypes.byref(result))
+
+
+def build_record_table(lvtype):
+    library = _library()
+    type_pointer = _new_type(lvtype)
+    result = _OwnedBytes()
+    count = ctypes.c_size_t()
+    root = ctypes.c_size_t()
+    try:
+        _raise_status(library.csm_arg_build_record_table(
+            type_pointer, ctypes.byref(result), ctypes.byref(count), ctypes.byref(root)))
+        return _read_bytes(result), root.value, count.value
+    finally:
+        library.csm_arg_type_release(type_pointer)
+        library.csm_arg_bytes_free(ctypes.byref(result))
+
+
+def parse_record_table(data, offset, count):
+    library = _library()
+    try:
+        count = operator.index(count)
+    except TypeError:
+        raise ArgumentFormatError("记录数必须是整数")
+    if not 0 <= count <= 0xffffffff:
+        raise ArgumentFormatError("记录数超出 uint32 范围")
+    raw, keepalive = _bytes_view(bytes(data))
+    type_pointer = ctypes.c_void_p()
+    next_offset = ctypes.c_size_t()
+    try:
+        _raise_status(library.csm_arg_parse_record_table(
+            raw.data, raw.length, offset, count,
+            ctypes.byref(type_pointer), ctypes.byref(next_offset)))
+        return _type_from_native(type_pointer), next_offset.value
+    finally:
+        if type_pointer:
+            library.csm_arg_type_release(type_pointer)
+
+
 def parse_td(data, offset=0):
     library = _library()
     raw, keepalive = _bytes_view(bytes(data))
@@ -1071,6 +1132,37 @@ def convert_data_to_api_string_arguments(data, lvtype=None):
             library.csm_arg_type_release(inferred_pointer)
         if type_pointer:
             library.csm_arg_type_release(type_pointer)
+
+
+def convert_timestamp_to_api_string(data, format_string):
+    from ..lv_variant import lvtype as types
+
+    library = _library()
+    value_pointer = _new_value(data, types.TimestampType)
+    try:
+        view, raw = _text_view(format_string)
+        return _output_string(
+            "csm_arg_convert_timestamp_to_api_string_arguments", (value_pointer, view))
+    finally:
+        library.csm_arg_value_release(value_pointer)
+
+
+def convert_float_to_api_string(data, precision):
+    from ..lv_variant import lvtype as types
+
+    try:
+        precision = operator.index(precision)
+    except TypeError:
+        raise ArgumentFormatError("浮点精度必须是整数")
+    if not 0 <= precision <= 32:
+        raise ArgumentFormatError("浮点精度必须在 0 到 32 之间")
+    library = _library()
+    value_pointer = _new_value(data, types.DBL)
+    try:
+        return _output_string(
+            "csm_arg_convert_float_to_api_string_arguments", (value_pointer, precision))
+    finally:
+        library.csm_arg_value_release(value_pointer)
 
 
 def convert_api_string_arguments_to_data(string, lvtype, prototype=None):
