@@ -3,7 +3,9 @@
 ## 环境
 
 - Python 3.8 及以上。
-- 运行时只用标准库，开发与测试需要 `pytest`。
+- 运行时使用标准库、ctypes 与包内 CSM-C-Arguments 原生库，开发与测试需要 `pytest`。
+- 原生库支持 Windows x86/x64 与 Linux x64/arm64；macOS 和其他架构不在支持范围。
+- `src/csm/arguments/_c_native/bin/` 中的二进制来自 CSM-C-Arguments 上游；`.github/workflows/update-c-arguments-binaries.yml` 定期同步其 `lib/`，更新时同步记录上游提交和许可证。
 
 ```bash
 python -m venv .venv
@@ -70,6 +72,7 @@ python labview/interop/spec/gen_interop_vies.py labview/interop/probes [<python-
 - 新增依赖需要在 `pyproject.toml` 中声明并说明理由。
 - 公共函数使用中文 NumPy 风格 docstring，写明参数、返回值与异常。
 - 注释与文档只描述当前契约与行为事实。
+- 编解码逻辑委托给 CSM-C-Arguments；Python 层只维护 ctypes ABI 适配与 LabVIEW/Python 类型转换，不添加平行的 Python codec。
 
 ## 提交与分支
 

@@ -1,10 +1,21 @@
 # CSM-Python-Arguments
 
-CSM（Communicable State Machine）参数字符串的 Python 编解码实现。
+CSM（Communicable State Machine）参数格式的 Python 接口。SAFESTR、ERRSTR、HEXSTR、MassData、
+CSM API String 与 variant 的编解码委托给 [CSM-C-Arguments](https://github.com/NEVSTOP-LAB/CSM-C-Arguments)
+的 C 实现；Python 层负责 ctypes 绑定，以及 LabVIEW 类型和值对象与 Python 值之间的转换。
+编解码行为以随包的 C 库为准，不保证与旧版 Python 实现完全一致。
 
-CSM 中所有参数与返回值都以字符串承载，背后可以是任意 LabVIEW 数据类型。本项目提供与
-LabVIEW 侧完全一致的编解码能力：既能把 Python 值编码成 CSM 参数字符串，也能把 LabVIEW
-产生的参数字符串还原为 Python 值。
+## 原生库与平台
+
+发布包包含来自 CSM-C-Arguments 上游的共享库，支持 Windows x86/x64 与 Linux x64/arm64；macOS
+及其他架构不在支持范围。二进制对应上游提交
+[`96745ff`](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/commit/96745ff745473e7f06719b0bcc5d6429e3701f24)。
+
+部分此前由 Python helper 提供的可选接口未由 C 公共 ABI 暴露：时间戳自定义输出格式
+([上游 #9](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/9))、浮点自定义精度
+([上游 #11](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/11)) 与 TD 记录表 helper
+([上游 #10](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/10))。前两项在调用时明确报错，
+记录表 helper 不再导出；上游 issue 跟踪补齐情况。
 
 ## 支持范围
 
@@ -112,7 +123,10 @@ api_string.convert_data_to_api_string_arguments(LVTimestamp(1, 0), lv_variant.Ti
 
 编码侧复用同一套上限与校验：嵌套超过 64 层、波形 `attributes` 或变体值不是完整合法的
 variant blob、取值与声明类型不符（整数越界、簇字段个数不符等）都以 `ArgumentFormatError`
-拒绝。因此“编码成功”隐含“同一类型可以解码”。详见 `docs/python-api.md` 的“输入校验”。
+拒绝。因此“编码成功”隐含“同一类型可以解码”。上游 C 库的 variant 深度边界曾出现编码成功但
+无法解码的差异；Python 包在返回 blob 前会调用 C 解码器验证，并由上游
+[#12](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/12) 跟踪修正。详见
+`docs/python-api.md` 的“输入校验”。
 
 ## 线程安全
 
@@ -238,6 +252,7 @@ MassData.massdata_data_type_string(argument)         # '1D DBL'
 | `src/csm/arguments/HexStr.py` | variant 二进制参数（HEXSTR）编解码 |
 | `src/csm/arguments/MassData.py` | 共享缓冲区引用参数（MassData）编解码 |
 | `src/csm/arguments/SafeStr.py` | 安全字符串（SAFESTR）编解码 |
+| `src/csm/arguments/_c_native/` | CSM-C-Arguments ctypes 适配与随包原生库 |
 | `src/csm/arguments/api_string.py` | CSM API String 文本编解码 |
 | `src/csm/arguments/datatypes.py` | LabVIEW 值对象的 Python 表示 |
 | `src/csm/arguments/errors.py` | `ArgumentFormatError` |

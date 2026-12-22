@@ -20,7 +20,7 @@
 ===============================  ==========================================
 """
 
-from .protocol import SAFESTR, _split_argument_type, _with_argument_type
+from ._c_native import c_api
 
 #: CSM 关键字，长的排在前面以避免短关键字截断长关键字；对应 `CSM - Keywords.vi` 的 `Keywords`
 KEYWORDS = ("->|", "->", "-@", "-&", "<-", "\r", "\n", "\t", "//", ">>>>", ">>>", ">>", ";", ",")
@@ -31,13 +31,6 @@ KEYWORDS_PERCENT = dict((word, "".join("%%%02X" % byte for byte in word.encode("
 
 #: `%` 的转义序列
 PERCENT_ESCAPE = "%25"
-
-
-def _revert_keywords(text):
-    """把关键字与 `%` 的转义序列换回原文；先换关键字，再换 `%`。"""
-    for word in KEYWORDS:
-        text = text.replace(KEYWORDS_PERCENT[word], word)
-    return text.replace(PERCENT_ESCAPE, "%")
 
 
 def make_string_arguments_safe(argument_string, ignore_argument_type=False):
@@ -59,15 +52,7 @@ def make_string_arguments_safe(argument_string, ignore_argument_type=False):
         不含关键字时原样返回（`%` 仍会转义为 `%25`）。
     """
     text = "" if argument_string is None else str(argument_string)
-    escaped = text.replace("%", "%25")
-    escaped_keyword = False
-    for word in KEYWORDS:
-        if word in escaped:
-            escaped = escaped.replace(word, KEYWORDS_PERCENT[word])
-            escaped_keyword = True
-    if escaped_keyword and not ignore_argument_type:
-        return _with_argument_type(SAFESTR, escaped)
-    return escaped
+    return c_api.make_string_arguments_safe(text, ignore_argument_type)
 
 
 def revert_arguments_safe_string(safe_argument_string, force_convert=False):
@@ -93,12 +78,7 @@ def revert_arguments_safe_string(safe_argument_string, force_convert=False):
         未携带 `SAFESTR` 标记且 `force_convert` 为 False 时原样返回。
     """
     text = "" if safe_argument_string is None else str(safe_argument_string)
-    marker, body = _split_argument_type(text)
-    if marker.upper() != SAFESTR.upper():
-        if not force_convert:
-            return text
-        body = text
-    return _revert_keywords(body)
+    return c_api.revert_arguments_safe_string(text, force_convert)
 
 
 __all__ = ["KEYWORDS", "KEYWORDS_PERCENT",

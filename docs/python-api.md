@@ -1,6 +1,7 @@
 # Python 接口说明
 
-导入根为 `csm.arguments`，运行时不依赖第三方库。
+导入根为 `csm.arguments`，运行时仅依赖 Python 标准库与包内 CSM-C-Arguments 原生库。
+原生库支持 Windows x86/x64 与 Linux x64/arm64，不支持 macOS。
 
 编解码函数一律按 LabVIEW VI 命名，一一对应，不提供别名。各类型模块的
 `data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
@@ -212,10 +213,19 @@ LabVIEW variant 二进制格式。`HexStr` 与 `api_string` 的变体值都按�
 | `split_blob(data)` | 取出根类型与数据区 |
 | `blob_size(data, offset)` | 量出一个 blob 的字节数 |
 | `build_td(lvtype, record=False)` / `parse_td(data, offset, record=False)` | 类型描述符编解码 |
-| `build_record_table(lvtype)` | 生成 blob 记录表 |
 | `td_words(lvtype)` / `words_to_bytes(words)` | TD 与 LabVIEW `type string`（I16 数组）互转 |
 | `encode_data(lvtype, value)` / `decode_data(lvtype, data, offset=0)` | 数据区编解码 |
 | `path_components(text)` / `components_to_path(components)` | 路径文本与 LabVIEW 路径分量互转 |
+
+`build_td` / `parse_td` 只接受独立类型描述符。C 公共 API 未提供 TD 记录表 helper，
+因此 `build_record_table` 不再导出；跟踪上游 issue
+[#10](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/10)。
+
+`api_string.timestamp.data_to_api_string` 的自定义格式参数与
+`api_string.floating.data_to_api_string` 的非缺省精度目前由 C 公共 API 不支持，调用时抛出
+`ArgumentFormatError`；分别跟踪上游 issue
+[#9](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/9) 与
+[#11](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/11)。
 
 ## 线程安全
 
@@ -250,7 +260,9 @@ Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原�
 - **单精度收窄**：SGL 与 CSG 按 IEEE754 收窄到单精度，编码与解码都如此。
 - **时间戳**：RFC3339 的时区偏移超出 `±23:59` 或加上偏移后超出 `datetime` 表示范围时拒绝。
 - **variant blob**：读取范围、长度、计数、记录引用顺序、链接出的类型深度、blob 头部不变量
-  （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验，详见 `variant-binary-format.md`。
+  （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验；编码返回前用 C 解码器验证输出可读。
+  上游编码与解码的嵌套深度边界差异由 issue
+  [#12](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/12) 跟踪，详见 `variant-binary-format.md`。
 - **MassData**：引用前缀与字段区分大小写，`Start` / `Size` 为 u64 且落在当前缓存容量范围内；
   数据类型必须是不含 NUL 的可编码字符串；数据长度不超过缓存容量；生成的参数（UTF-8 含结尾
   NUL）不超过 256 字节，超长时拒绝且不写入。

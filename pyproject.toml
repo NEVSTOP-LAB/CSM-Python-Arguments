@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "csm-arguments"
-version = "0.2.1"
-description = "CSM 参数编解码：SAFESTR / ERRSTR / HEXSTR / MassData 与 CSM API String 的 Python 实现"
+version = "0.3.0"
+description = "CSM 参数编解码的 Python ctypes 包装：SAFESTR / ERRSTR / HEXSTR / MassData / API String"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
@@ -23,7 +23,8 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Operating System :: OS Independent",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = []
@@ -44,6 +45,7 @@ license-files = ["LICENSE"]
 
 [tool.setuptools.package-data]
 "csm.arguments._massdata" = ["bin/*/*"]
+"csm.arguments._c_native" = ["LICENSE-*", "bin/*/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

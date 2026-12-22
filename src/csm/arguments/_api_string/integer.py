@@ -4,9 +4,8 @@
 输入为空串时取原型值；值前面的 `Tag:` 前缀在解码时忽略。
 """
 
-import re
-
-from ..errors import ArgumentFormatError
+from ..lv_variant import lvtype as _lv
+from .._c_native import c_api
 
 #: 数量级后缀到倍数的映射
 MAGNITUDE_FACTORS = {"k": 1000, "K": 1000, "m": 1000000, "M": 1000000}
@@ -16,22 +15,6 @@ BASE_SUFFIXES = {"d": 10, "h": 16, "o": 8, "b": 2}
 
 #: 进制前缀（不区分大小写）到进制的映射
 BASE_PREFIXES = {"0d": 10, "0x": 16, "0o": 8, "0b": 2}
-
-_DIGIT_PATTERNS = {
-    2: re.compile(r"^[01]+$"),
-    8: re.compile(r"^[0-7]+$"),
-    10: re.compile(r"^[0-9]+$"),
-    16: re.compile(r"^[0-9a-fA-F]+$"),
-}
-
-
-def _strip_tag(string):
-    """去掉值前面的 `Tag:` 前缀；无冒号时返回去空白后的原串。"""
-    body = "" if string is None else str(string).strip()
-    if ":" in body:
-        return body.rsplit(":", 1)[1].strip()
-    return body
-
 
 def data_to_api_string(data):
     """把整数编码为 API String。
@@ -46,7 +29,7 @@ def data_to_api_string(data):
     str
         十进制文本。
     """
-    return str(int(data))
+    return c_api.convert_data_to_api_string_arguments(int(data))
 
 
 def api_string_to_data(string, prototype=0):
@@ -68,38 +51,8 @@ def api_string_to_data(string, prototype=0):
     ArgumentFormatError
         文本不是合法的整数写法，或数字部分与声明的进制不符。
     """
-    body = _strip_tag(string)
-    if not body:
-        return int(prototype)
-
-    sign = 1
-    if body[0] in "+-":
-        sign = -1 if body[0] == "-" else 1
-        body = body[1:].strip()
-        if not body:
-            raise ArgumentFormatError("整数文本缺少数字部分：%r" % (string,))
-
-    base = 10
-    factor = 1
-    lowered = body.lower()
-    if lowered[:2] in BASE_PREFIXES:
-        base = BASE_PREFIXES[lowered[:2]]
-        digits = body[2:]
-    elif body[-1].lower() in BASE_SUFFIXES:
-        base = BASE_SUFFIXES[body[-1].lower()]
-        digits = body[:-1]
-    elif body[-1] in MAGNITUDE_FACTORS:
-        factor = MAGNITUDE_FACTORS[body[-1]]
-        digits = body[:-1]
-    else:
-        digits = body
-
-    digits = digits.strip()
-    if not digits:
-        raise ArgumentFormatError("整数文本缺少数字部分：%r" % (string,))
-    if not _DIGIT_PATTERNS[base].match(digits):
-        raise ArgumentFormatError("整数文本 %r 不是合法的 %d 进制数字" % (string, base))
-    return sign * factor * int(digits, base)
+    text = "" if string is None else str(string)
+    return c_api.convert_api_string_arguments_to_data(text, _lv.I64, prototype)
 
 
 __all__ = [

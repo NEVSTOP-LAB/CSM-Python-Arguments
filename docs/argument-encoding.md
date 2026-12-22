@@ -131,15 +131,16 @@ MassData 参数只保存数据在环形缓冲区中的位置、长度与可选�
 | Integer | 十进制，及 `0d`/`0x`/`0b`/`0o` 前缀、`H`/`O`/`B`/`D` 后缀、`k`/`M` 数量级 |
 | Integer（范围） | 解码不校验取值是否落在声明类型的范围内，与 `Convert API String Arguments to Data` 的实测行为一致；编码会校验并拒绝越界值 |
 | Float | 普通小数、科学计数法、工程数量级后缀 `Y Z E P T G M k m u n p f a z y`、特殊值 `e` `-e` `pi` `-pi` `inf` `+inf` `-inf` `NaN` |
-| Float（数量级） | 数量级超出 SI 后缀范围（`y`..`Y`，即 10^-24..10^27）时改用科学计数法，保证往返不丢值 |
+| Float（精度） | 输出格式由 CSM-C-Arguments 决定；`api_string.floating.data_to_api_string` 只接受缺省精度 6，非缺省值抛 `ArgumentFormatError`，跟踪上游 issue [#11](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/11) |
 | Float（范围） | 仅 SGL / DBL；扩展精度 `EXT` 与带物理单位的数值（`0x19..0x1E`）不在支持范围 |
 | Float（单精度） | SGL 的编码与解码都按 IEEE754 收窄到单精度：`1/3` 编码为 `333.333343m`（DBL 为 `333.333333m`）、`0.1` 为 `100.000001m`（DBL 为 `100m`）；超出单精度范围的取值收窄为 `±inf` |
 | Complex | `a +bi` / `a -bi`（虚部符号前有一个空格，与 LabVIEW 输出一致）；解码同时接受无空格的 `a+bi` / `a-bi`；实部虚部遵循 Float 格式 |
 | Complex（范围） | 仅 CSG / CDB；扩展精度 `CXT` 与带物理单位的复数不在支持范围 |
 | Complex（单精度） | CSG 的实部与虚部各自收窄到单精度，编码与解码都如此（LabVIEW 实测编码逐分量收窄，与 SGL 一致） |
 | Timestamp | `TimeStamp_String(Format_String)`，缺省格式为 RFC3339 |
-| Timestamp（时区） | RFC3339 按自带的偏移解释；带格式串的文本按**本机时区**的墙钟时间解释与写出（与 `Text to Timestamp` 一致） |
+| Timestamp（时区） | RFC3339 按自带的偏移解释；带格式串的文本按 CSM-C-Arguments 规则解析 |
 | Timestamp（精度） | 缺省 RFC3339 只输出毫秒，往返丢失亚毫秒精度；HEXSTR 保留完整的 2^-64 秒 |
+| Timestamp（自定义输出） | C 公共 API 暂未暴露自定义输出格式；传入格式串抛 `ArgumentFormatError`，跟踪上游 issue [#9](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/issues/9) |
 | Enum | 枚举项文本，或 `[number][--\|__\|==][enum string]` |
 | Array | `,` 分隔元素、`;` 分隔行，`[]` 为可选边界；编码时校验矩形性与嵌套层数，与二进制编码一致 |
 | Array（维数） | 只支持到二维；更高维 LabVIEW 的编解码都报错，Python 同样拒绝 |

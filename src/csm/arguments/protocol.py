@@ -9,6 +9,8 @@
 
 import re
 
+from ._c_native import c_api
+
 #: 匹配开头的 `<标记>` 前缀
 _MARKER_PATTERN = re.compile(r"^<([^<>]*)>")
 
@@ -56,7 +58,8 @@ def argument_type(arguments):
     str
         类型标记原文（区分大小写）；无标记或 `<>` 时返回空串。
     """
-    return _split_argument_type(arguments)[0]
+    text = "" if arguments is None else str(arguments)
+    return c_api.argument_type(text)
 
 
 __all__ = ["SAFESTR", "ERRSTR", "HEXSTR", "MASSDATA", "argument_type"]

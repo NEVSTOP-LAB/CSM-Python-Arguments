@@ -1,0 +1,238 @@
+# 每日检查 CSM-C-Arguments main 的 lib/；二进制或上游提交变化时更新随包文件、
+# 来源提交与 patch 版本，测试后在固定分支创建或更新 PR。
+
+name: Update CSM-C-Arguments Binaries
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-c-arguments-binaries
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+env:
+  UPSTREAM_REPO: NEVSTOP-LAB/CSM-C-Arguments
+  UPDATE_BRANCH: chore/update-c-arguments-binaries
+
+jobs:
+  update:
+    name: Sync upstream lib
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Prepare update branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if git ls-remote --exit-code --heads origin "$UPDATE_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$UPDATE_BRANCH"
+            git checkout -B "$UPDATE_BRANCH" "origin/$UPDATE_BRANCH"
+          else
+            git checkout -B "$UPDATE_BRANCH" origin/main
+          fi
+
+      - name: Resolve upstream main commit
+        id: upstream
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA=$(gh api "repos/$UPSTREAM_REPO/commits/main" --jq .sha)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Download codeload source and sync lib
+        id: sync
+        env:
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          set -euo pipefail
+          SOURCE_DIR="$RUNNER_TEMP/csm-c-arguments"
+          ARCHIVE="$RUNNER_TEMP/csm-c-arguments.tar.gz"
+          mkdir -p "$SOURCE_DIR"
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/$UPSTREAM_REPO/tar.gz/$UPSTREAM_SHA" \
+            --output "$ARCHIVE"
+          tar -xzf "$ARCHIVE" --strip-components=1 -C "$SOURCE_DIR"
+          export SOURCE_DIR
+          python - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          source = pathlib.Path(os.environ["SOURCE_DIR"]) / "lib"
+          sha = os.environ["UPSTREAM_SHA"]
+          files = {
+              "src/csm/arguments/_c_native/bin/win32/libcsm_arguments.x86.dll":
+                  ("libcsm_arguments.x86.dll", b"MZ"),
+              "src/csm/arguments/_c_native/bin/win32/csm_massdata.x86.dll":
+                  ("csm_massdata.x86.dll", b"MZ"),
+              "src/csm/arguments/_c_native/bin/win64/libcsm_arguments.x64.dll":
+                  ("libcsm_arguments.x64.dll", b"MZ"),
+              "src/csm/arguments/_c_native/bin/win64/csm_massdata.x64.dll":
+                  ("csm_massdata.x64.dll", b"MZ"),
+              "src/csm/arguments/_c_native/bin/linux64/libcsm_arguments.x64.so":
+                  ("libcsm_arguments.x64.so", b"\x7fELF"),
+              "src/csm/arguments/_c_native/bin/linux64/libcsm_massdata.x64.so.1":
+                  ("libcsm_massdata.x64.so.1", b"\x7fELF"),
+              "src/csm/arguments/_c_native/bin/linux-arm64/libcsm_arguments.arm64.so":
+                  ("libcsm_arguments.arm64.so", b"\x7fELF"),
+              "src/csm/arguments/_c_native/bin/linux-arm64/libcsm_massdata.arm64.so.1":
+                  ("libcsm_massdata.arm64.so.1", b"\x7fELF"),
+          }
+          missing = []
+          changed = []
+          payloads = {}
+          for local_name, (upstream_name, magic) in files.items():
+              source_file = source / upstream_name
+              if not source_file.is_file():
+                  missing.append("lib/" + upstream_name)
+                  continue
+              payload = source_file.read_bytes()
+              if not payload.startswith(magic):
+                  raise SystemExit("上游文件格式不符合预期: lib/" + upstream_name)
+              payloads[local_name] = payload
+          output = pathlib.Path(os.environ["GITHUB_OUTPUT"])
+          if missing:
+              with output.open("a", encoding="utf-8") as handle:
+                  handle.write("changed=false\n")
+              print("::warning::上游 %s@main 缺少文件，跳过本次同步: %s" % (
+                  os.environ["UPSTREAM_REPO"], ", ".join(missing)))
+              raise SystemExit(0)
+
+          for local_name, payload in payloads.items():
+              target = pathlib.Path(local_name)
+              if not target.is_file() or target.read_bytes() != payload:
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(payload)
+                  changed.append(local_name)
+
+          api_path = pathlib.Path("src/csm/arguments/_c_native/c_api.py")
+          api_text = api_path.read_text(encoding="utf-8")
+          match = re.search(r'^UPSTREAM_COMMIT = "([0-9a-f]{40})"$',
+                            api_text, flags=re.MULTILINE)
+          if match is None:
+              raise SystemExit("未能读取 c_api.py 中的 UPSTREAM_COMMIT")
+          old_sha = match.group(1)
+          if old_sha != sha:
+              api_text, replacements = re.subn(
+                  r'^UPSTREAM_COMMIT = "[0-9a-f]{40}"$',
+                  'UPSTREAM_COMMIT = "%s"' % sha,
+                  api_text, count=1, flags=re.MULTILINE)
+              if replacements != 1:
+                  raise SystemExit("更新 c_api.py 的 UPSTREAM_COMMIT 失败")
+              api_path.write_text(api_text, encoding="utf-8")
+              changed.append(str(api_path))
+
+              readme_path = pathlib.Path("README.md")
+              readme_text = readme_path.read_text(encoding="utf-8")
+              readme_text, replacements = re.subn(
+                  r'(CSM-C-Arguments/commit/)[0-9a-f]{40}',
+                  r'\g<1>' + sha,
+                  readme_text, count=1)
+              if replacements != 1:
+                  raise SystemExit("更新 README.md 中的上游提交链接失败")
+              readme_path.write_text(readme_text, encoding="utf-8")
+              changed.append(str(readme_path))
+
+          if not changed:
+              with output.open("a", encoding="utf-8") as handle:
+                  handle.write("changed=false\n")
+              print("上游 CSM-C-Arguments lib 与当前版本一致")
+              raise SystemExit(0)
+
+          pyproject_path = pathlib.Path("pyproject.toml")
+          content = pyproject_path.read_text(encoding="utf-8")
+          match = re.search(r'^version = "(\d+)\.(\d+)\.(\d+)"$',
+                            content, flags=re.MULTILINE)
+          if match is None:
+              raise SystemExit("未能读取 pyproject.toml 中的三段式版本号")
+          new_version = "%s.%s.%d" % (
+              match.group(1), match.group(2), int(match.group(3)) + 1)
+          updated, replacements = re.subn(
+              r'^version = "[^"]+"$', 'version = "%s"' % new_version,
+              content, count=1, flags=re.MULTILINE)
+          if replacements != 1:
+              raise SystemExit("更新 pyproject.toml 版本号失败")
+          pyproject_path.write_text(updated, encoding="utf-8")
+
+          with output.open("a", encoding="utf-8") as handle:
+              handle.write("changed=true\n")
+              handle.write("new_version=%s\n" % new_version)
+              handle.write("upstream_sha=%s\n" % sha)
+              handle.write("updated_files=%s\n" % " ".join(changed))
+          print("同步上游提交: %s" % sha)
+          print("更新文件: %s" % ", ".join(changed))
+          print("新版本号: %s" % new_version)
+          PY
+
+      - name: Run tests
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest
+
+      - name: Commit and create or update PR
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW_VERSION: ${{ steps.sync.outputs.new_version }}
+          UPSTREAM_SHA: ${{ steps.sync.outputs.upstream_sha }}
+          UPDATED_FILES: ${{ steps.sync.outputs.updated_files }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/csm/arguments/_c_native/bin \
+            src/csm/arguments/_c_native/c_api.py README.md pyproject.toml
+          git commit -m "chore: 同步 CSM-C-Arguments 原生库 ${NEW_VERSION}"
+          git push origin "$UPDATE_BRANCH"
+
+          python - <<'PY'
+          import os
+          import pathlib
+
+          lines = [
+              "上游 `NEVSTOP-LAB/CSM-C-Arguments` 的 `main` 分支有原生库更新。",
+              "",
+              "- 上游提交：`%s`" % os.environ["UPSTREAM_SHA"],
+              "- Python 包版本：`%s`" % os.environ["NEW_VERSION"],
+              "- 更新文件：",
+          ]
+          lines.extend("- `%s`" % name for name in os.environ["UPDATED_FILES"].split())
+          lines.extend(["", "由 `.github/workflows/update-c-arguments-binaries.yml` 自动生成。"])
+          pathlib.Path(os.environ["RUNNER_TEMP"], "pr-body.md").write_text(
+              "\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+          TITLE="chore: 同步 CSM-C-Arguments 原生库并升级到 ${NEW_VERSION}"
+          PR_NUMBER=$(gh pr list --head "$UPDATE_BRANCH" --state open \
+            --json number --jq '.[0].number // empty')
+          if [ -z "$PR_NUMBER" ]; then
+            gh pr create --base main --head "$UPDATE_BRANCH" \
+              --title "$TITLE" --body-file "$RUNNER_TEMP/pr-body.md"
+            PR_NUMBER=$(gh pr list --head "$UPDATE_BRANCH" --state open \
+              --json number --jq '.[0].number // empty')
+          else
+            gh pr edit "$PR_NUMBER" --title "$TITLE" \
+              --body-file "$RUNNER_TEMP/pr-body.md"
+          fi
+          test -n "$PR_NUMBER"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq '{number,title,state,head:.head.ref}'
+          gh workflow run CI --ref "$UPDATE_BRANCH"

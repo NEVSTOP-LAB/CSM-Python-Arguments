@@ -5,6 +5,8 @@ CSM API String 不带 `<SafeStr>` 类型标记，因此编码时忽略标记、�
 """
 
 from ..SafeStr import KEYWORDS, make_string_arguments_safe, revert_arguments_safe_string
+from ..lv_variant import lvtype as _lv
+from .._c_native import c_api
 
 
 def data_to_api_string(data):
@@ -20,8 +22,8 @@ def data_to_api_string(data):
     str
         转义后的文本；不含 `<SafeStr>` 类型标记。
     """
-    return make_string_arguments_safe("" if data is None else str(data),
-                                      ignore_argument_type=True)
+    return c_api.convert_data_to_api_string_arguments(
+        "" if data is None else str(data), _lv.String)
 
 
 def api_string_to_data(string):
@@ -37,8 +39,8 @@ def api_string_to_data(string):
     str
         还原后的文本；类型标记存在时一并去掉。
     """
-    return revert_arguments_safe_string("" if string is None else str(string),
-                                        force_convert=True)
+    text = "" if string is None else str(string)
+    return c_api.convert_api_string_arguments_to_data(text, _lv.String)
 
 
 __all__ = ["KEYWORDS", "data_to_api_string", "api_string_to_data"]

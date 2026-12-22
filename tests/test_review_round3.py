@@ -32,10 +32,11 @@ def test_scientific_fallback_avoids_collision():
     assert floating.data_to_api_string(first) != floating.data_to_api_string(second)
 
 
-def test_engineering_path_keeps_precision_contract():
-    """SI 后缀范围内的取值仍按 `precision` 保留小数，与 LabVIEW 输出一致。"""
+def test_default_precision_uses_c_format_and_custom_precision_is_rejected():
+    """默认精度由 C 实现决定；C API 未公开的自定义精度明确拒绝。"""
     assert floating.data_to_api_string(1.23456789) == "1.234568"
-    assert floating.data_to_api_string(1.23456789, precision=8) == "1.23456789"
+    with pytest.raises(ArgumentFormatError, match="issues/11"):
+        floating.data_to_api_string(1.23456789, precision=8)
 
 
 # ---------------------------------------------------------------------------

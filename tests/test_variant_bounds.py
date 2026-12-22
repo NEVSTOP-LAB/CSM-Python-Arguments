@@ -119,18 +119,15 @@ def test_wrong_cookie_is_rejected():
 
 
 def test_deeply_nested_variant_is_rejected(monkeypatch):
-    """超过深度上限的嵌套 variant 被拒绝，不会递归到栈溢出。
-
-    编码侧与解码侧共用同一上限，因此构造超限字节前先把上限临时放宽。
-    """
+    """C 库的 64 层限制在 Python 常量被提高后仍有效。"""
     limit = V.bounds.MAX_NESTING
     monkeypatch.setattr(V.bounds, "MAX_NESTING", limit + 64)
     inner = V.build_blob(1, V.I32)
-    for _ in range(limit + 32):
+    for _ in range(64):
         inner = V.build_blob(inner, V.Variant)
-    monkeypatch.setattr(V.bounds, "MAX_NESTING", limit)
+    assert V.decode_blob(inner)[0]
     with pytest.raises(ArgumentFormatError):
-        V.decode_blob(inner)
+        V.build_blob(inner, V.Variant)
 
 
 def test_encoder_refuses_depth_the_decoder_would_reject():
