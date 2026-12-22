@@ -11,7 +11,7 @@ import threading
 from ..errors import ArgumentFormatError
 
 
-UPSTREAM_COMMIT = "bcb98264c853984bbc92ae014eac67df810fac4a"
+UPSTREAM_COMMIT = "36cc3c4539268a9368a45767395f3d093c44c32b"
 
 _BIN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin")
 _LIBRARY = None

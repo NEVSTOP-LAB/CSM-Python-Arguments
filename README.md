@@ -9,7 +9,7 @@ CSM API String 与 variant 的编解码委托给 [CSM-C-Arguments](https://githu
 
 发布包包含来自 CSM-C-Arguments 上游的共享库，支持 Windows x86/x64 与 Linux x64/arm64；macOS
 及其他架构不在支持范围。二进制对应上游提交
-[`bcb9826`](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/commit/bcb98264c853984bbc92ae014eac67df810fac4a)。
+[`36cc3c4`](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/commit/36cc3c4539268a9368a45767395f3d093c44c32b)。
 每个平台的 CSM-C-Arguments 共享库动态依赖对应的 CSM-MassData 共享库；两者均随包提供。
 
 ## 支持范围
