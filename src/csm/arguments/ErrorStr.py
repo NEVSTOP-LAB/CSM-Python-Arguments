@@ -21,25 +21,8 @@ LabVIEW 错误簇的错误描述通常含回车换行，直接作为 CSM 参数�
 ============================  =======================================
 """
 
-import re
-
 from . import datatypes
-from .errors import ArgumentFormatError
-from .protocol import ERRSTR, SAFESTR, _split_argument_type, _with_argument_type
-from .SafeStr import make_string_arguments_safe, revert_arguments_safe_string
-
-#: 错误参数头部 `[Kind: code]`；`Kind` 为纯字母，数字前可有空白，`]` 必须紧跟数字
-_PATTERN = re.compile(r"^\[([A-Za-z]+):[ \t]*([+-]?[0-9]+)\](.*)$", re.S)
-
-#: `code` 的取值边界，对应 VI 的 I32 端子
-_I32_MIN = -2147483648
-_I32_MAX = 2147483647
-
-
-def _to_i32(value):
-    """把超出 I32 的 `code` 按边界饱和。"""
-    return max(_I32_MIN, min(_I32_MAX, value))
-
+from ._c_native import c_api
 
 def convert_error_to_argument(error):
     """把 LabVIEW 错误簇转换为 CSM 错误参数。
@@ -58,14 +41,7 @@ def convert_error_to_argument(error):
         `<ErrStr>[Error|Warning: code] source`；`code` 为 0 时返回空串。
     """
     item = datatypes.error_of(error)
-    if item.code < _I32_MIN or item.code > _I32_MAX:
-        raise ArgumentFormatError(
-            "错误码 %d 超出 I32 的取值范围 [%d, %d]" % (item.code, _I32_MIN, _I32_MAX))
-    if item.code == 0:
-        return ""
-    kind = "Error" if item.status else "Warning"
-    body = make_string_arguments_safe(item.source, ignore_argument_type=True)
-    return _with_argument_type(ERRSTR, "[%s: %d]%s" % (kind, item.code, body))
+    return c_api.convert_error_to_argument(item)
 
 
 def convert_argument_to_error(argument):
@@ -89,20 +65,7 @@ def convert_argument_to_error(argument):
         `source` 去掉两端空白，`SAFESTR` 标记的参数只去尾部空白。
     """
     text = "" if argument is None else str(argument)
-    if not text.strip():
-        return datatypes.LVError(False, 0, "")
-    marker, body = _split_argument_type(text)
-    upper = marker.upper()
-    if upper == SAFESTR.upper():
-        reverted = revert_arguments_safe_string(text, force_convert=True)
-        return datatypes.LVError(True, 0, reverted.rstrip())
-    source = body if upper == ERRSTR.upper() else text
-    source = revert_arguments_safe_string(source, force_convert=True).strip()
-    match = _PATTERN.match(source)
-    if match is None:
-        return datatypes.LVError(True, 0, source)
-    kind, code, description = match.group(1), int(match.group(2)), match.group(3)
-    return datatypes.LVError(kind.lower() != "warning", _to_i32(code), description.strip())
+    return c_api.convert_argument_to_error(text)
 
 
 __all__ = ["convert_error_to_argument", "convert_argument_to_error"]

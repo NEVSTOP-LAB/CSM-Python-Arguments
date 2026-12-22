@@ -5,6 +5,21 @@ import pytest
 import labview_samples as samples
 from csm.arguments import datatypes as dt
 from csm.arguments import lv_variant as V
+from csm.arguments.errors import ArgumentFormatError
+
+
+def test_record_table_round_trip():
+    lvtype = V.LVCluster([("a", V.I32), ("b", V.String)])
+    records, root, count = V.build_record_table(lvtype)
+    parsed, offset = V.parse_record_table(b"x" + records, 1, count)
+    assert root == count - 1
+    assert offset == len(records) + 1
+    assert V.build_td(parsed) == V.build_td(lvtype)
+    assert V.build_record(V.I32) == V.build_record_table(V.I32)[0]
+    with pytest.raises(ArgumentFormatError):
+        V.parse_record_table(records[:-1], 0, count)
+    with pytest.raises(ArgumentFormatError):
+        V.build_record(V.LVArray(V.I32, 1), [65536])
 
 
 @pytest.mark.parametrize("sample", samples.SAMPLES, ids=lambda s: s["key"])

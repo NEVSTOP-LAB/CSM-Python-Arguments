@@ -1,7 +1,9 @@
 # LabVIEW 侧验证
 
-Python 实现的正确性以 LabVIEW 侧的真实行为为准。验证方式：用 AIXML 生成探针 VI，在 LabVIEW
-2026 (64-bit) 上运行，把结果读回后与 Python 的输出逐字节比对。
+本页的对照结果记录于 Python 编解码迁移到 CSM-C-Arguments 之前，描述当时的 LabVIEW 实测基线。
+当前 Python 包将编解码委托给随包的 CSM-C-Arguments 原生库，行为以该 C 实现为准；历史结果不
+代表当前版本的逐项互操作结论。验证方式仍为：用 AIXML 生成探针 VI，在 LabVIEW 2026 (64-bit)
+上运行，把结果读回后与 Python 的输出逐字节比对。
 
 ## 探针生成
 
@@ -153,7 +155,7 @@ VI 内嵌 Python 代码的入口 `labview/interop/check.py`（用例表与判定
 | variant 二进制格式 | `tests/labview_samples.py` | `labview/specs/core.json`、`wf2.json` |
 | CSM 参数编解码 VI | `tests/labview_codec_samples.py` | `labview/specs/csm_codec*.json` |
 
-`tests/` 下的测试直接以这些基线断言，因此 Python 实现的行为漂移会被测试捕获。
+`tests/` 下的测试使用这些历史基线；切换到 C 实现后，只有仍与当前 C 行为对应的基线继续适用。
 
 ## 复现步骤
 

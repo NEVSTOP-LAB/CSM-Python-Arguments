@@ -261,14 +261,15 @@ def test_timestamp_format_string_uses_local_time():
     assert decoded == datetime.datetime(2023, 10, 11, 22, 54, 33).astimezone(datetime.timezone.utc)
 
 
-def test_timestamp_format_string_round_trip():
-    """用格式串写出的文本可再读回同一时刻。"""
+def test_timestamp_custom_output_format_round_trip():
+    """自定义格式按本地时间输出并可解码。"""
     from csm.arguments.api_string import timestamp
 
     labview_format = "%<%Y-%m-%d %H:%M:%S>T"
     moment = datetime.datetime(2023, 10, 11, 22, 54, 33, tzinfo=datetime.timezone.utc)
     text = timestamp.data_to_api_string(moment, labview_format)
-    assert timestamp.api_string_to_data(text, labview_format) == moment
+    assert text.endswith("(" + labview_format + ")")
+    assert timestamp.api_string_to_data(text) == moment
 
 
 def test_cluster_tag_and_positional_mode():

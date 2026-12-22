@@ -19,6 +19,7 @@ from .errors import ArgumentFormatError
 from .lv_variant import lvtype as _lv
 from ._api_string import (array, boolean, cluster, complex, convert, enum, floating, integer,
                           string, timestamp, waveform)
+from ._c_native import c_api
 
 
 def convert_data_to_api_string_arguments(data, lvtype=None):
@@ -52,9 +53,7 @@ def convert_data_to_api_string_arguments(data, lvtype=None):
     `reference cluster data` 不适用（簇类型本身带字段名与字段类型）；
     `No Tag Mode(F)` 尚未提供。
     """
-    if lvtype is None:
-        lvtype = _lv.infer(data)
-    return convert.data_to_api_string(data, lvtype)
+    return c_api.convert_data_to_api_string_arguments(data, lvtype)
 
 
 def _resolve_lvtype(lvtype, prototype):
@@ -112,7 +111,8 @@ def convert_api_string_arguments_to_data(string, lvtype=None, prototype=None):
     `Strict Label Check?(T)` 尚未提供，簇解码按标签能否解析到字段自动选择模式。
     """
     target, proto = _resolve_lvtype(lvtype, prototype)
-    return convert.api_string_to_data(string, target, proto)
+    text = "" if string is None else str(string)
+    return c_api.convert_api_string_arguments_to_data(text, target, proto)
 
 
 __all__ = [

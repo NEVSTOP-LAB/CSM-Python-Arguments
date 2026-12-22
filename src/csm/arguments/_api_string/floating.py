@@ -9,6 +9,8 @@ import re
 import struct
 
 from ..errors import ArgumentFormatError
+from ..lv_variant import lvtype as _lv
+from .._c_native import c_api
 
 #: 工程数量级后缀到 10 的幂的映射
 MAGNITUDE_EXPONENTS = {
@@ -26,12 +28,6 @@ SPECIAL_VALUES = {
     "+inf": math.inf,
     "-inf": -math.inf,
     "nan": math.nan,
-}
-
-#: 工程数量级（3 的倍数的十进制指数）到后缀；`0` 无后缀
-ENGINEERING_SUFFIXES = {
-    -24: "y", -21: "z", -18: "a", -15: "f", -12: "p", -9: "n", -6: "u", -3: "m",
-    0: "", 3: "k", 6: "M", 9: "G", 12: "T", 15: "P", 18: "E", 21: "Z", 24: "Y",
 }
 
 #: 小数部分的正则
@@ -57,26 +53,6 @@ def narrow_to_single(value):
         return math.inf if number > 0 else -math.inf
 
 
-def _scientific(number):
-    """超出 SI 后缀范围时改用科学计数法。
-
-    取 `repr` 的最短往返表示：DBL 需要 17 位有效数字才能唯一还原，Python 的 `repr`
-    给出的就是能唯一还原的最短串，因此这里不再按 `precision` 截断。
-    """
-    text = repr(float(number))
-    if "e" not in text and "E" not in text:
-        text = "%.17E" % number
-    return text.replace("e", "E")
-
-
-def _trim_trailing_zeros(string):
-    """去掉小数部分末尾的 0 以及多余的小数点。"""
-    if "." not in string:
-        return string
-    trimmed = string.rstrip("0").rstrip(".")
-    return trimmed or "0"
-
-
 def as_real(data):
     """把值规整为浮点数；不合法时抛 `ArgumentFormatError`。"""
     if isinstance(data, bool) or not isinstance(data, (int, float)):
@@ -87,45 +63,26 @@ def as_real(data):
 def data_to_api_string(data, precision=6):
     """把浮点数编码为 API String。
 
-    采用工程计数法：尾数落在 `[1, 1000)`，按 3 的倍数选择 SI 后缀；
-    尾数保留 `precision` 位小数并去掉末尾的 0。
+    输出格式由 CSM-C-Arguments 决定。
 
     Parameters
     ----------
     data : object
         待编码的值，按 `float(data)` 取浮点数。
     precision : int, optional
-        尾数的小数位数，默认 6。
+        工程计数法尾数小数位数，范围为 0 至 32。
 
     Returns
     -------
     str
-        工程计数法文本，尾数按 `precision` 保留小数；数量级超出 SI 后缀范围时改用
-        科学计数法（最短往返表示，不按 `precision` 截断）；`NaN`、`inf`、`-inf`
-        为特殊值文本。
+        CSM-C-Arguments 生成的浮点文本。
 
     Raises
     ------
     ArgumentFormatError
-        `precision` 为负数。
+        `precision` 不在 0 至 32 的整数范围内。
     """
-    digits = int(precision)
-    if digits < 0:
-        raise ArgumentFormatError("浮点精度不能为负数：%r" % (precision,))
-    number = as_real(data)
-    if math.isnan(number):
-        return "NaN"
-    if math.isinf(number):
-        return "inf" if number > 0 else "-inf"
-    if number == 0.0:
-        return "0"
-
-    exponent = int(math.floor(math.log10(abs(number)) / 3.0)) * 3
-    if exponent < min(ENGINEERING_SUFFIXES) or exponent > max(ENGINEERING_SUFFIXES):
-        return _scientific(number)
-    mantissa = number / (10.0 ** exponent)
-    string = _trim_trailing_zeros("%.*f" % (digits, mantissa))
-    return string + ENGINEERING_SUFFIXES[exponent]
+    return c_api.convert_float_to_api_string(as_real(data), precision)
 
 
 def parse(string):
@@ -193,10 +150,8 @@ def api_string_to_data(string, prototype=0.0):
     ArgumentFormatError
         文本不是合法的浮点写法。
     """
-    body = _strip_tag(string)
-    if not body:
-        return float(prototype)
-    return parse(body)[0]
+    text = "" if string is None else str(string)
+    return c_api.convert_api_string_arguments_to_data(text, _lv.DBL, prototype)
 
 
 __all__ = ["MAGNITUDE_EXPONENTS", "SPECIAL_VALUES", "as_real", "narrow_to_single",

@@ -1,6 +1,7 @@
 # Python 接口说明
 
-导入根为 `csm.arguments`，运行时不依赖第三方库。
+导入根为 `csm.arguments`，运行时依赖 Python 标准库及包内 CSM-C-Arguments 和 CSM-MassData
+原生库。支持 Windows x86/x64 与 Linux x64/arm64，不支持 macOS。
 
 编解码函数一律按 LabVIEW VI 命名，一一对应，不提供别名。各类型模块的
 `data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
@@ -114,25 +115,7 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 格式与解析规则见 `argument-encoding.md`。`data` 是 LabVIEW 扁平化的数据字节：一维数组以
 4 字节大端 U32 元素数（array Size）开头，后接大端元素；`DataType` 只是可选标签。
-按当前平台与进程位数加载随包分发的 `csm_massdata` 共享核心库使用共享区域；没有对应二进制或
-共享核心加载失败时使用同语义的进程内环形缓冲区，加载失败发出 `RuntimeWarning`。
-
-| 平台 | 架构 / 位数 | 随包文件 | 最低环境 |
-| --- | --- | --- | --- |
-| Windows | x86（32 位进程） | `bin/win32/csm_massdata.x86.dll` | 只导入 `KERNEL32.dll`，不依赖 VC++ 运行库 |
-| Windows | x64（64 位进程） | `bin/win64/csm_massdata.x64.dll` | 同上 |
-| Linux | x86_64 / amd64 | `bin/linux64/libcsm_massdata.x64.so` | glibc 2.17 及以上 |
-| Linux | arm64 / aarch64 | `bin/linux-arm64/libcsm_massdata.arm64.so` | glibc 2.17 及以上 |
-
-环境变量 `CSM_MASSDATA_BACKEND` 选择后端（首次调用时确定）：
-
-| 取值 | 行为 |
-| --- | --- |
-| `auto`（默认） | 有对应二进制时使用共享核心；没有对应二进制或加载失败时使用进程内环形缓冲区，加载失败发出 `RuntimeWarning` |
-| `native` | 必须使用共享核心；没有对应二进制或加载失败时抛 `ArgumentFormatError` |
-| `local` | 直接使用进程内环形缓冲区，不加载共享核心 |
-
-其他取值抛 `ArgumentFormatError`。进程内环形缓冲区不具备跨进程共享能力。
+MassData 共享核心由随包的 CSM-MassData 动态库提供；CSM-C-Arguments 库按当前平台动态依赖它。
 
 | 名称 | 说明 |
 | --- | --- |
@@ -212,18 +195,21 @@ LabVIEW variant 二进制格式。`HexStr` 与 `api_string` 的变体值都按�
 | `split_blob(data)` | 取出根类型与数据区 |
 | `blob_size(data, offset)` | 量出一个 blob 的字节数 |
 | `build_td(lvtype, record=False)` / `parse_td(data, offset, record=False)` | 类型描述符编解码 |
-| `build_record_table(lvtype)` | 生成 blob 记录表 |
+| `build_record(lvtype, child_indices=())` | 构造单条 TD 记录 |
+| `build_record_table(lvtype)` | 返回记录表字节、根记录索引和记录数 |
+| `parse_record_table(data, offset, count)` | 解析记录表，返回根类型和下一个偏移 |
 | `td_words(lvtype)` / `words_to_bytes(words)` | TD 与 LabVIEW `type string`（I16 数组）互转 |
 | `encode_data(lvtype, value)` / `decode_data(lvtype, data, offset=0)` | 数据区编解码 |
 | `path_components(text)` / `components_to_path(components)` | 路径文本与 LabVIEW 路径分量互转 |
+
+`build_td` 支持独立描述符与记录形式；`parse_td` 只解析独立描述符。
+`parse_record_table` 返回根类型，而非旧版的完整记录列表。
 
 ## 线程安全
 
 - `SafeStr`、`ErrorStr`、`HexStr`、`api_string` 与 `lv_variant` 的编解码函数无运行期模块级状态，可在多个线程中并发调用。
 - 类型单例与模块级常量表在导入期构造、运行期只读；`infer`、`resolve_annotation` 对标量返回共享单例，需要修改类型对象时用 `copy()` 或 `named()` 取副本。传入的 `LVType` 与 `prototype` 在调用期间不得被其他线程原地修改。
-- `MassData` 后端的首次选择由锁串行化，环境变量 `CSM_MASSDATA_BACKEND` 只在进程首次调用时读取。
-- `MassData` 的 `local` 后端在锁内完成单次编码、解码、配置与状态查询，容量、读写游标、状态与缓冲区不会被并发调用撕裂；引用之间仍可能相互覆盖，旧引用读取当前位置的数据，不检测覆盖。
-- `MassData` 的 `native` 后端直接调用共享核心，跨线程与跨进程的并发语义由共享核心决定，Python 侧不增加跨操作锁。
+- `MassData` 直接调用 C 共享核心，跨线程与跨进程的并发语义由共享核心决定，Python 侧不增加跨操作锁。
 
 ## 异常
 
@@ -250,7 +236,8 @@ Boolean、Integer、Float、Complex、Array、Cluster 的空串表示沿用原�
 - **单精度收窄**：SGL 与 CSG 按 IEEE754 收窄到单精度，编码与解码都如此。
 - **时间戳**：RFC3339 的时区偏移超出 `±23:59` 或加上偏移后超出 `datetime` 表示范围时拒绝。
 - **variant blob**：读取范围、长度、计数、记录引用顺序、链接出的类型深度、blob 头部不变量
-  （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验，详见 `variant-binary-format.md`。
+  （cookie、`n_roots`、`n_links`）与 `0x54` 子类型全部校验；编码返回前用 C 解码器验证输出可读。
+  详见 `variant-binary-format.md`。
 - **MassData**：引用前缀与字段区分大小写，`Start` / `Size` 为 u64 且落在当前缓存容量范围内；
   数据类型必须是不含 NUL 的可编码字符串；数据长度不超过缓存容量；生成的参数（UTF-8 含结尾
   NUL）不超过 256 字节，超长时拒绝且不写入。

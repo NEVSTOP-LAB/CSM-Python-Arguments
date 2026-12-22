@@ -7,6 +7,7 @@ LabVIEW 波形是簇 `{t0, dt, Y, error, attributes}`。本模块在 `lvtype` �
 
 from .. import datatypes
 from ..lv_variant import lvtype as _lv
+from .._c_native import c_api
 from . import cluster
 
 #: 错误簇类型 `{status, code, source}`
@@ -63,7 +64,7 @@ def data_to_api_string(data, lvtype):
     ArgumentFormatError
         字段无法按其类型编码。
     """
-    return cluster.data_to_api_string(data, cluster_type_for(lvtype, False))
+    return c_api.convert_data_to_api_string_arguments(data, lvtype)
 
 
 def api_string_to_data(string, lvtype, prototype=None):
@@ -88,10 +89,8 @@ def api_string_to_data(string, lvtype, prototype=None):
     ArgumentFormatError
         标签不属于波形簇，或元素无法按其类型解码。
     """
-    result = cluster.api_string_to_data(string, cluster_type_for(lvtype, True), prototype)
-    if hasattr(result, "_replace"):
-        return result._replace(t0=datatypes.timestamp_of(result.t0))
-    return result
+    text = "" if string is None else str(string)
+    return c_api.convert_api_string_arguments_to_data(text, lvtype, prototype)
 
 
 __all__ = ["ERROR_TYPE", "cluster_type_for", "data_to_api_string", "api_string_to_data"]

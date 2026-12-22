@@ -9,15 +9,8 @@
 `DataType` 是可选的数据类型标签，共享核心不解释其内容。一维数组的扁平化格式以
 4 字节大端 U32 元素数（array Size）开头，后接大端元素。
 
-本模块按当前平台与 Python 位数通过 ctypes 加载随包分发的共享核心库 `csm_massdata`
-（Windows x86/x64、Linux x64/arm64），使 LabVIEW、C、C# 与 Python 访问同一份共享区域；
-没有对应二进制或共享核心加载失败时使用同语义的进程内环形缓冲区（加载失败发出
-`RuntimeWarning`）。进程内缓冲区默认 50 MB，最大 1 GiB，旧参数读取当前位置的数据，
-不检测覆盖。
-
-环境变量 `CSM_MASSDATA_BACKEND` 选择后端：`auto`（默认，加载失败回退并告警）、
-`native`（必须使用共享核心，失败抛 `ArgumentFormatError`）、`local`（直接使用进程内
-环形缓冲区）。
+本模块通过 ctypes 调用 CSM-C-Arguments 库，MassData 共享核心由随包 CSM-MassData 库提供。
+缓冲区默认 50 MB，最大 1 GiB，旧参数读取当前位置的数据，不检测覆盖。
 
 函数与 LabVIEW VI 的对应关系：
 
@@ -35,8 +28,9 @@
 
 import typing
 
-from ._massdata import backend, reference
+from ._massdata import reference
 from .errors import ArgumentFormatError
+from ._c_native import c_api
 
 #: 默认缓存容量（字节）
 DEFAULT_CACHE_SIZE = reference.DEFAULT_CACHE_SIZE
@@ -110,7 +104,7 @@ def convert_massdata_to_argument(data):
         数据不是字节类对象、长度超过缓存容量，或生成的参数超出长度上限。
     """
     payload = _as_bytes(data)
-    return backend.get_store().encode(payload, None)
+    return c_api.convert_massdata_to_argument(payload)
 
 
 def convert_massdata_to_argument_with_datatype(data, data_type):
@@ -138,7 +132,7 @@ def convert_massdata_to_argument_with_datatype(data, data_type):
         或生成的参数超出长度上限。
     """
     payload = _as_bytes(data)
-    return backend.get_store().encode(payload, _check_data_type(data_type))
+    return c_api.convert_massdata_to_argument(payload, _check_data_type(data_type))
 
 
 def convert_argument_to_massdata(argument):
@@ -165,7 +159,7 @@ def convert_argument_to_massdata(argument):
     text = "" if argument is None else str(argument)
     if text == "":
         return b""
-    return backend.get_store().decode(text)
+    return c_api.convert_argument_to_massdata(text)
 
 
 def massdata_data_type_string(argument):
@@ -186,7 +180,7 @@ def massdata_data_type_string(argument):
         该函数只做文本查找，不校验参数是否完整合法。
     """
     text = "" if argument is None else str(argument)
-    return reference.data_type_string(text)
+    return c_api.massdata_data_type_string(text)
 
 
 def config_massdata_parameter_cache_size(size, reset=False):
@@ -214,7 +208,7 @@ def config_massdata_parameter_cache_size(size, reset=False):
             "MassData 缓存容量 %d 超出范围 [1, %d]" % (size, MAX_CACHE_SIZE))
     if not isinstance(reset, bool):
         raise ArgumentFormatError("MassData 的 reset 必须是布尔值")
-    backend.get_store().config(size, reset)
+    c_api.config_massdata_parameter_cache_size(size, reset)
 
 
 def massdata_parameter_status():
@@ -228,7 +222,7 @@ def massdata_parameter_status():
         `(active_read, active_write, cache_size)`，前两项为 `MassDataOperation`
         （`start`、`size`、`total`），`cache_size` 为当前容量（字节）。
     """
-    active_read, active_write, cache_size = backend.get_store().status()
+    active_read, active_write, cache_size = c_api.massdata_parameter_status()
     return (
         MassDataOperation(*active_read),
         MassDataOperation(*active_write),

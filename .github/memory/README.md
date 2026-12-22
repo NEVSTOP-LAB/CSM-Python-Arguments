@@ -57,15 +57,8 @@ python -m pytest        # 1861 passed, 7 skipped
 - 时区名写 POSIX 形式的 `CST-8`：Windows 的 CRT 认不出 `Asia/Shanghai` 这类时区名（实测把它算成 +1 时）。
 - Windows 没有 `time.tzset`，且 CRT 会缓存 `TZ`，要显式调 `ucrtbase._tzset()` 才重读；
   因此固定时区后要回读一次偏移确认生效。
-- MassData 的随包二进制取自上游 `Dev_2026Q4`：Windows x86/x64 与 Linux x64/arm64；当前平台会加载
-  `_massdata/bin/` 中对应文件，`tests/test_massdata.py` 在 Windows x64 用包内 `csm_massdata.x64.dll`
-  全绿；尚未单独用 LabVIEW 探针实测。
-- 随包 Linux 共享库在 manylinux2014 容器构建，GLIBC 基线 2.17；Windows DLL 静态链接 C 运行时，
-  只导入 `KERNEL32.dll`。`tests/test_massdata.py` 有对应回归断言，CI 的 `glibc-compat` job 在
-  manylinux2014 容器里加载随包 `.so`。
-- 共享核心加载失败时 `backend._select_store` 默认回退 `LocalStore` 并发 `RuntimeWarning`；
-  `CSM_MASSDATA_BACKEND` 取 `auto`（默认）/ `native`（失败抛错）/ `local`（强制进程内）。
+- MassData 公共接口使用随包 CSM-C-Arguments 库中编译的共享核心；CI 的 `glibc-compat` job 在
+  manylinux2014 容器里加载并测试 Linux `.so`。
 - MassData 载荷是 LabVIEW 扁平化字节：一维数组为 4 字节大端 U32 元素数（array Size）+ 大端元素
   （`1D DBL` 为 `>I` + 若干 `>d`）；`DataType` 只是标签，示例与测试勿写成无前缀的裸数组字节。
-- `.github/workflows/update-massdata-binaries.yml` 每日检查上游 `main` 的四个二进制；变化时更新
-  `_massdata/bin/`、把 `pyproject.toml` 的 patch 版本加一并自动提 PR；上游缺少任一文件时告警并跳过。
+- `.github/workflows/update-c-arguments-binaries.yml` 每日检查上游 `main` 的四个动态库并同步上游版本。

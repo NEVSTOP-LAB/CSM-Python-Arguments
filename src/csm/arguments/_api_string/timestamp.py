@@ -5,24 +5,16 @@
 """
 
 import datetime
-import re
 
 from .. import datatypes
 from ..errors import ArgumentFormatError
+from ..lv_variant import lvtype as _lv
+from .._c_native import c_api
 
 #: LabVIEW 时间格式串的包装前缀
 LABVIEW_FORMAT_PREFIX = "%<"
 #: LabVIEW 时间格式串的包装后缀
 LABVIEW_FORMAT_SUFFIX = ">T"
-
-#: RFC3339 文本的正则
-_RFC3339_PATTERN = re.compile(
-    r"^([0-9]{4})-([0-9]{2})-([0-9]{2})[Tt ]"
-    r"([0-9]{2}):([0-9]{2}):([0-9]{2})"
-    r"(?:\.([0-9]+))?"
-    r"(Z|z|[+-][0-9]{2}:?[0-9]{2})?$"
-)
-
 
 def now():
     """返回当前时刻的带 UTC 时区 `datetime`。"""
@@ -74,60 +66,17 @@ def data_to_api_string(data, format_string=None):
     Returns
     -------
     str
-        省略格式串时为 RFC3339（毫秒精度）文本；给出格式串时为
-        `TimeStamp_String(Format_String)`，墙钟时间取本机时区，与
-        `CSM - Timestamp to API String Arguments.vi` 的解码方向一致。
+        由 CSM-C-Arguments 生成的时间戳文本。
+
+    Raises
+    ------
+    ArgumentFormatError
+        时间戳或格式串无效。
     """
     moment = _to_datetime(data)
-    if format_string is None:
-        return "%s.%03dZ" % (moment.strftime("%Y-%m-%dT%H:%M:%S"), moment.microsecond // 1000)
-    local = moment.astimezone()
-    return "%s(%s)" % (local.strftime(labview_format_to_strftime(format_string)), format_string)
-
-
-def _parse_with_format(time_text, format_string):
-    """按 `strftime` 格式串解析时间文本，返回带 UTC 时区的 `datetime`。
-
-    无时区信息的文本按本机时区解释：LabVIEW 的 `Text to Timestamp` 用本地时区解析
-    自定义格式的时间文本（实测 `2023-10-11 22:54:33(%<%Y-%m-%d %H:%M:%S>T)` 在 UTC+8 上
-    等于 `2023-10-11T14:54:33.000Z`）。
-    """
-    try:
-        moment = datetime.datetime.strptime(time_text, format_string)
-    except ValueError as error:
-        raise ArgumentFormatError("时间文本 %r 与格式串 %r 不匹配：%s"
-                                 % (time_text, format_string, error))
-    return moment.astimezone(datetime.timezone.utc)
-
-
-def _parse_rfc3339(body):
-    """解析 RFC3339 文本，返回带 UTC 时区的 `datetime`。"""
-    matched = _RFC3339_PATTERN.match(body)
-    if not matched:
-        raise ArgumentFormatError("无法识别的时间戳文本 %r" % (body,))
-    year, month, day, hour, minute, second = (int(part) for part in matched.groups()[:6])
-    fraction = matched.group(7) or ""
-    microsecond = int((fraction + "000000")[:6])
-    zone = matched.group(8)
-    try:
-        moment = datetime.datetime(year, month, day, hour, minute, second, microsecond,
-                                   tzinfo=datetime.timezone.utc)
-    except ValueError as error:
-        raise ArgumentFormatError("时间戳文本 %r 不是合法时间：%s" % (body, error))
-    if zone and zone.lower() != "z":
-        sign = -1 if zone[0] == "+" else 1
-        digits = zone[1:].replace(":", "")
-        hours, minutes = int(digits[:2]), int(digits[2:])
-        if hours > 23 or minutes > 59:
-            raise ArgumentFormatError(
-                "时间戳文本 %r 的时区偏移超出范围：%s" % (body, zone))
-        offset = datetime.timedelta(hours=hours, minutes=minutes)
-        try:
-            moment += sign * offset
-        except (OverflowError, ValueError) as error:
-            raise ArgumentFormatError(
-                "时间戳文本 %r 加上时区偏移后超出可表示范围：%s" % (body, error))
-    return moment
+    return c_api.convert_timestamp_to_api_string(
+        datatypes.LVTimestamp.from_datetime(moment),
+        "" if format_string is None else str(format_string))
 
 
 def api_string_to_data(string, prototype=None):
@@ -150,19 +99,8 @@ def api_string_to_data(string, prototype=None):
     ArgumentFormatError
         文本既不是 RFC3339，也不能按其中的格式串解析。
     """
-    body = "" if string is None else str(string).strip()
-    if not body:
-        return now()
-
-    if body.endswith(")"):
-        opened = body.rfind("(")
-        if opened > 0:
-            time_text = body[:opened].strip()
-            inner = body[opened + 1:-1].strip()
-            if len(inner) >= 2 and inner[0] == inner[-1] and inner[0] in "\"'":
-                inner = inner[1:-1]
-            return _parse_with_format(time_text, labview_format_to_strftime(inner))
-    return _parse_rfc3339(body)
+    text = "" if string is None else str(string)
+    return c_api.convert_api_string_arguments_to_data(text, _lv.TimestampType)
 
 
 __all__ = [

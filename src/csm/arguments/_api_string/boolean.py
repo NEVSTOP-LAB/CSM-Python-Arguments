@@ -3,7 +3,8 @@
 真值 / 假值字符串对不区分大小写；输入为空串时取原型值；数值前的 `Tag:` 前缀在解码时忽略。
 """
 
-from ..errors import ArgumentFormatError
+from ..lv_variant import lvtype as _lv
+from .._c_native import c_api
 
 #: 预定义的真值 / 假值字符串对，顺序即匹配顺序；编码使用第一对
 BOOLEAN_PAIRS = (
@@ -23,18 +24,6 @@ TRUE_TEXT = "TRUE"
 #: 编码时输出的假值字符串（与 LabVIEW 实测一致）
 FALSE_TEXT = "FALSE"
 
-_TRUE_WORDS = tuple(pair[0].lower() for pair in BOOLEAN_PAIRS)
-_FALSE_WORDS = tuple(pair[1].lower() for pair in BOOLEAN_PAIRS)
-
-
-def _strip_tag(string):
-    """去掉值前面的 `Tag:` 前缀；无冒号时返回去空白后的原串。"""
-    body = "" if string is None else str(string).strip()
-    if ":" in body:
-        return body.rsplit(":", 1)[1].strip()
-    return body
-
-
 def data_to_api_string(data):
     """把布尔值编码为 API String。
 
@@ -48,7 +37,7 @@ def data_to_api_string(data):
     str
         `TRUE` 或 `FALSE`。
     """
-    return TRUE_TEXT if bool(data) else FALSE_TEXT
+    return c_api.convert_data_to_api_string_arguments(data, _lv.Boolean)
 
 
 def api_string_to_data(string, prototype=False):
@@ -65,20 +54,9 @@ def api_string_to_data(string, prototype=False):
     -------
     bool
 
-    Raises
-    ------
-    ArgumentFormatError
-        文本不属于 `BOOLEAN_PAIRS` 中任何真假字符串。
     """
-    body = _strip_tag(string)
-    if not body:
-        return bool(prototype)
-    key = body.lower()
-    if key in _TRUE_WORDS:
-        return True
-    if key in _FALSE_WORDS:
-        return False
-    raise ArgumentFormatError("无法识别的布尔字符串 %r" % (string,))
+    text = "" if string is None else str(string)
+    return c_api.convert_api_string_arguments_to_data(text, _lv.Boolean, prototype)
 
 
 __all__ = ["BOOLEAN_PAIRS", "TRUE_TEXT", "FALSE_TEXT", "data_to_api_string", "api_string_to_data"]

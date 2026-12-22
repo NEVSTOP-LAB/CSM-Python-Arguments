@@ -13,9 +13,7 @@
 =========================  ====================================
 """
 
-from .errors import ArgumentFormatError
-from .protocol import HEXSTR, _split_argument_type, _with_argument_type
-from .lv_variant import blob
+from ._c_native import c_api
 
 
 def convert_data_to_hexstr(variant, lvtype=None, attributes=None):
@@ -39,7 +37,7 @@ def convert_data_to_hexstr(variant, lvtype=None, attributes=None):
     str
         `<HEXSTR>` 前缀加大写十六进制字符串，对应 VI 的 `HEX String (0-9,A-F)` 端子。
     """
-    return _with_argument_type(HEXSTR, blob.build_blob(variant, lvtype, attributes).hex().upper())
+    return c_api.convert_data_to_hexstr(variant, lvtype, attributes)
 
 
 def convert_hexstr_to_data(hex_string, with_type=False):
@@ -67,22 +65,7 @@ def convert_hexstr_to_data(hex_string, with_type=False):
         十六进制串非法或不是合法的 variant blob。
     """
     text = "" if hex_string is None else str(hex_string).strip()
-    marker, body = _split_argument_type(text)
-    if marker and marker.upper() != HEXSTR.upper():
-        raise ArgumentFormatError("参数的类型标记为 <%s>，不是 <%s>" % (marker, HEXSTR))
-    body = body.strip()
-    if not body:
-        raise ArgumentFormatError("HEXSTR 参数内容为空")
-    try:
-        raw = bytes.fromhex(body)
-    except ValueError as exc:
-        raise ArgumentFormatError("HEXSTR 参数不是合法的十六进制字符串: %s" % exc)
-    try:
-        value, lvtype, attributes = blob.decode_blob(raw)
-    except ValueError as exc:
-        raise ArgumentFormatError("不是合法的 LabVIEW variant 数据: %s" % exc)
-    if with_type:
-        return value, lvtype, attributes
+    value = c_api.convert_hexstr_to_data(text, with_type)
     return value
 
 
