@@ -15,6 +15,7 @@ UPSTREAM_COMMIT = "bcb98264c853984bbc92ae014eac67df810fac4a"
 
 _BIN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bin")
 _LIBRARY = None
+_DLL_DIRECTORY_HANDLE = None
 _LOAD_LOCK = threading.Lock()
 
 
@@ -272,7 +273,7 @@ def _bind(library):
 
 
 def _library():
-    global _LIBRARY
+    global _DLL_DIRECTORY_HANDLE, _LIBRARY
     if _LIBRARY is not None:
         return _LIBRARY
     with _LOAD_LOCK:
@@ -284,11 +285,16 @@ def _library():
         if not os.path.isfile(library_path):
             raise ArgumentFormatError(
                 "CSM-C-Arguments 动态库文件缺失：%s" % library_path)
+        dll_directory_handle = None
         try:
-            _LIBRARY = _bind(ctypes.CDLL(library_path))
+            if sys.platform == "win32":
+                dll_directory_handle = os.add_dll_directory(directory)
+            library = _bind(ctypes.CDLL(library_path))
         except (OSError, AttributeError) as error:
             raise ArgumentFormatError(
                 "无法加载 CSM-C-Arguments 动态库 %s: %s" % (library_path, error))
+        _DLL_DIRECTORY_HANDLE = dll_directory_handle
+        _LIBRARY = library
         return _LIBRARY
 
 

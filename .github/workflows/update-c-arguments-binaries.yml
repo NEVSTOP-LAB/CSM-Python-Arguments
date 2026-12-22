@@ -86,6 +86,14 @@ jobs:
                   ("libcsm_arguments.x64.so", b"\x7fELF"),
               "src/csm/arguments/_c_native/bin/linux-arm64/libcsm_arguments.arm64.so":
                   ("libcsm_arguments.arm64.so", b"\x7fELF"),
+              "src/csm/arguments/_c_native/bin/win32/csm_massdata.x86.dll":
+                  ("csm_massdata.x86.dll", b"MZ"),
+              "src/csm/arguments/_c_native/bin/win64/csm_massdata.x64.dll":
+                  ("csm_massdata.x64.dll", b"MZ"),
+              "src/csm/arguments/_c_native/bin/linux64/libcsm_massdata.x64.so.1":
+                  ("libcsm_massdata.x64.so.1", b"\x7fELF"),
+              "src/csm/arguments/_c_native/bin/linux-arm64/libcsm_massdata.arm64.so.1":
+                  ("libcsm_massdata.arm64.so.1", b"\x7fELF"),
           }
           missing = []
           changed = []

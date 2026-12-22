@@ -3,9 +3,9 @@
 ## 环境
 
 - Python 3.8 及以上。
-- 运行时使用标准库、ctypes 与包内 CSM-C-Arguments 原生库，开发与测试需要 `pytest`。
+- 运行时使用标准库、ctypes 与包内 CSM-C-Arguments / CSM-MassData 原生库，开发与测试需要 `pytest`。
 - 原生库支持 Windows x86/x64 与 Linux x64/arm64；macOS 和其他架构不在支持范围。
-- `src/csm/arguments/_c_native/bin/` 中的二进制来自 CSM-C-Arguments 上游；`.github/workflows/update-c-arguments-binaries.yml` 定期同步其 `lib/`、来源提交和上游版本。
+- `src/csm/arguments/_c_native/bin/` 中的二进制来自 CSM-C-Arguments 上游；`.github/workflows/update-c-arguments-binaries.yml` 定期同步 `lib/` 中的主库与 MassData 依赖、来源提交和上游版本。
 
 ```bash
 python -m venv .venv

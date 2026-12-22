@@ -9,7 +9,7 @@
 `DataType` 是可选的数据类型标签，共享核心不解释其内容。一维数组的扁平化格式以
 4 字节大端 U32 元素数（array Size）开头，后接大端元素。
 
-本模块通过 ctypes 调用随包 CSM-C-Arguments 库内置的 MassData 共享核心。
+本模块通过 ctypes 调用 CSM-C-Arguments 库，MassData 共享核心由随包 CSM-MassData 库提供。
 缓冲区默认 50 MB，最大 1 GiB，旧参数读取当前位置的数据，不检测覆盖。
 
 函数与 LabVIEW VI 的对应关系：

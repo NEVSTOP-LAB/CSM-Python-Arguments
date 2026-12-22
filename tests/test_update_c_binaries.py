@@ -13,6 +13,10 @@ FILES = {
     "win64/libcsm_arguments.x64.dll": b"MZ-x64",
     "linux64/libcsm_arguments.x64.so": b"\x7fELF-x64",
     "linux-arm64/libcsm_arguments.arm64.so": b"\x7fELF-arm64",
+    "win32/csm_massdata.x86.dll": b"MZ-massdata-x86",
+    "win64/csm_massdata.x64.dll": b"MZ-massdata-x64",
+    "linux64/libcsm_massdata.x64.so.1": b"\x7fELF-massdata-x64",
+    "linux-arm64/libcsm_massdata.arm64.so.1": b"\x7fELF-massdata-arm64",
 }
 
 
@@ -83,7 +87,16 @@ def test_sync_binary_without_bumping_version(tmp_path):
     assert 'version = "0.2.2"' in (repo / "pyproject.toml").read_text(encoding="utf-8")
 
 
+def test_sync_massdata_dependency_binary(tmp_path):
+    repo, output = _run_sync(tmp_path, changed="linux64/libcsm_massdata.x64.so.1")
+    assert "changed=true\n" in output
+    assert "new_version=0.2.2\n" in output
+    assert (repo / "src/csm/arguments/_c_native/bin/linux64/libcsm_massdata.x64.so.1"
+            ).read_bytes() == b"\x7fELF-massdata-x64-new"
+    assert 'version = "0.2.2"' in (repo / "pyproject.toml").read_text(encoding="utf-8")
+
+
 def test_sync_missing_binary_skips_everything(tmp_path):
-    repo, output = _run_sync(tmp_path, version="0.2.1", missing="win32/libcsm_arguments.x86.dll")
+    repo, output = _run_sync(tmp_path, version="0.2.1", missing="win32/csm_massdata.x86.dll")
     assert output == "changed=false\n"
     assert 'version = "0.2.1"' in (repo / "pyproject.toml").read_text(encoding="utf-8")

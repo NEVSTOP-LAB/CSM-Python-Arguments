@@ -1,7 +1,7 @@
 # Python 接口说明
 
-导入根为 `csm.arguments`，运行时仅依赖 Python 标准库与包内 CSM-C-Arguments 原生库。
-原生库支持 Windows x86/x64 与 Linux x64/arm64，不支持 macOS。
+导入根为 `csm.arguments`，运行时依赖 Python 标准库及包内 CSM-C-Arguments 和 CSM-MassData
+原生库。支持 Windows x86/x64 与 Linux x64/arm64，不支持 macOS。
 
 编解码函数一律按 LabVIEW VI 命名，一一对应，不提供别名。各类型模块的
 `data_to_api_string` / `api_string_to_data` 是两个多态 VI 在该类型下的实例。
@@ -115,7 +115,7 @@ LabVIEW 类型的表示（类型节点 `LVType` 及各子类）在 `lv_variant`�
 
 格式与解析规则见 `argument-encoding.md`。`data` 是 LabVIEW 扁平化的数据字节：一维数组以
 4 字节大端 U32 元素数（array Size）开头，后接大端元素；`DataType` 只是可选标签。
-MassData 共享核心编入随包的 CSM-C-Arguments 动态库，按当前平台加载。
+MassData 共享核心由随包的 CSM-MassData 动态库提供；CSM-C-Arguments 库按当前平台动态依赖它。
 
 | 名称 | 说明 |
 | --- | --- |

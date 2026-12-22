@@ -10,6 +10,7 @@ CSM API String 与 variant 的编解码委托给 [CSM-C-Arguments](https://githu
 发布包包含来自 CSM-C-Arguments 上游的共享库，支持 Windows x86/x64 与 Linux x64/arm64；macOS
 及其他架构不在支持范围。二进制对应上游提交
 [`bcb9826`](https://github.com/NEVSTOP-LAB/CSM-C-Arguments/commit/bcb98264c853984bbc92ae014eac67df810fac4a)。
+每个平台的 CSM-C-Arguments 共享库动态依赖对应的 CSM-MassData 共享库；两者均随包提供。
 
 ## 支持范围
 
@@ -36,8 +37,8 @@ Complex（CSG/CDB）、Timestamp、Enum、Array（多维）、Cluster（NamedTup
 > [!NOTE]
 > `MassData` 的载荷是 LabVIEW 扁平化后的数据字节，`DataType` 只是可选类型标签，共享核心不解释
 > 载荷内容。一维数组以 4 字节大端 U32 元素数（array Size）开头，后接大端元素；例如 `1D DBL`
-> 的 `[1.5, -2.5]` 为 `00 00 00 02` + 两个大端 DBL。MassData 共享核心已编入随包的
-> CSM-C-Arguments 动态库，缓存默认 50 MB、最大 1 GiB。
+> 的 `[1.5, -2.5]` 为 `00 00 00 02` + 两个大端 DBL。随包的 CSM-C-Arguments 动态库依赖同目录
+> 的 CSM-MassData 共享库，缓存默认 50 MB、最大 1 GiB。
 
 ## 数据类型对应
 

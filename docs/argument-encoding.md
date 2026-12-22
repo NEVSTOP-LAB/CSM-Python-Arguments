@@ -111,7 +111,8 @@ MassData 参数只保存数据在环形缓冲区中的位置、长度与可选�
   数据区并把写游标与最近读写状态归零。旧参数读取当前位置的数据，不检测覆盖。
 
 > [!NOTE]
-> MassData 共享核心编入随包的 CSM-C-Arguments 动态库，跨线程与跨进程的并发语义由共享核心决定。
+> MassData 共享核心由随包的 CSM-MassData 动态库提供，CSM-C-Arguments 动态库动态依赖它；
+> 跨线程与跨进程的并发语义由共享核心决定。
 
 ## CSM API String 文本格式
 
